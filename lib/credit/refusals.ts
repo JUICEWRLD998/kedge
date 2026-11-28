@@ -20,8 +20,8 @@ export const refusals = {
     r('R5', `Won't sell: the best price for ${shares} SPYX is ${Number(underBps) / 100}% under the anchor. The limit is ${pct(PARAMS.saleGuardBps)}. Kedge checks again in a minute.`),
   noLeverage: (ownMicro: bigint) =>
     r('R6', `Borrowed dollars can't buy stocks in Kedge. You have ${formatUsdFloor(ownMicro)} of your own to invest.`),
-  collateralDestination: (to: string) =>
-    r('R7', `The collateral can only be sold or released to the borrower. Refused: ${to}.`),
+  pledgedShares: () =>
+    r('R7', 'These shares are pledged to an open loan, so only a liquidation of that loan can sell them.'),
   bookShort: (availMicro: bigint) => r('R8', `The book has ${formatUsdFloor(availMicro)} to lend right now.`),
   notAllowlisted: () =>
     r('R9', `Live loans are limited to the builder's test wallets during judging. Everything up to the signature runs live.`),
