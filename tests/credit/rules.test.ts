@@ -99,7 +99,7 @@ describe('refusal copy', () => {
   it('no refusal leaks a placeholder or NaN', () => {
     const all = [
       refusals.anchorStale(300), refusals.feedsDisagree(60), refusals.overLimitClosed(1n, 2n), refusals.overLimitOpen(1n, 2n),
-      refusals.fireSale('1', 100n), refusals.noLeverage(0n), refusals.collateralDestination('x'), refusals.bookShort(0n),
+      refusals.fireSale('1', 100n), refusals.noLeverage(0n), refusals.pledgedShares(), refusals.bookShort(0n),
       refusals.notAllowlisted(), refusals.belowMin(),
     ];
     for (const x of all) expect(x.message).not.toMatch(/\$\{|undefined|NaN/);
