@@ -72,7 +72,7 @@ export default async function JudgesPage() {
                               <td>{meta.name}</td>
                               <td className={`${d.n} num`}>{i.priceNano ? (meta.index ? level(nano(i.priceNano)) : money(nano(i.priceNano))) : '—'}</td>
                               <td className="num">{i.ageS === null ? '—' : secsLabel(i.ageS)}</td>
-                              <td>{used ? <span className={d.used}>Used</span> : <span className={d.skipped}>{skip?.why ?? (i.name === 'hyperliquid' ? 'Cross-check only' : 'Not used')}</span>}</td>
+                              <td>{used ? <span className={d.used}>Used</span> : <span className={d.skipped}>{skip ? skip.why.charAt(0).toUpperCase() + skip.why.slice(1) : (i.name === 'hyperliquid' ? 'Cross-check only' : 'Not used')}</span>}</td>
                             </tr>
                           );
                         })}
@@ -108,7 +108,7 @@ export default async function JudgesPage() {
             <span className={`${d.stepNum} num`} aria-hidden="true">3</span>
             <div className={d.stepBody}>
               <h2 className={d.h2}>Try a loan on your own number</h2>
-              <p className={d.p}>Type what you hold and drag the waterline. The limit, the price and every refusal are the live ones. Nothing is lent.</p>
+              <p className={d.p}>Type what you hold and set the amount. The limit, the price and every refusal are the live ones. Nothing is lent.</p>
               <Link className={d.link} href="/">Open Borrow</Link>
             </div>
           </li>
