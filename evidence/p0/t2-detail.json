@@ -1,0 +1,10 @@
+{
+ "order_id": "70eb69c3-72f2-4e30-8a9b-8a3266ef671f",
+ "status": "complete",
+ "side": "buy",
+ "qty": "1.4",
+ "executed_vwap": "737.882908523601",
+ "fee": "0.007",
+ "tx_hash": "355SoSZkUFwRm9LnHkhKmRRrXk1psmxEzdFs7FTvAMYHf4EwEFhuDouhPM89ZoKPNaRg4o3VXvsXH4iCFZh3mdXd",
+ "explorer_url": "https://solscan.io/tx/355SoSZkUFwRm9LnHkhKmRRrXk1psmxEzdFs7FTvAMYHf4EwEFhuDouhPM89ZoKPNaRg4o3VXvsXH4iCFZh3mdXd"
+}
