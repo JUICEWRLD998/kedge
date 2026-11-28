@@ -1,0 +1,78 @@
+{
+ "note": "DRILL: forced threshold, REAL sale. Server-signed order from the builder wallet.",
+ "loanId": "d08dc1e6-adb5-4790-b1eb-1ccc2e2bde15",
+ "ltvBps": 2894,
+ "thresholdBps": 2594,
+ "targetBps": 2094,
+ "order": {
+  "id": "efd33236-f13b-411b-aab8-d4b73c716e00",
+  "side": "sell",
+  "qty": "0.00189732",
+  "executedVwap": "730.094027364914",
+  "fee": "0.00696",
+  "anchorAtSale": "729.23",
+  "tx": "2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN",
+  "explorer": "https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN"
+ },
+ "balanceAfter": {
+  "USDC": "1.985222",
+  "SPYX": "0"
+ },
+ "ledger": [
+  {
+   "kind": "pledge",
+   "ledger_only": true,
+   "status": "completed",
+   "tm_id": null,
+   "qty": "189732",
+   "amount_micro": null,
+   "tx_hash": null,
+   "explorer_url": null,
+   "created_at": "2026-11-28T16:12:11.810Z"
+  },
+  {
+   "kind": "disburse",
+   "ledger_only": true,
+   "status": "completed",
+   "tm_id": null,
+   "qty": null,
+   "amount_micro": "400000",
+   "tx_hash": null,
+   "explorer_url": null,
+   "created_at": "2026-11-28T16:12:12.265Z"
+  },
+  {
+   "kind": "liq_sell",
+   "ledger_only": false,
+   "status": "completed",
+   "tm_id": "efd33236-f13b-411b-aab8-d4b73c716e00",
+   "qty": "0.00189732",
+   "amount_micro": "1385221",
+   "tx_hash": "2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN",
+   "explorer_url": "https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN",
+   "created_at": "2026-11-28T16:12:18.499Z"
+  },
+  {
+   "kind": "proceeds_to_book",
+   "ledger_only": true,
+   "status": "completed",
+   "tm_id": null,
+   "qty": null,
+   "amount_micro": "400001",
+   "tx_hash": null,
+   "explorer_url": null,
+   "created_at": "2026-11-28T16:12:21.697Z"
+  },
+  {
+   "kind": "surplus_to_borrower",
+   "ledger_only": true,
+   "status": "completed",
+   "tm_id": null,
+   "qty": null,
+   "amount_micro": "985220",
+   "tx_hash": null,
+   "explorer_url": null,
+   "created_at": "2026-11-28T16:12:21.927Z"
+  }
+ ]
+}
