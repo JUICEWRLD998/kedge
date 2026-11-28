@@ -1,0 +1,31 @@
+.header { border-bottom: 1px solid var(--line); background: var(--ground); }
+.inner {
+  max-width: 1360px; margin: 0 auto; height: 64px;
+  padding: 0 var(--s-24);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-16);
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: var(--target); }
+.mark { width: 20px; height: 20px; color: var(--ink); }
+.markWater { fill: var(--water); }
+.word {
+  font-family: var(--font-display); font-variation-settings: 'wdth' 112; font-weight: 700;
+  font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1;
+}
+.nav { display: flex; gap: var(--s-4); }
+.link {
+  position: relative; display: inline-flex; align-items: center; min-height: var(--target);
+  padding: 0 var(--s-12); border-radius: var(--r-6);
+  color: var(--muted); text-decoration: none; font-size: var(--t-15); font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.link[aria-current='page'] { color: var(--ink); }
+.link[aria-current='page']::after {
+  content: ''; position: absolute; left: var(--s-12); right: var(--s-12); bottom: 6px; height: 2px;
+  background: var(--ink); border-radius: 2px;
+}
+@media (hover: hover) and (pointer: fine) { .link:hover { color: var(--ink); background: var(--raised); } }
+@media (max-width: 520px) {
+  .inner { padding: 0 var(--s-16); height: 56px; }
+  .link { padding: 0 var(--s-8); font-size: var(--t-13); }
+  .link[aria-current='page']::after { left: var(--s-8); right: var(--s-8); }
+}
