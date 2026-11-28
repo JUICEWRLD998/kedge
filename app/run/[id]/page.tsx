@@ -1,12 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { formatUsd, formatUnits } from '@/lib/credit/money';
+import { Receipts } from '@/components/ui/Receipts';
+import { usd2, usdN, sharesText, secsLabel } from '@/lib/ui/format';
+import d from '@/components/ui/Doc.module.css';
+import r from './Run.module.css';
 
 // A frozen run: read from evidence/*.json at build time. It imports no gateway and no database code, so it renders
 // with True Markets unreachable. That is the point of a recorded run.
 export const dynamic = 'force-static';
 export const dynamicParams = false;
+export const metadata: Metadata = { title: 'Recorded run: Kedge' };
 
 const DIR = path.join(process.cwd(), 'evidence');
 export function generateStaticParams() {
@@ -16,11 +22,12 @@ export function generateStaticParams() {
 type Row = { kind: string; ledgerOnly: boolean; status: string; qty: string | null; amountMicro: string | null; txHash: string | null; explorerUrl: string | null; at: string };
 type Loan = { label: string; id: string; mode: string; status: string; sharesUnits: string; sharesDecimals: number; principalMicro: string; aprBps: number;
   anchorNanoAtOpen: string | null; marketStateAtOpen: string | null; openedAt: string | null; closedAt: string | null; secondsOpen: number; interestMicro: string; ledger: Row[] };
-type Run = { name: string; recordedAt: string; honesty: string[]; sale: { id: string; executedVwap: string; fee: string; explorer: string } | null; loans: Loan[] };
+type Run = { name: string; recordedAt: string; honesty: string[];
+  sale: { id: string; qty?: string; executedVwap: string; fee: string; anchorAtSale?: string; explorer: string } | null; loans: Loan[] };
 
-const KIND: Record<string, string> = {
-  pledge: 'Shares pledged (lien in wallet)', disburse: 'Cash borrowed', repay: 'Repaid, interest first', release: 'Lien released',
-  liq_sell: 'Shares sold by the engine', proceeds_to_book: 'Debt paid from the sale', surplus_to_borrower: 'Surplus to the borrower',
+const amt = (rows: Row[], kind: string) => {
+  const x = rows.find(y => y.kind === kind);
+  return x?.amountMicro ? BigInt(x.amountMicro) : null;
 };
 
 export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,42 +35,60 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
   if (!/^run-[a-z0-9-]+$/.test(id)) notFound();
   let run: Run;
   try { run = JSON.parse(readFileSync(path.join(DIR, `${id}.json`), 'utf8')); } catch { notFound(); }
-  const cell = { padding: '6px 10px', borderBottom: '1px solid #1f2a36', textAlign: 'left' as const };
+  const day = new Date(run.recordedAt).toUTCString().slice(0, 16);
 
   return (
-    <main style={{ maxWidth: 880, margin: '0 auto', padding: '32px 20px' }}>
-      <p style={{ color: '#7d8da1', margin: 0 }}>FROZEN RUN · recorded {run.recordedAt.slice(0, 10)} · read-only</p>
-      <h1 style={{ margin: '4px 0 16px' }}>Kedge: two real loans</h1>
-      <ul style={{ color: '#aab8c8', lineHeight: 1.6 }}>{run.honesty.map(h => <li key={h}>{h}</li>)}</ul>
-
-      {run.loans.map(l => (
-        <section key={l.id} style={{ border: '1px solid #243142', borderRadius: 8, padding: 16, margin: '20px 0' }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>{l.label}</h2>
-          <p style={{ margin: '0 0 12px', color: '#aab8c8' }}>
-            {formatUnits(BigInt(l.sharesUnits), l.sharesDecimals)} SPYX pledged · borrowed {formatUsd(BigInt(l.principalMicro))} at {l.aprBps / 100}% a year ·
-            interest {formatUsd(BigInt(l.interestMicro), 6)} after {l.secondsOpen} s · NYSE {l.marketStateAtOpen} when opened · status <b>{l.status}</b>
-          </p>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <tbody>
-              {l.ledger.map((r, i) => (
-                <tr key={i}>
-                  <td style={cell}>{KIND[r.kind] ?? r.kind}</td>
-                  <td style={cell}>{r.amountMicro ? formatUsd(BigInt(r.amountMicro), 6) : r.qty ? `${r.qty} SPYX` : ''}</td>
-                  <td style={{ ...cell, color: r.ledgerOnly ? '#7d8da1' : '#5fe0c0' }}>{r.ledgerOnly ? 'LEDGER ONLY' : 'REAL ORDER'}</td>
-                  <td style={cell}>{r.explorerUrl ? <a style={{ color: '#5fe0c0' }} href={r.explorerUrl}>Solscan</a> : ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ))}
-
-      {run.sale && (
-        <p style={{ color: '#aab8c8' }}>
-          The sale executed at {Number(run.sale.executedVwap).toFixed(2)} a share with a fee of {run.sale.fee} USDC.{' '}
-          <a style={{ color: '#5fe0c0' }} href={run.sale.explorer}>Open the transaction</a>
+    <main className={d.page}>
+      <aside className={d.aside} aria-label="What this page is">
+        <p className={r.stamp}>
+          <span className={r.stampWord}>Recorded</span>
+          <span className={`${r.stampDate} num`}>{day}</span>
         </p>
-      )}
+        <p className={d.asideNote}>
+          This page is read from a file in the repo, <code>evidence/{id}.json</code>. It loads no live code, so it still works if True Markets is unreachable.
+        </p>
+      </aside>
+
+      <article className={d.main}>
+        <p className={d.chip}>A recorded run on mainnet</p>
+        <h1 className={d.h1}>Two loans on the builder&apos;s wallet, start to finish</h1>
+        <ul className={r.honesty}>{run.honesty.map(h => <li key={h}>{h}</li>)}</ul>
+
+        {run.loans.map((l, i) => {
+          const drill = l.mode === 'drill' || l.status === 'liquidated';
+          const principal = BigInt(l.principalMicro);
+          const toBook = amt(l.ledger, 'proceeds_to_book');
+          const surplus = amt(l.ledger, 'surplus_to_borrower');
+          return (
+            <section key={l.id} className={d.section}>
+              <h2 className={d.h2}>
+                {i + 1}. {drill ? 'A loan pushed past the sale line, and the real sale that repaid it' : 'A loan borrowed and repaid'}
+              </h2>
+              <p className={d.p}>
+                {sharesText(BigInt(l.sharesUnits), l.sharesDecimals)} pledged. {usd2(principal)} borrowed at {l.aprBps / 100}% a year, open for {secsLabel(l.secondsOpen)},
+                interest {usdN(BigInt(l.interestMicro), 6)}. NYSE was {l.marketStateAtOpen ?? 'closed'} when it opened.
+                {drill ? ` For the drill the sale line was forced down, so the real sale path would run on a ${usd2(principal)} loan.` : ''}
+              </p>
+              {drill && run.sale ? (
+                <div className={r.sale}>
+                  <dl className={r.saleNums}>
+                    <div><dt>Sold at</dt><dd className="num">${Number(run.sale.executedVwap).toFixed(2)}</dd></div>
+                    {run.sale.anchorAtSale ? <div><dt>Anchor at the sale</dt><dd className="num">${run.sale.anchorAtSale}</dd></div> : null}
+                    <div><dt>Paid the debt</dt><dd className="num">{toBook !== null ? usdN(toBook, 6) : '—'}</dd></div>
+                    <div><dt>Back to the borrower</dt><dd className="num">{surplus !== null ? usdN(surplus, 6) : '—'}</dd></div>
+                  </dl>
+                  <a className={d.link} href={run.sale.explorer} target="_blank" rel="noreferrer">The sale on Solscan<span className="sr-only"> (opens in a new tab)</span></a>
+                </div>
+              ) : null}
+              <Receipts rows={l.ledger.map(x => ({ kind: x.kind, ledgerOnly: x.ledgerOnly, amountMicro: x.amountMicro, qty: x.qty, explorerUrl: x.explorerUrl, at: x.at }))} />
+            </section>
+          );
+        })}
+
+        <section className={d.section}>
+          <Link className={d.btn} href="/">Try a loan with live prices</Link>
+        </section>
+      </article>
     </main>
   );
 }
