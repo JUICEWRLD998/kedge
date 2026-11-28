@@ -1,0 +1,143 @@
+/* Borrow (hero). Desktop: the gauge holds the left column at full height; the panel reads top to bottom on the right.
+   Phone: intro, amount, gauge, price, with the one action pinned to the bottom edge. */
+.page {
+  max-width: 1360px; margin: 0 auto;
+  padding: var(--s-48) var(--s-24) var(--s-64);
+  display: grid;
+  grid-template-columns: auto minmax(0, 540px);
+  grid-template-areas: 'gauge intro' 'gauge holding' 'gauge panel';
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(48px, 9vw, 144px);
+  row-gap: var(--s-32);
+  justify-content: center;
+}
+.intro { grid-area: intro; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-16); }
+.gaugeArea { grid-area: gauge; }
+.holdingArea { grid-area: holding; }
+.panel { grid-area: panel; display: flex; flex-direction: column; min-width: 0; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: var(--t-13); font-weight: 500; color: var(--muted);
+  padding: 4px 12px 4px 10px; border-radius: var(--r-pill); border: 1px solid var(--line-hi);
+}
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--water); }
+.chip[data-mode='live']::before { background: var(--ink); }
+.title { font-size: 1.625rem; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; max-width: 22ch; }
+
+.holding { display: inline-flex; flex-direction: column; gap: 4px; }
+.holdingField { align-self: flex-start; padding-right: 8px; }
+.holdingLabel { font-size: var(--t-13); color: var(--muted); }
+.holdingField {
+  display: inline-flex; align-items: baseline; gap: 2px; min-height: var(--target);
+  border-bottom: 1.5px solid var(--line-hi);
+  font-family: var(--font-display); font-variation-settings: 'wdth' 80; font-weight: 700; font-size: var(--t-24);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.holdingField:focus-within { border-bottom-color: var(--ink); }
+.holdingField input {
+  background: none; border: 0; padding: 0; outline: none; width: 7ch;
+  font: inherit; font-variation-settings: inherit; color: var(--ink);
+}
+
+.block { display: flex; flex-direction: column; gap: var(--s-12); }
+.amountLabel { font-size: var(--t-15); color: var(--muted); font-weight: 500; }
+.amountRow { display: flex; align-items: baseline; gap: 4px; margin: -4px 0 4px; }
+.dollar {
+  font-family: var(--font-display); font-variation-settings: 'wdth' 75; font-weight: 700;
+  font-size: clamp(2.5rem, 4vw, 3.5rem); color: var(--muted); line-height: 1;
+}
+.amount {
+  background: none; border: 0; padding: 0; margin: 0; outline: none; min-width: 3ch; width: 8ch;
+  field-sizing: content;
+  font-family: var(--font-display); font-variation-settings: 'wdth' 75; font-weight: 800;
+  font-size: clamp(4rem, 7.2vw, 6.5rem); line-height: 1; letter-spacing: -0.02em;
+  color: var(--ink); caret-color: var(--action);
+  transition: color var(--dur-base) var(--ease-out);
+}
+.amountRow:focus-within .amount { text-decoration: underline 2px var(--line-hi); text-underline-offset: 10px; }
+.amountRow[data-over] .amount { color: var(--watch); }
+.amount:disabled { color: var(--ink); opacity: 1; }
+.limit { font-size: var(--t-15); color: var(--muted); max-width: 46ch; transition: color var(--dur-base) var(--ease-out); }
+.limit[data-over] { color: var(--watch); }
+.cost { font-size: var(--t-15); color: var(--muted); }
+.priceNow { font-size: var(--t-15); color: var(--muted); }
+.priceNow b { color: var(--ink); font-weight: 600; }
+
+.owe {
+  font-family: var(--font-display); font-variation-settings: 'wdth' 75; font-weight: 800;
+  font-size: clamp(3rem, 5.6vw, 5rem); line-height: 1; letter-spacing: -0.02em; margin: -2px 0 4px;
+}
+.cash {
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--s-16); row-gap: 2px;
+  margin-top: var(--s-16); padding: var(--s-16) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.cashLabel { grid-column: 1 / -1; font-size: var(--t-13); color: var(--muted); }
+.cashValue { font-family: var(--font-display); font-variation-settings: 'wdth' 80; font-weight: 700; font-size: var(--t-36); line-height: 1.1; }
+.cashChip {
+  justify-self: start; font-size: var(--t-13); color: var(--muted);
+  padding: 2px 10px; border-radius: var(--r-pill); border: 1px solid var(--line-hi);
+}
+.health { font-size: var(--t-15); color: var(--muted); margin-top: var(--s-4); }
+.healthWord { color: var(--ink); font-weight: 600; }
+
+.action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-12); margin-top: var(--s-32); }
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; min-width: 260px;
+  padding: 0 var(--s-32); border-radius: 10px; border: 0; cursor: pointer;
+  font-size: 1.0625rem; font-weight: 600; letter-spacing: 0.005em;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.primary { background: var(--action); color: var(--action-ink); }
+.primary:active:not(:disabled), .secondary:active:not(:disabled) { transform: scale(0.97); }
+.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.primary[data-busy] { opacity: 0.8; cursor: progress; }
+.secondary { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-hi); }
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) { background: var(--action-hi); }
+  .secondary:hover { background: var(--raised-hi); }
+}
+.refusalSlot { min-height: 44px; width: 100%; }
+.refusal { font-size: var(--t-15); color: var(--sale); font-weight: 500; max-width: 48ch; }
+.note { font-size: var(--t-13); color: var(--faint); max-width: 52ch; }
+.loanLink { font-size: var(--t-15); color: var(--ink); text-underline-offset: 3px; min-height: var(--target); display: inline-flex; align-items: center; }
+.error { font-size: var(--t-15); color: var(--sale); }
+
+.price {
+  margin-top: auto; padding-top: var(--s-16); border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 4px; font-size: var(--t-13); color: var(--muted);
+}
+.price { margin-top: var(--s-48); }
+.price b { color: var(--ink); font-weight: 600; }
+.priceMuted { color: var(--faint); }
+.priceDown { color: var(--sale); }
+
+@media (max-width: 1100px) { .page { column-gap: var(--s-48); } }
+
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'amount' 'gauge' 'holding' 'price';
+    grid-template-rows: none;
+    row-gap: var(--s-24);
+    padding: var(--s-24) var(--s-16) 132px;
+  }
+  .panel { display: contents; }
+  .block { grid-area: amount; }
+  .price { grid-area: price; margin-top: 0; }
+  .title { font-size: 1.3125rem; }
+  .intro { gap: var(--s-12); }
+  .amount { font-size: 4rem; }
+  .dollar { font-size: 2.5rem; }
+  .owe { font-size: 2.75rem; }
+  .action {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0; gap: var(--s-8);
+    padding: var(--s-12) var(--s-16) calc(var(--s-12) + env(safe-area-inset-bottom));
+    background: var(--ground); border-top: 1px solid var(--line);
+  }
+  .primary, .secondary { width: 100%; min-width: 0; }
+  .refusalSlot { min-height: 0; }
+  .note, .loanLink { display: none; }
+  .cost { display: none; }
+  .block { gap: var(--s-8); }
+}
