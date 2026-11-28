@@ -24,3 +24,13 @@ export function formatUsdFloor(micro: bigint): string {
   const cents = (micro < 0n ? 0n : micro) / 10_000n;
   return `$${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
 }
+
+/** Integer units to an exact decimal string with trailing zeros trimmed: (189732n, 8) -> "0.00189732". */
+export function formatUnits(units: bigint, decimals: number): string {
+  const neg = units < 0n;
+  const u = neg ? -units : units;
+  const s = u.toString().padStart(decimals + 1, '0');
+  const whole = s.slice(0, -decimals) || '0';
+  const frac = s.slice(-decimals).replace(/0+$/, '');
+  return `${neg ? '-' : ''}${whole}${frac ? '.' + frac : ''}`;
+}
