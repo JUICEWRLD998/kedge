@@ -1,3 +1,5 @@
+> **Superseded 2026-11-28** by `UI_V2_PLAN.md`. The draft-gauge direction below was rejected as a concept piece; kept for history.
+
 # Kedge art direction sheet (ui-studio phase 1, 2026-11-28)
 
 Every UI decision in P9 is checked against this page. If the screen and the sheet disagree, the screen is fixed.
