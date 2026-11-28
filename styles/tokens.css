@@ -1,0 +1,52 @@
+/* Kedge tokens. Every colour, font, radius, duration and curve used by page CSS lives here.
+   Palette measured 2026-11-28 (docs/ui/ART_DIRECTION.md section 5). */
+:root {
+  color-scheme: dark;
+
+  /* ground and surfaces: the sea at night, tinted toward hue 250 */
+  --ground: oklch(0.175 0.022 250);
+  --ground-deep: oklch(0.15 0.022 250);
+  --raised: oklch(0.215 0.024 250);
+  --raised-hi: oklch(0.245 0.026 250);
+  --line: oklch(0.30 0.026 250);
+  --line-hi: oklch(0.38 0.028 250);
+
+  /* ink */
+  --ink: oklch(0.95 0.010 250);
+  --muted: oklch(0.72 0.022 250);
+  --faint: oklch(0.62 0.022 250);
+
+  /* the one action colour */
+  --action: oklch(0.82 0.13 168);
+  --action-hi: oklch(0.87 0.12 168);
+  --action-ink: oklch(0.20 0.04 168);
+
+  /* support hues, one job each */
+  --water: oklch(0.70 0.11 232);        /* money borrowed */
+  --water-deep: oklch(0.40 0.09 238);
+  --water-surface: oklch(0.80 0.09 228);
+  --watch: oklch(0.80 0.14 78);          /* over the limit */
+  --sale: oklch(0.68 0.17 28);           /* the sale line, refusals */
+  --sale-wash: oklch(0.68 0.17 28 / 0.12);
+  --watch-wash: oklch(0.80 0.14 78 / 0.12);
+
+  /* type */
+  --font-display: var(--font-archivo), 'Arial Narrow', sans-serif;
+  --font-text: var(--font-plex), 'Segoe UI', sans-serif;
+  --t-13: 0.8125rem; --t-15: 0.9375rem; --t-18: 1.125rem; --t-24: 1.5rem;
+  --t-36: 2.25rem; --t-56: 3.5rem; --t-96: 6rem;
+
+  /* space */
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px;
+  --s-48: 48px; --s-64: 64px; --s-96: 96px;
+
+  /* radius: concentric, inner = outer - padding */
+  --r-12: 12px; --r-8: 8px; --r-6: 6px; --r-pill: 999px;
+  --target: 44px;
+
+  /* motion (mirror of lib/motion.ts) */
+  --dur-press: 100ms; --dur-fast: 160ms; --dur-base: 240ms; --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
