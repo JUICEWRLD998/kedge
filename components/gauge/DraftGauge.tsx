@@ -156,7 +156,7 @@ export function DraftGauge(p: Props) {
           ))}
         </ul>
 
-        <div className={s.lineTrack}>
+        {p.interactive || p.levelBps > 0 ? <div className={s.lineTrack}>
           <motion.div className={s.lineRow} style={{ transform: y }}>
             <div
               className={s.tab}
@@ -183,7 +183,7 @@ export function DraftGauge(p: Props) {
               transition={reduce ? { duration: 0 } : { duration: 0.4, ease: ease.inOut, delay: p.held ? 0.12 : 0 }}
             />
           </motion.div>
-        </div>
+        </div> : null}
 
         
       </motion.div>

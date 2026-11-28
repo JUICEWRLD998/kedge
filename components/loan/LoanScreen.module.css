@@ -1,0 +1,10 @@
+.split { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: var(--s-32); margin: var(--s-8) 0 0; }
+.split div { display: flex; flex-direction: column; gap: 2px; }
+.split dt { font-size: var(--t-13); color: var(--muted); }
+.split dd { margin: 0; font-family: var(--font-display); font-variation-settings: 'wdth' 80; font-weight: 700; font-size: var(--t-24); }
+.receipts { display: flex; flex-direction: column; gap: var(--s-12); margin-top: var(--s-48); }
+@media (max-width: 760px) {
+  .receipts { grid-area: price; margin-top: 0; }
+  .split { column-gap: var(--s-16); }
+  .split dd { font-size: var(--t-18); }
+}
