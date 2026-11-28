@@ -1,0 +1,7 @@
+.anchorLine {
+  font-family: var(--font-display); font-variation-settings: 'wdth' 85; font-weight: 700;
+  font-size: var(--t-24); line-height: 1.2; color: var(--ink); max-width: 22ch; text-wrap: balance;
+}
+.bigLine { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-16); row-gap: var(--s-4); }
+.big { font-family: var(--font-display); font-variation-settings: 'wdth' 75; font-weight: 800; font-size: clamp(2.75rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.02em; }
+.bigNote { font-size: var(--t-15); color: var(--muted); max-width: 34ch; }
