@@ -25,5 +25,6 @@ export const refusals = {
   bookShort: (availMicro: bigint) => r('R8', `The book has ${formatUsdFloor(availMicro)} to lend right now.`),
   notAllowlisted: () =>
     r('R9', `Live loans are limited to the builder's test wallets during judging. Everything up to the signature runs live.`),
+  liveCap: () => r('R9', `Live loans are capped at ${formatUsd(PARAMS.liveCapMicro)} each.`),
   belowMin: () => r('R10', `The smallest loan is ${formatUsd(PARAMS.minLoanMicro)}.`),
 };
