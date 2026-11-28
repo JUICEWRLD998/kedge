@@ -1,38 +1,50 @@
-.header { border-bottom: 1px solid var(--line); background: var(--ground); }
+.header { position: sticky; top: 0; z-index: 20; background: var(--ground); border-bottom: 1px solid var(--line); }
 .inner {
-  max-width: 1360px; margin: 0 auto; height: 64px;
-  padding: 0 var(--s-24);
+  max-width: calc(var(--page-max) + 48px); margin: 0 auto; height: 60px; padding: 0 var(--s-24);
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-16);
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: var(--target); }
-.mark { width: 20px; height: 20px; color: var(--ink); }
-.markWater { fill: var(--water); }
-.word {
-  font-family: var(--font-display); font-variation-settings: 'wdth' 112; font-weight: 700;
-  font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1;
-}
-.nav { display: flex; gap: var(--s-4); }
+.left { display: flex; align-items: center; gap: var(--s-24); min-width: 0; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; min-height: var(--target); }
+.mark { flex: none; display: block; }
+.markTile { fill: var(--accent); }
+.markGlyph { fill: none; stroke: var(--accent-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.word { font-size: var(--t-16); font-weight: 600; letter-spacing: -0.01em; }
+
+.nav { display: flex; align-items: center; gap: 2px; }
 .link {
-  position: relative; display: inline-flex; align-items: center; min-height: var(--target);
-  padding: 0 var(--s-12); border-radius: var(--r-6);
-  color: var(--muted); text-decoration: none; font-size: var(--t-15); font-weight: 500;
-  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  display: inline-flex; align-items: center; height: 36px; padding: 0 var(--s-12); border-radius: 8px;
+  color: var(--ink-2); text-decoration: none; font-size: var(--t-14); font-weight: 500; white-space: nowrap;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
-.link[aria-current='page'] { color: var(--ink); }
-.link[aria-current='page']::after {
-  content: ''; position: absolute; left: var(--s-12); right: var(--s-12); bottom: 6px; height: 2px;
-  background: var(--ink); border-radius: 2px;
+.link[aria-current='page'] { color: var(--ink); background: var(--inset); }
+@media (hover: hover) and (pointer: fine) {
+  .link:hover { color: var(--ink); }
+  .link:not([aria-current='page']):hover { background: var(--card); }
 }
-@media (hover: hover) and (pointer: fine) { .link:hover { color: var(--ink); background: var(--raised); } }
+
+.pill {
+  display: inline-flex; align-items: center; gap: var(--s-8); height: 32px; padding: 0 var(--s-12); margin: 0;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--card);
+  font-size: var(--t-13); color: var(--ink-2); white-space: nowrap; flex: none;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.pill[data-tone='open'] .dot { background: var(--positive); }
+.pill[data-tone='closed'] .dot { background: var(--warning); }
+.pill[data-tone='down'] .dot { background: var(--negative); }
+.pillShort { display: none; }
+.pillPrice { color: var(--ink); font-weight: 500; padding-left: var(--s-8); border-left: 1px solid var(--line); }
+
+@media (max-width: 760px) { .pillPrice { display: none; } }
 @media (max-width: 520px) {
   .inner { padding: 0 var(--s-16); height: 56px; }
-  .link { padding: 0 var(--s-8); font-size: var(--t-13); }
-  .link[aria-current='page']::after { left: var(--s-8); right: var(--s-8); }
+  .left { gap: var(--s-12); }
+  .link { padding: 0 10px; }
+  .pillLong { display: none; }
+  .pillShort { display: inline; }
 }
-.link { white-space: nowrap; }
-@media (max-width: 380px) {
-  .inner { padding: 0 var(--s-12); gap: var(--s-8); }
-  .word { font-size: 1.25rem; }
-  .link { padding: 0 6px; }
-  .link[aria-current='page']::after { left: 6px; right: 6px; }
+@media (max-width: 420px) { .word { display: none; } }
+@media (max-width: 360px) {
+  .link { padding: 0 8px; }
+  .pill { padding: 0 10px; }
+  .pillShort { display: none; }
 }

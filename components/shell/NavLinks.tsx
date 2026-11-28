@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import s from './Header.module.css';
 
+// User tasks only. Judge pages and the recorded run are linked from the footer.
 const LINKS = [
   { href: '/', label: 'Borrow', match: (p: string) => p === '/' || p.startsWith('/loan') },
-  { href: '/rules', label: 'Rules', match: (p: string) => p.startsWith('/rules') },
-  { href: '/judges', label: 'For judges', match: (p: string) => p.startsWith('/judges') || p.startsWith('/run') },
+  { href: '/rules', label: 'How it works', match: (p: string) => p.startsWith('/rules') },
 ];
 
 export function NavLinks() {
