@@ -6,7 +6,8 @@ import { DraftGauge, type GaugeTone } from '@/components/gauge/DraftGauge';
 import { PARAMS } from '@/lib/credit/params';
 import { valueMicro as valueOf, maxBorrowMicro, maxLtvBps } from '@/lib/credit/ltv';
 import { debtMicro, interestMicro } from '@/lib/credit/interest';
-import { formatUnits, formatUsd, formatUsdFloor, parseUsdc } from '@/lib/credit/money';
+import { formatUnits, formatUsd, parseUsdc } from '@/lib/credit/money';
+import { usd2, usdN, sharesText, secsLabel } from '@/lib/ui/format';
 import type { AnchorJson } from '@/lib/price/json';
 import type { HomeData } from '@/lib/home/data';
 import { dur, ease } from '@/lib/motion';
@@ -20,18 +21,6 @@ type Loan = { id: string | null; principalMicro: bigint; sharesUnits: bigint; op
 type Phase = 'pick' | 'sending' | 'held' | 'repaying' | 'repaid';
 type Refusal = { code: string; message: string };
 
-const commas = (w: string) => w.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-const usd2 = (micro: bigint) => { const t = formatUsdFloor(micro).slice(1); const [w, f] = t.split('.'); return `$${commas(w)}.${f}`; };
-const usdN = (micro: bigint, d: number) => {
-  const neg = micro < 0n; const m = neg ? -micro : micro;
-  const whole = m / 1_000_000n; const frac = (m % 1_000_000n).toString().padStart(6, '0').slice(0, d);
-  return `${neg ? '-' : ''}$${commas(whole.toString())}${d ? '.' + frac : ''}`;
-};
-const sharesText = (u: bigint) => {
-  const [w, f = ''] = formatUnits(u, DEC).split('.');
-  return `${w}.${(f + '0000').slice(0, Math.max(4, f.length > 4 && w === '0' ? 8 : 4))} SPYX`;
-};
-const secsLabel = (n: number) => (n < 60 ? `${n} s` : n < 3600 ? `${Math.floor(n / 60)} min ${n % 60} s` : `${Math.floor(n / 3600)} h ${Math.floor((n % 3600) / 60)} min`);
 const clean = (t: string) => t.replace(/[$,\s]/g, '');
 // Rounded UP, so the stated dollars are never shown as a cent less.
 const sharesFor = (usdMicro: bigint, priceNano: bigint) => (priceNano > 0n ? (usdMicro * 10n ** BigInt(DEC + 3) + priceNano - 1n) / priceNano : 0n);
