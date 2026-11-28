@@ -17,6 +17,8 @@ export type AnchorView = {
 let kCache: K | null = null;
 const getK = async () => (kCache ??= await bootstrapK(CLOSE_2026_11_27_S));
 export const resetKCache = () => { kCache = null; };
+/** The Friday-close ratio, for the price chart (app/api/chart). Same cached value the anchor uses. */
+export const currentK = () => getK();
 
 const settle = async <T,>(p: Promise<T>): Promise<{ v: T } | { err: string }> => p.then(v => ({ v }), e => ({ err: String(e?.message ?? e) }));
 
