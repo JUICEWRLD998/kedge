@@ -1,0 +1,153 @@
+{
+ "name": "run-2026-11-28",
+ "recordedAt": "2026-11-28T17:04:56.199Z",
+ "honesty": [
+  "Real: the SPYX holding, the anchor, the sale order and its Solana transaction.",
+  "Ledger only: pledge, borrow, repay, release and the allocation of sale proceeds. True Markets transfers need $5 and the builder funded $2.",
+  "The wallet is the builder's own, signed by the server. Nothing here is a simulation of a sale."
+ ],
+ "sale": {
+  "id": "efd33236-f13b-411b-aab8-d4b73c716e00",
+  "side": "sell",
+  "qty": "0.00189732",
+  "executedVwap": "730.094027364914",
+  "fee": "0.00696",
+  "anchorAtSale": "729.23",
+  "tx": "2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN",
+  "explorer": "https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN"
+ },
+ "loans": [
+  {
+   "label": "Loan 1 · LIVE · borrowed and repaid",
+   "id": "b8fa29bd-09dd-4641-8fad-1f5ca315dd8a",
+   "mode": "live",
+   "status": "closed",
+   "sharesUnits": "189732",
+   "sharesDecimals": 8,
+   "principalMicro": "400000",
+   "aprBps": 900,
+   "liqThresholdBps": 7000,
+   "targetLtvBps": 5000,
+   "maxLtvBpsAtOpen": 3500,
+   "anchorNanoAtOpen": "729200685799",
+   "marketStateAtOpen": "closed",
+   "openedAt": "2026-11-28T15:49:29.543Z",
+   "closedAt": "2026-11-28T15:49:36.017Z",
+   "secondsOpen": 6,
+   "interestMicro": "1",
+   "ledger": [
+    {
+     "kind": "pledge",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": "189732",
+     "amountMicro": null,
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T15:49:29.394Z"
+    },
+    {
+     "kind": "disburse",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": null,
+     "amountMicro": "400000",
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T15:49:29.822Z"
+    },
+    {
+     "kind": "repay",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": null,
+     "amountMicro": "400001",
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T15:49:36.298Z"
+    },
+    {
+     "kind": "release",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": "189732",
+     "amountMicro": null,
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T15:49:36.509Z"
+    }
+   ]
+  },
+  {
+   "label": "Loan 2 · DRILL · forced threshold, real sale",
+   "id": "d08dc1e6-adb5-4790-b1eb-1ccc2e2bde15",
+   "mode": "live",
+   "status": "liquidated",
+   "sharesUnits": "189732",
+   "sharesDecimals": 8,
+   "principalMicro": "400000",
+   "aprBps": 900,
+   "liqThresholdBps": 2594,
+   "targetLtvBps": 2094,
+   "maxLtvBpsAtOpen": 3500,
+   "anchorNanoAtOpen": "728705325294",
+   "marketStateAtOpen": "closed",
+   "openedAt": "2026-11-28T16:12:11.974Z",
+   "closedAt": "2026-11-28T16:12:21.400Z",
+   "secondsOpen": 9,
+   "interestMicro": "1",
+   "ledger": [
+    {
+     "kind": "pledge",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": "189732",
+     "amountMicro": null,
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T16:12:11.810Z"
+    },
+    {
+     "kind": "disburse",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": null,
+     "amountMicro": "400000",
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T16:12:12.265Z"
+    },
+    {
+     "kind": "liq_sell",
+     "ledgerOnly": false,
+     "status": "completed",
+     "qty": "0.00189732",
+     "amountMicro": "1385221",
+     "txHash": "2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN",
+     "explorerUrl": "https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN",
+     "at": "2026-11-28T16:12:18.499Z"
+    },
+    {
+     "kind": "proceeds_to_book",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": null,
+     "amountMicro": "400001",
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T16:12:21.697Z"
+    },
+    {
+     "kind": "surplus_to_borrower",
+     "ledgerOnly": true,
+     "status": "completed",
+     "qty": null,
+     "amountMicro": "985220",
+     "txHash": null,
+     "explorerUrl": null,
+     "at": "2026-11-28T16:12:21.927Z"
+    }
+   ]
+  }
+ ]
+}
