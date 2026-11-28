@@ -23,3 +23,9 @@ export const executeOrder = (a: { userId: string; orderId: string; signatures: s
 
 export const getOrderStatus = (a: { userId: string; orderId: string }) =>
   call(OrderStatus, { method: 'GET', url: gatewayUrl(`/orders/${a.orderId}/status`), onBehalfOf: a.userId });
+
+/** The settled order, with the Solana transaction hash and explorer link once it has landed. */
+export const getOrderDetail = (a: { userId: string; orderId: string }) =>
+  call(z.object({ tx_hash: z.string().nullish(), explorer_url: z.string().nullish(), executed_vwap: z.string().nullish(), fee: z.string().nullish() }).passthrough(), {
+    method: 'GET', url: gatewayUrl(`/orders/${a.orderId}`), onBehalfOf: a.userId,
+  });
