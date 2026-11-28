@@ -47,3 +47,16 @@ export async function currentAnchor(now: Date = new Date()): Promise<AnchorView>
   const anchor = computeAnchor({ perpNano: perp.v.priceNano, perpAgeS: perp.v.ageS, hlNano: hl.v, kE12: k.v.kE12, issuers, state });
   return { anchor, marketState: state, at: now.toISOString(), k: { kE12: k.v.kE12.toString(), atS: k.v.atS, trackerAgeS: k.v.trackerAgeS }, inputs };
 }
+
+/**
+ * The anchor for pages and previews: one fetch shared by every caller inside a 2 s window, so many visitors
+ * (and their 5 s polls) cost True Markets one request, not one each. A failure is shared for the same 2 s, never longer.
+ * Lending and selling keep calling currentAnchor() directly.
+ */
+const SHARE_MS = 2_000;
+let shared: { at: number; p: Promise<AnchorView> } | null = null;
+export function sharedAnchor(): Promise<AnchorView> {
+  const t = Date.now();
+  if (!shared || t - shared.at > SHARE_MS) shared = { at: t, p: currentAnchor() };
+  return shared.p;
+}

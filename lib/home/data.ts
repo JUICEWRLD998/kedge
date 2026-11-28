@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { and, desc, eq } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import { OPERATOR_COOKIE, isOperatorToken } from '@/lib/engine/auth';
-import { currentAnchor } from '@/lib/price/service';
+import { sharedAnchor as currentAnchor } from '@/lib/price/service';
 import { anchorJson, type AnchorJson } from '@/lib/price/json';
 import { getBalances, availableUnits } from '@/lib/gateway/balances';
 import { pledgedUnits } from '@/lib/loans/service';

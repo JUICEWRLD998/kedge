@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { currentAnchor, type AnchorView } from '@/lib/price/service';
+import { sharedAnchor as currentAnchor, type AnchorView } from '@/lib/price/service';
 import { LiveStatus } from '@/components/ui/LiveStatus';
 import { secsLabel } from '@/lib/ui/format';
 import d from '@/components/ui/Doc.module.css';
@@ -82,7 +82,7 @@ export default async function JudgesPage() {
                   {k !== null ? <p className={d.p}>The perp is an index level. Kedge multiplies it by <b className="num">{k.toFixed(6)}</b>, the ratio of SPYX to the index measured at Friday&apos;s close.</p> : null}
                 </>
               ) : (
-                <p className={d.p}>Kedge cannot price SPYX right now{a && !a.ok ? `: ${a.detail}` : ''}. Lending is paused; this is the R1 refusal working.</p>
+                <p className={d.p}>Kedge cannot price SPYX right now: the S&amp;P perp feed did not answer in time. Lending and selling are paused and repaying still works. This is refusal R1 doing its job; reload in a few seconds.</p>
               )}
             </div>
           </li>

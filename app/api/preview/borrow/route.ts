@@ -1,4 +1,4 @@
-import { currentAnchor } from '@/lib/price/service';
+import { sharedAnchor as currentAnchor } from '@/lib/price/service';
 import { checkOrigination } from '@/lib/credit/origination';
 import { valueMicro } from '@/lib/credit/ltv';
 import { parseUnits, parseUsdc } from '@/lib/credit/money';

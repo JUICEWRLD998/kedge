@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { asc, eq } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
-import { currentAnchor } from '@/lib/price/service';
+import { sharedAnchor as currentAnchor } from '@/lib/price/service';
 import { anchorJson } from '@/lib/price/json';
 import { isOperatorSession } from '@/lib/home/data';
 import { LoanScreen, type LoanJson } from '@/components/loan/LoanScreen';
