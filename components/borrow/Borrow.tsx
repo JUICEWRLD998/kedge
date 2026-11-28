@@ -238,7 +238,7 @@ export function Borrow({ data }: { data: HomeData }) {
           onLevel={bps => setFromBps(bps)}
           shakeKey={shake}
           valueText={priceNano > 0n ? usd2(gaugeValue) : 'No price yet'}
-          sharesText={sharesText(held && loan ? loan.sharesUnits : shares)}
+          sharesText={held && loan ? sharesText(loan.sharesUnits) : priceNano > 0n ? sharesText(shares) : ''}
           levelLabel={`${usd2(amount)}, ${(shownBps / 100).toFixed(1)}% of your shares`}
         />
       </section>
@@ -303,7 +303,7 @@ export function Borrow({ data }: { data: HomeData }) {
         <motion.div className={s.action} layout="position" transition={{ duration: dur.base, ease: ease.inOut }}>
           {phase === 'pick' || phase === 'sending' ? (
             <button className={s.primary} onClick={borrow} disabled={phase === 'sending' || amount === 0n || noShares} data-busy={phase === 'sending' || undefined}>
-              {phase === 'sending' ? 'Checking the rules' : `Borrow ${usd2(amount)}`}
+              {phase === 'sending' ? 'Checking the rules' : priceNano === 0n ? 'Waiting for a price' : `Borrow ${usd2(amount)}`}
             </button>
           ) : phase === 'repaid' ? (
             <button className={s.secondary} onClick={again}>Borrow again</button>

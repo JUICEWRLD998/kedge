@@ -83,3 +83,5 @@
 /* Rules: the aside holds the full gauge (tab + column + rail, about 430px), so it gets a wider column. */
 .pageWide { grid-template-columns: minmax(0, 440px) minmax(0, 640px); column-gap: clamp(40px, 5vw, 80px); }
 @media (max-width: 1100px) { .pageWide { grid-template-columns: minmax(0, 1fr); } .pageWide .aside { position: static; order: 2; margin-top: var(--s-48); } }
+/* The example gauge's reach line runs toward the text; clip it at the aside's edge (clip keeps sticky working). */
+.aside { overflow-x: clip; }

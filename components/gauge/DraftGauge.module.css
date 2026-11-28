@@ -37,9 +37,10 @@
 }
 .waterWatch {
   background: linear-gradient(to bottom, oklch(0.80 0.14 78), oklch(0.58 0.12 70));
-  opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+  /* mounted only while the tone is 'watch', so no invisible layer sits on the page; it fades in on mount */
+  opacity: 1; transition: opacity var(--dur-base) var(--ease-out);
+  @starting-style { opacity: 0; }
 }
-.gauge[data-tone='watch'] .waterWatch { opacity: 1; }
 .gauge[data-tone='watch'] .water::before { background: oklch(0.90 0.10 85); }
 
 .mark { position: absolute; left: 0; right: 0; height: 0; }
@@ -134,4 +135,13 @@
   .tab { padding: 0 6px 0 8px; }
   .tabPct { font-size: var(--t-13); }
   .reach { margin-right: 0; }
+}
+
+/* The narrowest phones (320-380): a slimmer hull so the rail keeps its full labels without spilling past the edge. */
+@media (max-width: 380px) {
+  .gauge { --colw: 84px; --gap: 8px; }
+  .body { grid-template-columns: var(--tabw) var(--colw) minmax(120px, 1fr); }
+  .railItem { padding-left: 10px; }
+  .railName { font-size: 0.75rem; }
+  .markNum { left: 14px; font-size: 1.125rem; }
 }

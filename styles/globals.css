@@ -25,3 +25,7 @@ button, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
+
+/* The disabled floor for every native control: dimmed, muted and the not-allowed cursor. Components may restyle it
+   (the amount field stays full ink while it shows a held loan), but never below this. */
+:where(button, input, select, textarea):disabled { opacity: 0.6; color: var(--muted); cursor: not-allowed; }

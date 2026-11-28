@@ -1,4 +1,4 @@
-.split { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: var(--s-32); margin: var(--s-8) 0 0; }
+.split { display: flex; flex-wrap: wrap; column-gap: var(--s-32); row-gap: var(--s-12); margin: var(--s-8) 0 0; }
 .split div { display: flex; flex-direction: column; gap: 2px; }
 .split dt { font-size: var(--t-13); color: var(--muted); }
 .split dd { margin: 0; font-family: var(--font-display); font-variation-settings: 'wdth' 80; font-weight: 700; font-size: var(--t-24); }

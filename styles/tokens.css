@@ -2,6 +2,8 @@
    Palette measured 2026-11-28 (docs/ui/ART_DIRECTION.md section 5). */
 :root {
   color-scheme: dark;
+  /* The build's layout fingerprint, kept as a property because the CSS minifier drops comments. */
+  --macrostructure: "instrument left, reading column right; one drawn draft gauge per screen; no cards";
 
   /* ground and surfaces: the sea at night, tinted toward hue 250 */
   --ground: oklch(0.175 0.022 250);

@@ -29,3 +29,10 @@
   .link { padding: 0 var(--s-8); font-size: var(--t-13); }
   .link[aria-current='page']::after { left: var(--s-8); right: var(--s-8); }
 }
+.link { white-space: nowrap; }
+@media (max-width: 380px) {
+  .inner { padding: 0 var(--s-12); gap: var(--s-8); }
+  .word { font-size: 1.25rem; }
+  .link { padding: 0 6px; }
+  .link[aria-current='page']::after { left: 6px; right: 6px; }
+}

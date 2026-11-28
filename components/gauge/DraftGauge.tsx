@@ -31,7 +31,7 @@ type Props = {
 };
 
 const pct = (bps: number) => `${(1 - bps / TOP_BPS) * 100}%`;
-const usd = (valueMicro: bigint, bps: number) => formatUsdFloor((valueMicro * BigInt(bps)) / 10_000n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const usd = (valueMicro: bigint, bps: number) => valueMicro === 0n ? '—' : formatUsdFloor((valueMicro * BigInt(bps)) / 10_000n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 export function DraftGauge(p: Props) {
   const reduce = useReducedMotion();
@@ -119,7 +119,7 @@ export function DraftGauge(p: Props) {
         <div className={s.column} ref={columnRef}>
           <motion.div className={s.water} style={{ transform: y }} aria-hidden="true">
             <motion.div className={s.waterFill} style={{ transform: yInv }}>
-              <div className={s.waterWatch} />
+              {p.tone === 'watch' ? <div className={s.waterWatch} /> : null}
             </motion.div>
           </motion.div>
           {MARKS.map(m => (
@@ -131,19 +131,23 @@ export function DraftGauge(p: Props) {
             <div key={l.bps} className={s.limitLine} data-kind={l.kind} data-active={l.active || undefined} style={{ top: pct(l.bps) }} aria-hidden="true" />
           ))}
         </div>
-        {(['top', 'bottom'] as const).map(side => (
-          <motion.div
-            key={side}
-            className={s.clamp}
-            data-side={side}
-            initial={false}
-            animate={p.held ? { clipPath: 'inset(0% 0% 0% 0%)', transform: ['scale(1.04)', 'scale(1)'], opacity: 1 } : { clipPath: 'inset(0% 50% 0% 50%)', transform: 'scale(1)', opacity: 0 }}
-            transition={reduce ? { duration: 0 } : p.held
-              ? { clipPath: { duration: 0.32, ease: ease.inOut, delay: 0.12 }, opacity: { duration: 0.12, delay: 0.12 }, transform: { ...spring.thud, delay: 0.44 } }
-              : { duration: 0.16, ease: ease.out }}
-            aria-hidden="true"
-          />
-        ))}
+        {/* The clamps exist only while the lien is on: they draw in from the centre, then land with a thud. */}
+        <AnimatePresence initial={false}>
+          {p.held
+            ? (['top', 'bottom'] as const).map(side => (
+                <motion.div
+                  key={side}
+                  className={s.clamp}
+                  data-side={side}
+                  initial={{ clipPath: 'inset(0% 50% 0% 50%)', transform: 'scale(1)', opacity: 0 }}
+                  animate={{ clipPath: 'inset(0% 0% 0% 0%)', transform: ['scale(1.04)', 'scale(1)'], opacity: 1 }}
+                  exit={{ clipPath: 'inset(0% 50% 0% 50%)', opacity: 0, transition: reduce ? { duration: 0 } : { duration: 0.16, ease: ease.out } }}
+                  transition={reduce ? { duration: 0 } : { clipPath: { duration: 0.32, ease: ease.inOut, delay: 0.12 }, opacity: { duration: 0.12, delay: 0.12 }, transform: { ...spring.thud, delay: 0.44 } }}
+                  aria-hidden="true"
+                />
+              ))
+            : null}
+        </AnimatePresence>
         </div>
 
         <ul className={s.rail} aria-label="Limits on your shares">
