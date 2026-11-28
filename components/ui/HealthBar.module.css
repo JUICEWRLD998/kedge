@@ -1,0 +1,18 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; --tone: var(--positive); }
+.wrap[data-tone='warning'] { --tone: var(--warning); }
+.wrap[data-tone='negative'] { --tone: var(--negative); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-12); font-size: var(--t-13); }
+.label { color: var(--ink-2); }
+.value { color: var(--ink); font-weight: 600; margin-left: 4px; }
+.word { color: var(--tone); font-weight: 500; }
+.track { position: relative; height: 6px; border-radius: 3px; background: var(--inset); }
+.fill {
+  position: absolute; inset: 0; border-radius: 3px; background: var(--tone);
+  transform-origin: left center; transition: transform var(--dur-base) var(--ease-out), background-color var(--dur-base) ease;
+}
+.mark { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--ink-2); transform: translateX(-1px); }
+.markSale { background: var(--negative); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-16); font-size: var(--t-12); color: var(--ink-3); }
+.legendItem { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 2px; height: 10px; border-radius: 1px; background: var(--ink-2); }
+.swatchSale { background: var(--negative); }

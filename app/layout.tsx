@@ -1,28 +1,30 @@
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Archivo, IBM_Plex_Sans } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { Header } from '@/components/shell/Header';
+import { Footer } from '@/components/shell/Footer';
 import { Providers } from '@/components/shell/Providers';
 import '@/styles/globals.css';
 
-// Archivo carries the draft-mark numerals (condensed, heavy). IBM Plex Sans carries every sentence.
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' });
-const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-plex', display: 'swap' });
+// One family for the whole product, money included; the mono only for hashes and ids.
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Kedge: keep the shares, get the cash',
+  title: 'Kedge: borrow against your S&P 500 shares',
   description: 'Borrow dollars against tokenized S&P 500 shares in your True Markets wallet, without selling them.',
 };
-export const viewport: Viewport = { themeColor: '#0a121b', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#14161a', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${plex.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         <Providers>
           <a className="skip" href="#content">Skip to content</a>
           <Header />
           <div id="content" tabIndex={-1}>{children}</div>
+          <Footer />
         </Providers>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ExampleGauge } from '@/components/gauge/ExampleGauge';
+import k from '@/components/ui/kit.module.css';
 import { PARAMS } from '@/lib/credit/params';
 import { refusals } from '@/lib/credit/refusals';
 import { marketState } from '@/lib/credit/calendar';
@@ -31,9 +31,15 @@ export default function RulesPage() {
   const state = marketState(new Date());
   return (
     <main className={`${d.page} ${d.pageWide}`}>
-      <aside className={d.aside} aria-label="The rules, drawn">
-        <ExampleGauge marketState={state} />
-        <p className={d.asideNote}>An illustration: $1,000 of shares with $350 borrowed. The marks are the rules on this page.</p>
+      <aside className={d.aside} aria-label="The rules at a glance">
+        <h2 className={d.h2}>At a glance</h2>
+        <dl className={k.kv}>
+          <div className={k.kvRow}><dt>Limit, NYSE closed</dt><dd>{pct(PARAMS.maxLtvClosedBps)}</dd></div>
+          <div className={k.kvRow}><dt>Limit, NYSE open</dt><dd>{pct(PARAMS.maxLtvOpenBps)}</dd></div>
+          <div className={k.kvRow}><dt>Sale line</dt><dd>{pct(PARAMS.liqLtvBps)}</dd></div>
+          <div className={k.kvRow}><dt>Interest</dt><dd>{pct(PARAMS.aprBps)} APR</dd></div>
+        </dl>
+        <p className={d.asideNote}>NYSE is {state} right now, so the {state === 'closed' ? pct(PARAMS.maxLtvClosedBps) : pct(PARAMS.maxLtvOpenBps)} limit applies.</p>
       </aside>
 
       <article className={d.main}>

@@ -80,7 +80,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
                   <a className={d.link} href={run.sale.explorer} target="_blank" rel="noreferrer">The sale on Solscan<span className="sr-only"> (opens in a new tab)</span></a>
                 </div>
               ) : null}
-              <Receipts rows={l.ledger.map(x => ({ kind: x.kind, ledgerOnly: x.ledgerOnly, amountMicro: x.amountMicro, qty: x.qty, explorerUrl: x.explorerUrl, at: x.at }))} />
+              <div className={r.receipts}><Receipts rows={l.ledger.map(x => ({ kind: x.kind, ledgerOnly: x.ledgerOnly, amountMicro: x.amountMicro, qty: x.qty, explorerUrl: x.explorerUrl, at: x.at }))} /></div>
             </section>
           );
         })}
