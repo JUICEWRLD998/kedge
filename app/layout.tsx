@@ -20,8 +20,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${archivo.variable} ${plex.variable}`}>
       <body>
         <Providers>
+          <a className="skip" href="#content">Skip to content</a>
           <Header />
-          {children}
+          <div id="content" tabIndex={-1}>{children}</div>
         </Providers>
       </body>
     </html>

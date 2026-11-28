@@ -155,7 +155,13 @@ export function Borrow({ data }: { data: HomeData }) {
         : await fetch('/api/preview/borrow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shares: formatUnits(shares, DEC), principal }) });
       const j = await r.json();
       if (!r.ok || !j.ok) {
-        setRefusal({ code: j.code ?? 'Error', message: j.message ?? j.error ?? 'Kedge could not open this loan.' });
+        // The price moved between the page's last poll and the check: offer the new limit instead of a dead end.
+        const fresh = (j.code === 'R3' || j.code === 'R4') && j.maxMicro ? (BigInt(j.maxMicro) / 10_000n) * 10_000n : null;
+        if (fresh !== null && fresh > 0n && amount <= limit && amount > fresh && amount - fresh <= amount / 100n) {
+          setAmount(fresh);
+          setAmountText(usd2(fresh).slice(1));
+          setRefusal({ code: j.code, message: `The price moved a moment ago, so the limit is now ${usd2(fresh)}. The amount is updated: press Borrow again.` });
+        } else setRefusal({ code: j.code ?? 'Error', message: j.message ?? j.error ?? 'Kedge could not open this loan.' });
         setShake(k => k + 1);
         setPhase('pick');
         return;
@@ -253,7 +259,7 @@ export function Borrow({ data }: { data: HomeData }) {
                 <input
                   id="amount" className={`${s.amount} num`} inputMode="decimal" autoComplete="off"
                   value={amountText} onChange={e => onType(e.target.value)} disabled={phase !== 'pick' || value === 0n}
-                  aria-describedby="limit"
+                  aria-describedby="limit" aria-invalid={over || undefined}
                 />
               </div>
               <p id="limit" className={s.limit} data-over={over || undefined}>
