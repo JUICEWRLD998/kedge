@@ -10,7 +10,7 @@ import { verifyPreparedOrder } from '@/lib/signer/verify';
 import { stampPayload } from '@/lib/signer/stamp';
 import { SOURCES } from '@/lib/price/sources';
 import { getQuote } from '@/lib/gateway/quotes';
-import { createOrder, executeOrder, getOrderStatus } from '@/lib/gateway/orders';
+import { createOrder, executeOrder, getOrderStatus, getOrderDetail } from '@/lib/gateway/orders';
 import type { OrderCreate } from '@/lib/gateway/types';
 import { settleSale } from './settle';
 
@@ -19,6 +19,8 @@ export type GatewayOps = {
   create(userId: string, assetId: string, qty: string): Promise<OrderCreate>;
   execute(userId: string, orderId: string, signatures: string[]): Promise<void>;
   status(userId: string, orderId: string): Promise<string>;
+  /** Optional: the transaction hash and explorer link of a settled order. */
+  detail?(userId: string, orderId: string): Promise<{ tx_hash?: string | null; explorer_url?: string | null }>;
 };
 
 export const realGateway: GatewayOps = {
@@ -26,6 +28,7 @@ export const realGateway: GatewayOps = {
   create: (userId, assetId, qty) => createOrder({ userId, assetId, side: 'sell', qty }),
   execute: async (userId, orderId, signatures) => { await executeOrder({ userId, orderId, signatures }); },
   status: async (userId, orderId) => (await getOrderStatus({ userId, orderId })).status,
+  detail: (userId, orderId) => getOrderDetail({ userId, orderId }),
 };
 
 type Borrower = typeof schema.borrowers.$inferSelect;
@@ -141,7 +144,9 @@ export async function resumeLiquidation(loanId: string, deps: LiqDeps): Promise<
   const secs = Math.max(0, Math.floor((now.getTime() - (l.openedAt?.getTime() ?? now.getTime())) / 1000));
   const s = settleSale({ proceedsMicro: row.amountMicro ?? 0n, principalMicro: l.principalMicro, accruedInterestMicro: interestMicro(l.principalMicro, secs, l.aprBps), full });
 
-  await db().update(schema.ledger).set({ status: 'completed', completedAt: now }).where(eq(schema.ledger.id, row.id));
+  // The receipt: best effort. A missing hash never blocks settlement, and the order id still proves the sale.
+  const d = await deps.gw.detail?.(b.tmUserId, row.tmId).catch(() => undefined);
+  await db().update(schema.ledger).set({ status: 'completed', completedAt: now, txHash: d?.tx_hash ?? null, explorerUrl: d?.explorer_url ?? null }).where(eq(schema.ledger.id, row.id));
   const e = { loanId, ledgerOnly: true, status: 'completed', completedAt: now };
   // The proceeds stay in the borrower's Gateway wallet (transfers need $5), so these two rows are the allocation, not a transfer.
   if (s.toBookMicro > 0n) await db().insert(schema.ledger).values({ ...e, kind: 'proceeds_to_book', amountMicro: s.toBookMicro });
