@@ -12,6 +12,26 @@ export const isCompressedP256 = (s: unknown): s is string => typeof s === 'strin
 
 export const hashIp = (ip: string, salt: string) => createHash('sha256').update(`${salt}:${ip}`).digest('hex');
 
+/** True Markets caps how many users an organization may create. Say so plainly instead of passing its raw sentence through. */
+export const walletFailure = (e: unknown): string => {
+  const m = (e as Error)?.message ?? String(e);
+  return /user limit/i.test(m)
+    ? 'Kedge has used all the wallets True Markets allows it to create, so new wallets are paused. Preview works in full without one.'
+    : `True Markets could not create the wallet: ${m}`;
+};
+
+/** Claim one of today's wallet slots for this caller in one atomic statement, so two parallel requests cannot both pass at the limit. */
+export async function claimSlot(ipHash: string, limit = DAILY_LIMIT): Promise<boolean> {
+  const r = await db().execute(sql`
+    insert into preview_wallets (ip_hash, day, count) values (${ipHash}, current_date, 1)
+    on conflict (ip_hash, day) do update set count = preview_wallets.count + 1
+    where preview_wallets.count < ${limit}
+    returning count`);
+  return r.rows.length > 0;
+}
+export const releaseSlot = (ipHash: string) =>
+  db().execute(sql`update preview_wallets set count = count - 1 where ip_hash = ${ipHash} and day = current_date`);
+
 /**
  * One wallet per device key. The same key twice returns the same wallet and costs no quota.
  * A new wallet takes one of 5 daily slots for the caller's salted IP hash; the slot is claimed in one atomic statement,
@@ -29,19 +49,14 @@ export async function createWallet(a: { signerPublicKey: unknown; ip: string; sa
   }
 
   const ipHash = hashIp(a.ip, a.salt);
-  const claimed = await d.execute(sql`
-    insert into preview_wallets (ip_hash, day, count) values (${ipHash}, current_date, 1)
-    on conflict (ip_hash, day) do update set count = preview_wallets.count + 1
-    where preview_wallets.count < ${DAILY_LIMIT}
-    returning count`);
-  if (!claimed.rows.length) return { ok: false, status: 429, message: `Wallet limit reached: ${DAILY_LIMIT} new wallets per day. Try again tomorrow.` };
+  if (!(await claimSlot(ipHash))) return { ok: false, status: 429, message: `Wallet limit reached: ${DAILY_LIMIT} new wallets per day. Try again tomorrow.` };
 
   let user;
   try {
     user = await createUser({ externalRefId: `kedge-${randomUUID()}`, signerPublicKey: key });
   } catch (e) {
-    await d.execute(sql`update preview_wallets set count = count - 1 where ip_hash = ${ipHash} and day = current_date`); // give the slot back
-    return { ok: false, status: 502, message: `True Markets could not create the wallet: ${(e as Error).message}` };
+    await releaseSlot(ipHash); // give the slot back
+    return { ok: false, status: 502, message: walletFailure(e) };
   }
   const addr = solanaAddress(user);
   if (!addr) return { ok: false, status: 502, message: 'True Markets returned no Solana wallet.' };

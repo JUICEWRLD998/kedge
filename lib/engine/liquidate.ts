@@ -8,6 +8,7 @@ import { formatUnits, parseUnits } from '@/lib/credit/money';
 import { refusals, type Refusal } from '@/lib/credit/refusals';
 import { verifyPreparedOrder } from '@/lib/signer/verify';
 import { stampPayload } from '@/lib/signer/stamp';
+import { pilotKey } from '@/lib/signer/server';
 import { SOURCES } from '@/lib/price/sources';
 import { getQuote } from '@/lib/gateway/quotes';
 import { createOrder, executeOrder, getOrderStatus, getOrderDetail } from '@/lib/gateway/orders';
@@ -36,6 +37,11 @@ type Borrower = typeof schema.borrowers.$inferSelect;
 /** Server-kind wallets sign here. A browser-key wallet cannot be signed for by the server, so it is refused, never faked. */
 export function defaultSign(b: Borrower, payload: string): string {
   if (b.signerKind !== 'server') throw new Error("This wallet is signed in its owner's browser; the server cannot sell for it.");
+  const master = process.env.KEDGE_MASTER_SECRET;
+  if (master && /^[0-9a-f]{64}$/i.test(master)) {
+    const k = pilotKey(master, b.id); // a pilot wallet's key is derived from its id
+    if (k.pubHex === b.signerPublicKey) return stampPayload(k.privHex, b.signerPublicKey, payload);
+  }
   const priv = process.env.KEDGE_LIVE_SIGNER_PRIV;
   if (!priv) throw new Error('KEDGE_LIVE_SIGNER_PRIV is not set.');
   return stampPayload(priv, b.signerPublicKey, payload);

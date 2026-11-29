@@ -25,7 +25,6 @@ export function Footer() {
         </div>
         <nav className={s.links} aria-label="Footer">
           <Link href="/rules">How it works</Link>
-          <Link href="/judges">For judges</Link>
           {run ? <Link href={`/run/${run}`}>Recorded run</Link> : null}
           <a href={REPO} target="_blank" rel="noreferrer">Source code<span className="sr-only"> (opens in a new tab)</span></a>
         </nav>
