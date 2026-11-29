@@ -4,6 +4,8 @@ import { PARAMS } from '@/lib/credit/params';
 import { refusals } from '@/lib/credit/refusals';
 import { marketState } from '@/lib/credit/calendar';
 import { LiveStatus } from '@/components/ui/LiveStatus';
+import { sharedAnchor as currentAnchor, type AnchorView } from '@/lib/price/service';
+import { secsLabel } from '@/lib/ui/format';
 import d from '@/components/ui/Doc.module.css';
 
 export const metadata: Metadata = { title: 'Rules: Kedge' };
@@ -27,8 +29,21 @@ const REFUSALS = [
   { when: 'A loan under the minimum', r: refusals.belowMin() },
 ];
 
-export default function RulesPage() {
+const NAMES: Record<string, { name: string; index?: boolean }> = {
+  perp: { name: 'S&P 500 perp, True Markets', index: true },
+  hyperliquid: { name: 'S&P 500 perp, Hyperliquid (cross-check)', index: true },
+  SPYON: { name: 'Ondo SPY token, last pool price' },
+  'SPY-robinhood': { name: 'Robinhood SPY token' },
+};
+const nano = (n: string | bigint) => Number(BigInt(n)) / 1e9;
+const money = (x: number) => `$${x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const level = (x: number) => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export default async function RulesPage() {
   const state = marketState(new Date());
+  let view: AnchorView | null = null;
+  try { view = await currentAnchor(); } catch { view = null; }
+  const a = view?.anchor;
   return (
     <main className={`${d.page} ${d.pageWide}`}>
       <aside className={d.aside} aria-label="The rules at a glance">
@@ -93,6 +108,34 @@ export default function RulesPage() {
         </section>
 
         <section className={d.section}>
+          <h2 className={d.h2}>The prices in use right now</h2>
+          {view && a && a.ok ? (
+            <div className={d.scroll}>
+              <table className={d.table}>
+                <thead><tr><th scope="col">Input</th><th scope="col">Price</th><th scope="col">Age</th><th scope="col">Used</th></tr></thead>
+                <tbody>
+                  {view.inputs.map(i => {
+                    const skip = a.skipped.find(s => s.name === i.name);
+                    const used = a.used.includes(i.name);
+                    const meta = NAMES[i.name] ?? { name: i.name };
+                    return (
+                      <tr key={i.name}>
+                        <td>{meta.name}</td>
+                        <td className={`${d.n} num`}>{i.priceNano ? (meta.index ? level(nano(i.priceNano)) : money(nano(i.priceNano))) : '—'}</td>
+                        <td className="num">{i.ageS === null ? '—' : secsLabel(i.ageS)}</td>
+                        <td>{used ? <span className={d.used}>Used</span> : <span className={d.skipped}>{skip ? skip.why.charAt(0).toUpperCase() + skip.why.slice(1) : (i.name === 'hyperliquid' ? 'Cross-check only' : 'Not used')}</span>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className={d.p}>Kedge cannot price SPYX right now: the S&amp;P perp feed did not answer in time. Lending and selling are paused and repaying still works. Reload in a few seconds.</p>
+          )}
+        </section>
+
+        <section className={d.section}>
           <h2 className={d.h2}>Your shares stay yours</h2>
           <blockquote className={d.quote}>
             While your loan is open, your pledged shares stay in your own wallet, held for the loan. Kedge refuses to move or sell them, with one
@@ -127,10 +170,30 @@ export default function RulesPage() {
         </section>
 
         <section className={d.section}>
+          <h2 className={d.h2}>What breaks first</h2>
+          <p className={d.p}><b>Capital.</b> The book lends its own dollars. Growth stops at the size of the book until a lender funds it.</p>
+          <p className={d.p}><b>Regulation.</b> Lending to the public needs a licence where Kedge lends. Nigeria has 492 registered digital lenders, so the path exists.</p>
+          <p className={d.p}><b>Weekend gaps.</b> The S&amp;P can open Monday far from Friday&apos;s close. A loan at the 35% weekend limit reaches the sale line only if the shares fall 50%, and is underwater only past a 65% fall.</p>
+        </section>
+
+        <section className={d.section}>
+          <h2 className={d.h2}>Why not borrow on Kamino?</h2>
+          <p className={d.p}>Kamino accepts tokenized stocks as collateral, but a True Markets Gateway wallet cannot reach it. The Gateway docs say:</p>
+          <blockquote className={d.quote}>
+            We approve only the transactions we built for an order or transfer you placed.
+            <cite>True Markets docs, Gateway wallet control</cite>
+          </blockquote>
+          <p className={d.p}>So a Gateway user holding $10,000 of shares has no way to borrow a dollar against them. Kedge works inside those rules: it never asks the wallet to sign anything True Markets did not build.</p>
+        </section>
+
+        <section className={d.section}>
           <h2 className={d.h2}>Who holds what</h2>
           <p className={d.p}>
-            The live borrower in this build is the builder&apos;s own Gateway wallet, signed by the server. Kedge holds no customer funds.
-            True Markets co-signs only the orders and transfers it built, so a Kedge key alone cannot move money.
+            Live loans run on the builder&apos;s own Gateway wallet and on wallets of invited pilot testers. For those wallets Kedge holds the
+            signing key, so it can sell shares at the sale line; that is custody of the key, and it is why the pilot is invite-only and capped at $1.00 a loan.
+            Kedge holds no customer cash: a loan is a ledger entry and no money is sent to the borrower in this build. True Markets co-signs only the
+            orders and transfers it built, so a Kedge key alone cannot move money to an arbitrary address. A wallet made without an invite keeps its key in
+            your browser only, and Kedge cannot sell for it.
           </p>
         </section>
       </article>

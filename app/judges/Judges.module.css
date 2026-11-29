@@ -1,4 +1,0 @@
-.anchorLine { font-size: var(--t-16); font-weight: 500; line-height: 1.45; color: var(--ink); }
-.bigLine { margin-top: var(--s-12); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-12); row-gap: var(--s-4); }
-.big { font-size: var(--t-32); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
-.bigNote { font-size: var(--t-13); color: var(--ink-2); max-width: 40ch; }
