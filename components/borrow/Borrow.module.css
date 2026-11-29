@@ -11,9 +11,6 @@
   grid-template-rows: auto auto auto 1fr;
 }
 .grid:not([data-activity]) { grid-template-areas: 'asset order' 'stats order' 'sources order'; grid-template-rows: auto auto 1fr; }
-.grid[data-wallet] { grid-template-areas: 'asset order' 'stats order' 'wallet order' 'activity order' 'sources order'; grid-template-rows: auto auto auto auto 1fr; }
-.grid[data-wallet]:not([data-activity]) { grid-template-areas: 'asset order' 'stats order' 'wallet order' 'sources order'; grid-template-rows: auto auto auto 1fr; }
-.wallet { grid-area: wallet; min-width: 0; }
 .asset { grid-area: asset; }
 .stats { grid-area: stats; overflow: hidden; }
 .activity { grid-area: activity; }
@@ -22,8 +19,6 @@
 @media (max-width: 960px) {
   .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'asset' 'order' 'stats' 'activity' 'sources'; grid-template-rows: none; }
   .grid:not([data-activity]) { grid-template-areas: 'asset' 'order' 'stats' 'sources'; grid-template-rows: none; }
-  .grid[data-wallet] { grid-template-areas: 'asset' 'order' 'stats' 'wallet' 'activity' 'sources'; grid-template-rows: none; }
-  .grid[data-wallet]:not([data-activity]) { grid-template-areas: 'asset' 'order' 'stats' 'wallet' 'sources'; grid-template-rows: none; }
   .order { position: static; }
 }
 @media (max-width: 520px) { .page { padding: var(--s-20) var(--s-16) 0; } .head { margin-bottom: var(--s-16); } }

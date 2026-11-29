@@ -153,7 +153,7 @@ export function LoanScreen({ loan, anchor: first, operator }: { loan: LoanJson; 
                 </button>
               </>
             ) : null}
-            {open && !operator ? <p className={s.note}>Only this loan’s owner can repay it. You can try your own loan on Borrow.</p> : null}
+            {open && !operator ? <p className={s.note}>Only the builder can repay this live loan. You can try your own loan on Borrow.</p> : null}
             <Link className={`${k.btn} ${k.secondary} ${k.block} ${s.cta}`} href="/">Back to Borrow</Link>
           </div>
         </aside>

@@ -15,7 +15,6 @@ import { PriceSources } from '@/components/ui/PriceSources';
 import { HealthBar } from '@/components/ui/HealthBar';
 import { Receipts, type ReceiptRow } from '@/components/ui/Receipts';
 import { Money, AlertIcon } from '@/components/ui/Money';
-import { WalletCard } from './WalletCard';
 import k from '@/components/ui/kit.module.css';
 import s from './Borrow.module.css';
 
@@ -261,7 +260,7 @@ export function Borrow({ data }: { data: HomeData }) {
     ? `You borrowed ${usd2(loan.principalMicro)}. Your ${sharesText(loan.sharesUnits)} stay in your wallet, held. Repay any time.`
     : phase === 'repaid' && paid && loan ? `Repaid ${usdN(paid.micro, 6)}. Your ${sharesText(loan.sharesUnits)} are released.` : '';
 
-  const hint = noShares ? (data.pilot ? 'This wallet holds no SPYX yet. Send some to the address in Your wallet below, then refresh.' : 'This wallet holds no unpledged SPYX. Buy some in the Gateway app first.')
+  const hint = noShares ? 'This wallet holds no unpledged SPYX. Buy some in the Gateway app first.'
     : priceDown ? 'Waiting for a price.'
     : over ? `That is over the limit of ${usd2(limit)}.`
     : `${limitBps / 100}% of your shares' value while NYSE is ${state}.`;
@@ -274,12 +273,12 @@ export function Borrow({ data }: { data: HomeData }) {
           <p className={s.lede}>Get cash against your S&amp;P 500 shares without selling them. When NYSE is closed, Kedge prices from the live S&amp;P 500 perp and lends less.</p>
         </div>
         <span className={k.badge} data-tone={live ? 'positive' : 'info'}>
-          <span className={k.badgeDot} aria-hidden="true" />{live ? (data.pilot ? 'Live pilot: your wallet' : 'Live: builder wallet') : 'Preview: nothing is lent'}
+          <span className={k.badgeDot} aria-hidden="true" />{live ? 'Live: builder wallet' : 'Preview: nothing is lent'}
         </span>
       </div>
       {data.error ? <div className={`${k.alert} ${s.topAlert}`} role="alert"><AlertIcon /><span>{data.error}</span></div> : null}
 
-      <div className={s.grid} data-activity={loan ? '' : undefined} data-wallet={!live || data.pilot ? '' : undefined}>
+      <div className={s.grid} data-activity={loan ? '' : undefined}>
         <section className={`${k.card} ${s.asset}`} aria-labelledby="asset-title">
           <div className={s.assetHead}>
             <div className={s.ticker}>
@@ -361,8 +360,6 @@ export function Borrow({ data }: { data: HomeData }) {
             </div>
           </div>
         </section>
-
-        {live && !data.pilot ? null : <div className={s.wallet}><WalletCard pilotId={data.pilot ? data.borrowerId : null} /></div>}
 
         {loan ? (
           <section className={`${k.card} ${s.activity}`} aria-labelledby="activity-title">

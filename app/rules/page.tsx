@@ -189,11 +189,9 @@ export default async function RulesPage() {
         <section className={d.section}>
           <h2 className={d.h2}>Who holds what</h2>
           <p className={d.p}>
-            Live loans run on the builder&apos;s own Gateway wallet and on wallets of invited pilot testers. For those wallets Kedge holds the
-            signing key, so it can sell shares at the sale line; that is custody of the key, and it is why the pilot is invite-only and capped at $1.00 a loan.
+            The live borrower in this build is the builder&apos;s own Gateway wallet, signed by the server. Everyone else gets the preview.
             Kedge holds no customer cash: a loan is a ledger entry and no money is sent to the borrower in this build. True Markets co-signs only the
-            orders and transfers it built, so a Kedge key alone cannot move money to an arbitrary address. A wallet made without an invite keeps its key in
-            your browser only, and Kedge cannot sell for it.
+            orders and transfers it built, so a Kedge key alone cannot move money to an arbitrary address.
           </p>
         </section>
       </article>
