@@ -44,9 +44,9 @@ This is the reason pledge, borrow, repay and release are ledger entries in this 
 
 **15. Creating a user can return 503, and re-sending the same body is safe.** `lib/gateway/errors.ts` retries up to five times with backoff. If the user already has wallets, the signer sent is not used, so Kedge compares keys on its side.
 
-**16. `@turnkey/api-key-stamper` would not install** (`notarget`), so the signature is built by hand: P-256, SHA-256, low-S, DER, then the JSON wrapper, then base64url without padding (`lib/signer/stamp.ts`). The browser builds the same stamp from a non-extractable key (`lib/signer/browser.ts`).
+**16. `@turnkey/api-key-stamper` would not install** (`notarget`), so the signature is built by hand: P-256, SHA-256, low-S, DER, then the JSON wrapper, then base64url without padding (`lib/signer/stamp.ts`).
 
-**17. An organization has a user limit.** On 2026-11-29 `POST /users` returned `organization has reached its user limit; contact support to raise it`. `GET /organizations/{org}/users` listed 5 users at that point, so the limit appears to be 5. It is not documented, and the organization record, `/limits` and `/quotas` are not readable with the API key. Plan for it before offering wallet creation to the public, and ask True Markets to raise it.
+**17. An organization has a user limit.** On 2026-11-29 `POST /users` returned `organization has reached its user limit; contact support to raise it`. `GET /organizations/{org}/users` listed 5 users at that point, so the limit appears to be 5. It is not documented, and the organization record, `/limits` and `/quotas` are not readable with the API key. Plan for it before offering wallet creation to the public, and ask True Markets to raise it. Kedge does not offer public wallet creation in this build for that reason.
 
 ## Platform
 

@@ -22,5 +22,3 @@ export function deriveKey(masterHex: string, label: string): DerivedKey {
 
 export const bookKey = (master: string) => deriveKey(master, 'kedge/book');
 export const lienKey = (master: string, loanId: string) => deriveKey(master, `kedge/lien/${loanId}`);
-/** The signing key of an invited tester's wallet. Kedge signs the sale for it, so it holds this key (custody; the Rules page says so). */
-export const pilotKey = (master: string, borrowerId: string) => deriveKey(master, `kedge/pilot/${borrowerId}`);

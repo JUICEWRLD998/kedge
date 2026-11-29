@@ -3,7 +3,7 @@ import { asc, eq } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import { sharedAnchor as currentAnchor } from '@/lib/price/service';
 import { anchorJson } from '@/lib/price/json';
-import { isOperatorSession, pilotSession } from '@/lib/home/data';
+import { isOperatorSession } from '@/lib/home/data';
 import { LoanScreen, type LoanJson } from '@/components/loan/LoanScreen';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +22,5 @@ export default async function LoanPage({ params }: { params: Promise<{ id: strin
     openedAt: l.openedAt?.toISOString() ?? null, closedAt: l.closedAt?.toISOString() ?? null,
     ledger: rows.map(r => ({ kind: r.kind, ledgerOnly: r.ledgerOnly, amountMicro: r.amountMicro?.toString() ?? null, qty: r.qty, explorerUrl: r.explorerUrl, at: r.createdAt?.toISOString() ?? null })),
   };
-  const owner = (await isOperatorSession()) || (await pilotSession()) === l.borrowerId;
-  return <LoanScreen loan={loan} anchor={anchor} operator={owner} />;
+  return <LoanScreen loan={loan} anchor={anchor} operator={await isOperatorSession()} />;
 }

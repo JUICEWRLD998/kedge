@@ -13,7 +13,7 @@ Read this first. Everything below it is held to it.
 | The anchor price, limits, interest, health and every refusal | **Live**, on mainnet price data |
 | The sale at the sale line | **Live.** A real True Markets order, signed and settled on Solana ([transaction](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN)) |
 | Pledge, borrow, repay, release | **Ledger entries.** Gateway transfers have a minimum of about $5, and this build was funded with $2. No cash is sent to the borrower. |
-| Lending to the public | **Not live.** Live loans run on the builder's wallet and on invited pilot wallets, capped at $1.00 a loan. Everyone else gets a preview with live prices. |
+| Lending to the public | **Not live.** Live loans run only on the builder's own wallet, capped at $1.00 a loan. Everyone else gets a preview with live prices. |
 | A licence to lend | **Not live.** A launch needs digital-lender registration where it lends. |
 
 Every claim in this file is mapped to the command or file that proves it in [CLAIMS.md](CLAIMS.md), including the ones that are not proven.
@@ -49,17 +49,14 @@ Open the live app (the link is in this repository's About box).
 3. **How it works** (`/rules`) prints every constant from the code and every refusal word for word, plus the price inputs in use right now with their ages.
 4. **Recorded run** (`/run/run-2026-11-28`) is the mainnet run below, read-only. It renders with True Markets unreachable.
 5. `GET /api/health` returns 200 when SPYX can be priced and 503 when lending is paused.
-6. **Create your wallet** makes a real True Markets wallet from a key generated in your browser. New wallets depend on a per-organization user limit at True Markets, see [What breaks first](#what-breaks-first).
 
-To check the code instead: `npm install && npm test`. It runs 110 tests, including the ones named after the claims above.
+To check the code instead: `npm install && npm test`. It runs 104 tests, including the ones named after the claims above.
 
 ## How Kedge uses True Markets
 
 | Gateway call | What Kedge uses it for | Source |
 |---|---|---|
 | `POST /v1/auth/api-key/token` | Mint the organization token (cached, re-minted after 50 min or on a 401) | `lib/gateway/auth.ts:35` |
-| `POST /v1/account/organizations/{org}/users` | Create a borrower wallet from a device key, or a Kedge-signed pilot wallet | `lib/gateway/users.ts:13` |
-| `GET /v1/account/organizations/{org}/users/{id}` | Read a wallet's addresses | `lib/gateway/users.ts:20` |
 | `GET /v1/gateway/balances` | Holdings, the collateral check, the no-leverage rule | `lib/gateway/balances.ts:6` |
 | `POST /v1/gateway/quotes` | The executable price used by the sale guard | `lib/gateway/quotes.ts:8` |
 | `POST /v1/gateway/orders` | Create the buy and the liquidation sale | `lib/gateway/orders.ts:9` |
@@ -100,20 +97,20 @@ These are the constants in `lib/credit/params.ts`. The Rules page prints them fr
 | Perp cross-check | 25 bp |
 | Smallest loan / live cap | $0.10 / $1.00 |
 
-Refusals are first-class. Stale price, disagreeing feeds, over the limit, a fire-sale price, borrowing to buy stock, moving pledged shares, a short book, a wallet not on the pilot, a live loan over the cap, a loan under the minimum: each has fixed wording in `lib/credit/refusals.ts` and appears on `/rules`.
+Refusals are first-class. Stale price, disagreeing feeds, over the limit, a fire-sale price, borrowing to buy stock, moving pledged shares, a short book, a wallet not on the live list, a live loan over the cap, a loan under the minimum: each has fixed wording in `lib/credit/refusals.ts` and appears on `/rules`.
 
 ## Wallets and who holds the key
 
-- **A wallet you create without an invite** has a signing key generated in your browser (non-extractable, kept in IndexedDB). It never leaves your device. Kedge cannot sell for it, so it cannot take a live loan.
-- **An invited pilot wallet** has a signing key that Kedge derives from a server secret and the wallet id, so it can sign the sale at the sale line. That is custody of the key. It is why the pilot is invite-only, capped at $1.00 a loan, and described on `/rules`.
+- The live borrower is the builder's own Gateway wallet. The server signs for it, which is what lets Kedge sell at the sale line.
+- Visitors do not connect a wallet in this build. They use the preview with live prices.
 - Kedge holds no customer cash. A loan is a ledger entry and nothing is sent to the borrower in this build.
 
 ## What is live, next and not live
 
 | | |
 |---|---|
-| **Live** | The anchor, limits, interest, health, every refusal, the sale at the sale line, device-key wallets, invited pilot wallets, `/api/health` |
-| **Next** | Cash and shares moving on-chain (needs a funded book above the $5 transfer minimum). A pilot funding path that has been run end to end. Passkey signing instead of a device key |
+| **Live** | The anchor, limits, interest, health, every refusal, the sale at the sale line (on the builder's wallet), the preview, `/api/health` |
+| **Next** | Cash and shares moving on-chain (needs a funded book above the $5 transfer minimum). Letting a user bring their own wallet |
 | **Not live** | A licence to lend. Lending to the public |
 
 ## What breaks first
@@ -121,7 +118,7 @@ Refusals are first-class. Stale price, disagreeing feeds, over the limit, a fire
 1. **Capital.** The book lends its own dollars. Growth stops at the size of the book until a lender funds it.
 2. **Regulation.** Lending to the public needs a licence where Kedge lends. Nigeria has 492 registered digital lenders, so the path exists.
 3. **Weekend gaps.** The S&P can open Monday far from Friday's close. A loan at the 35% weekend limit reaches the sale line only if the shares fall 50%, and is underwater only past a 65% fall.
-4. **Wallet quota.** True Markets caps how many users this organization can create. At the time of writing it is full (5 users), so a new visitor gets a clear message and the preview keeps working. A raise has to come from True Markets.
+4. **Signing for other people.** To sell at the sale line Kedge must be able to sign for the borrower's wallet. This build does that only for the builder's own wallet. A public version needs either a signing key Kedge holds for each user (custody) or a signature the user delegates, and True Markets caps how many users an organization can create (5 for this one).
 5. **Signing scope.** The server checks the digest, quantity and price of an order before it signs, but it does not parse the transaction inside the payload. It trusts the Gateway order builder for that.
 
 ## Hard problems
@@ -142,7 +139,7 @@ npm install
 cp .env.example .env.local   # True Markets key, a 32-byte hex master secret, an operator secret, a Postgres URL
 npx drizzle-kit push         # create the schema from lib/db/schema.ts
 npm run dev
-npm test                     # 110 tests; 13 integration tests are skipped without a database and a True Markets key
+npm test                     # 104 tests; 13 integration tests are skipped without a database and a True Markets key
 ```
 
 Stack: Next.js 16, React 19, TypeScript, Drizzle on Neon Postgres, zod, `@noble/curves` for signing, Motion for animation, CSS Modules.

@@ -2,7 +2,7 @@
 
 Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same table form. Last checked 2026-11-29.
 
-Run the code checks with `npm test` (110 pass, 13 integration tests skip without a database and a True Markets key).
+Run the code checks with `npm test` (104 pass, 13 integration tests skip without a database and a True Markets key).
 
 ## Proven
 
@@ -25,9 +25,7 @@ Run the code checks with `npm test` (110 pass, 13 integration tests skip without
 | Gateway transfers have a minimum of about $5 | `scripts/spike/mintransfer.mjs`, `scripts/spike/spyxcreate.mjs`; `docs/GATEWAY-NOTES.md`, note 10 |
 | The server will not sign an order it did not ask for | `lib/signer/verify.ts`; `tests/signer/` |
 | The engine and drill routes need the operator secret and fail closed without one | `tests/engine/engine.test.ts` ("operator auth") |
-| A pilot cookie is only valid if the server made it; a bare wallet id grants nothing | `tests/pilot/pilot.test.ts` ("pilot session cookie") |
-| Pilot invite codes need 12 characters, every attempt is counted, and ten attempts a day are allowed per address | `tests/pilot/pilot.test.ts` ("invite codes"); `lib/wallet/pilot.ts` |
-| A pilot tester can open and repay only their own loan | `lib/pilot/session.ts` (`mayActFor`); `app/api/loans/route.ts`; `app/api/loans/[id]/repay/route.ts`. Verified 2026-11-29: an unauthenticated request for a live loan returns 401 |
+| Opening or repaying a live loan needs the operator secret | `app/api/loans/route.ts`; `app/api/loans/[id]/repay/route.ts`; `tests/engine/engine.test.ts` ("operator auth") |
 | No secret reaches the browser | Checked 2026-11-29: `.next/static` contains none of six secret values or eight secret names; a planted positive control was found |
 | No wallet or user id appears in public output | Checked 2026-11-29: loan view, receipts feed and the recorded run contain none |
 | Preview moves no money | `app/api/preview/borrow/route.ts` reads the anchor and runs the checks; it writes nothing |
@@ -38,12 +36,10 @@ Run the code checks with `npm test` (110 pass, 13 integration tests skip without
 | Claim | Status |
 |---|---|
 | Used by anyone but the builder | **NOT PROVEN.** No outside user has used it |
-| A new visitor can create a wallet | **NOT PROVEN right now.** It worked once on 2026-11-29. The next attempt hit True Markets' organization user limit (5), so it fails until True Markets raises it |
-| An invited pilot wallet can be created, funded and borrow | **NOT PROVEN.** The code, cookie and sale-signing key derivation are tested; creating one was blocked by the same user limit |
-| Sending SPYX to a Kedge wallet address funds it | **NOT PROVEN.** The card tells users to do it. No send has been made |
-| The sale line works for a pilot wallet's loan | **NOT PROVEN.** The builder wallet's sale is real. The derived-key path for pilot wallets has not sold anything |
+| A visitor can bring their own wallet and borrow | **NOT BUILT.** Visitors get the preview. Public wallet creation was removed because True Markets' organization user limit (5) blocks it |
+| The sale line works for any wallet but the builder's | **NOT PROVEN.** The builder wallet's sale is real. No other wallet has been sold |
 | Cash reaches a borrower | **FALSE in this build.** Loans are ledger entries |
 | The 5-minute risk engine is running in production | **NOT PROVEN.** It needs `KEDGE_URL` and `OPERATOR_SECRET` set as repository secrets |
 | A loan survives a real Monday-open gap | **NOT PROVEN.** The limits are arithmetic, not an observed event |
 | A licence to lend exists | **NOT HELD.** |
-| Passkey signing | **NOT BUILT.** Device keys are used |
+| Passkey signing | **NOT BUILT.** |
