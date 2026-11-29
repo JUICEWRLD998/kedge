@@ -4,6 +4,8 @@
 
 Built for the True Markets "Call for Builders: Build the Next Fintech App" (DevSpot #91), on the True Markets Gateway API.
 
+**Live app:** https://kedge-phi.vercel.app · **Demo video (1 min 52 s):** [`demo/out/kedge-demo.mp4`](demo/out/kedge-demo.mp4) · **Recorded mainnet run:** [`/run/run-2026-11-28`](https://kedge-phi.vercel.app/run/run-2026-11-28)
+
 ## What is real and what is not
 
 Read this first. Everything below it is held to it.
@@ -42,7 +44,7 @@ How it works, in five lines:
 
 ## Try it in 60 seconds
 
-Open the live app (the link is in this repository's About box).
+Open https://kedge-phi.vercel.app, or watch the demo video first.
 
 1. **Borrow** opens on a computed loan: the live price, a chart, your limit, interest, daily cost and the price at which Kedge would sell. Change the dollar value of your holding and everything updates.
 2. Press **Borrow**. In preview, nothing is lent and the screen says so.
@@ -161,7 +163,7 @@ The git history starts on 2026-11-28 and everything here was written between 202
 ## Repository map
 
 ```
-app/            routes and API (loans, wallet, anchor, chart, health, engine tick)
+app/            routes and API (loans, preview, anchor, chart, health, engine tick)
 components/     Borrow, Loan, shell and UI kit
 lib/credit/     the credit engine: anchor, limits, interest, liquidation, refusals, state machine
 lib/gateway/    the typed True Markets client
@@ -170,6 +172,7 @@ lib/signer/     key derivation, the Turnkey stamp, the order verifier
 lib/engine/     tick, liquidation, settlement, drill
 evidence/       raw probe results and the recorded run
 docs/           field notes and UI notes
+demo/           demo video, script, and the HyperFrames project that rendered it
 ```
 
 ---

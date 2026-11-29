@@ -1,0 +1,346 @@
+{
+  "product": {
+    "name": "Kedge",
+    "tagline": "Borrow against your S&P 500 shares, even on a Sunday",
+    "url": "kedge-phi.vercel.app"
+  },
+  "url": "https://kedge-phi.vercel.app",
+  "targetSeconds": 120,
+  "colorScheme": "dark",
+  "theme": {
+    "bg": "#101317",
+    "surface": "#101317",
+    "fg": "#f2f4f6",
+    "muted": "#a7adb4",
+    "accent": "#4bdba0",
+    "accent2": "#f3b94c",
+    "font": "\"Geist\", \"Segoe UI\", sans-serif",
+    "display": "\"Geist\", \"Segoe UI\", sans-serif",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+  },
+  "voice": {
+    "edgeVoice": "en-US-AvaMultilingualNeural",
+    "rate": "-4%",
+    "lead": 0.6,
+    "tail": 0.5
+  },
+  "compositor": "hyperframes",
+  "sfx": true,
+  "captions": true,
+  "chapters": true,
+  "thumbnailAt": 2.6,
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "beat": "hook",
+      "vo": "This is Kedge. Borrow against your S&P 500 shares, even on a Sunday, without selling them.",
+      "say": "This is Kedge. Borrow against your S and P five hundred shares, even on a Sunday, without selling them.",
+      "visual": {
+        "type": "card",
+        "template": "title",
+        "kicker": "True Markets Call for Builders",
+        "name": "Kedge",
+        "tagline": "Borrow against your S&P 500 shares, *even on a Sunday*",
+        "image": "scout/home.png"
+      }
+    },
+    {
+      "id": "s02-problem",
+      "beat": "problem",
+      "vo": "Say your savings sit in S&P 500 shares, held as tokens in your wallet. It's Sunday, and you need cash. Your only option is to sell.",
+      "say": "Say your savings sit in S and P five hundred shares, held as tokens in your wallet. It's Sunday, and you need cash. Your only option is to sell.",
+      "visual": {
+        "type": "card",
+        "template": "statement",
+        "lines": [
+          "Your savings are in S&P 500 shares.",
+          "It's Sunday. You need cash.",
+          {
+            "text": "Your only option is to *sell*.",
+            "dim": false
+          }
+        ],
+        "image": "assets/holding.png"
+      }
+    },
+    {
+      "id": "s03-why",
+      "beat": "problem",
+      "vo": "Why won't anyone lend against them? The stock market is shut. A stock token's last trade can be almost two days old. Lend on that price, and you're guessing.",
+      "visual": {
+        "type": "card",
+        "template": "statement",
+        "lines": [
+          "Why won't anyone lend?",
+          "The stock market is closed.",
+          {
+            "text": "The last trade can be *two days* old.",
+            "dim": false
+          }
+        ],
+        "sub": "Live prices, Sunday 29 November 2026",
+        "image": "assets/price-ages.png"
+      },
+      "transition": "cut"
+    },
+    {
+      "id": "s04-solution",
+      "beat": "solution",
+      "vo": "Kedge prices your shares from S&P 500 futures, which trade all weekend. Then it lends you dollars, without taking your shares.",
+      "say": "Kedge prices your shares from S and P five hundred futures, which trade all weekend. Then it lends you dollars, without taking your shares.",
+      "visual": {
+        "type": "card",
+        "template": "solution",
+        "name": "Kedge",
+        "line": "Cash against your shares, priced from the *live* futures.",
+        "points": [
+          "Priced from the live futures",
+          "Borrow within the limit",
+          "Repay any time"
+        ],
+        "image": "scout/home.png"
+      },
+      "transition": "cut"
+    },
+    {
+      "id": "s05-price",
+      "beat": "demo",
+      "vo": "Here's the live app. Look at how it prices your shares right now. The token last traded almost two days ago, so Kedge ignores it. It uses the futures price instead, just seconds old.",
+      "visual": {
+        "type": "page",
+        "url": "/",
+        "settle": 2500,
+        "actions": [
+          {
+            "do": "hover",
+            "text": "S&P 500 tracker",
+            "onWord": "live"
+          },
+          {
+            "do": "scroll",
+            "text": "How SPYX is priced",
+            "block": 0.12,
+            "onWord": "prices"
+          },
+          {
+            "do": "zoom",
+            "text": "Ondo SPY token",
+            "scale": 1.4,
+            "onWord": "token"
+          },
+          {
+            "do": "focus",
+            "text": "Used",
+            "onWord": "futures"
+          },
+          {
+            "do": "wait",
+            "ms": 900
+          },
+          {
+            "do": "focus",
+            "off": true
+          },
+          {
+            "do": "unzoom"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06-limit",
+      "beat": "demo",
+      "vo": "Say you hold nineteen hundred dollars. While the market's closed, Kedge lends up to thirty-five percent. Ask for nine hundred, and it refuses, and tells you why.",
+      "visual": {
+        "type": "page",
+        "actions": [
+          {
+            "do": "scroll",
+            "y": 0,
+            "ms": 900,
+            "at": 0.2
+          },
+          {
+            "do": "hover",
+            "selector": "#holding",
+            "onWord": "nineteen"
+          },
+          {
+            "do": "hover",
+            "text": "Borrow limit",
+            "onWord": "closed"
+          },
+          {
+            "do": "type",
+            "selector": "#amount",
+            "value": "900",
+            "clear": true,
+            "paste": true,
+            "onWord": "up",
+            "after": 200
+          },
+          {
+            "do": "click",
+            "selector": "section[aria-labelledby=\"order-title\"] button[class*=\"primary\"]",
+            "onWord": "refuses",
+            "move": 550,
+            "after": 200
+          },
+          {
+            "do": "waitFor",
+            "text": "You asked for",
+            "timeout": 8000
+          },
+          {
+            "do": "focus",
+            "selector": "[role=\"alert\"]",
+            "onWord": "why"
+          }
+        ]
+      },
+      "hold": 1.2
+    },
+    {
+      "id": "s07-borrow",
+      "beat": "demo",
+      "signature": true,
+      "hold": 0.6,
+      "vo": "Take the limit and press borrow. Your loan opens, and interest ticks up by the second. Your shares stay in your wallet, held for the loan.",
+      "visual": {
+        "type": "page",
+        "actions": [
+          {
+            "do": "focus",
+            "off": true,
+            "at": 0.1
+          },
+          {
+            "do": "click",
+            "text": "Max",
+            "onWord": "limit"
+          },
+          {
+            "do": "click",
+            "selector": "section[aria-labelledby=\"order-title\"] button[class*=\"primary\"]",
+            "onWord": "borrow"
+          },
+          {
+            "do": "waitFor",
+            "text": "You owe",
+            "timeout": 8000
+          },
+          {
+            "do": "zoom",
+            "text": "You owe",
+            "scale": 1.6,
+            "onWord": "opens"
+          },
+          {
+            "do": "focus",
+            "selector": "[class*=\"owe\"]",
+            "onWord": "second"
+          },
+          {
+            "do": "wait",
+            "ms": 700
+          },
+          {
+            "do": "focus",
+            "off": true
+          },
+          {
+            "do": "unzoom"
+          },
+          {
+            "do": "hover",
+            "text": "Collateral",
+            "onWord": "held"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08-repay",
+      "beat": "demo",
+      "hold": 0.6,
+      "vo": "Repay whenever you like. A few seconds cost you a fraction of a cent, and your shares are released.",
+      "visual": {
+        "type": "page",
+        "actions": [
+          {
+            "do": "click",
+            "selector": "section[aria-labelledby=\"order-title\"] button[class*=\"primary\"]",
+            "onWord": "Repay"
+          },
+          {
+            "do": "waitFor",
+            "text": "Loan repaid",
+            "timeout": 8000
+          },
+          {
+            "do": "hover",
+            "text": "You repaid",
+            "onWord": "cost"
+          },
+          {
+            "do": "focus",
+            "text": "Shares released",
+            "onWord": "released"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09-proof",
+      "beat": "proof",
+      "vo": "This preview lends nothing. But the hard part is real. On the builder's own wallet, Kedge pushed a loan past its sale line. It sold shares through the True Markets Gateway. The sale settled on Solana, and the rest went back to the borrower.",
+      "visual": {
+        "type": "page",
+        "url": "/run/run-2026-11-28",
+        "settle": 1200,
+        "actions": [
+          {
+            "do": "hover",
+            "text": "Two loans on the builder's wallet, start to finish",
+            "onWord": "real"
+          },
+          {
+            "do": "scroll",
+            "text": "2. A loan pushed past the sale line, and the real sale that repaid it",
+            "block": 0.15,
+            "onWord": "pushed"
+          },
+          {
+            "do": "hover",
+            "text": "Sold at",
+            "onWord": "sold"
+          },
+          {
+            "do": "focus",
+            "text": "The sale on Solscan",
+            "onWord": "Solana"
+          },
+          {
+            "do": "focus",
+            "text": "Back to the borrower",
+            "onWord": "rest"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10-close",
+      "beat": "close",
+      "vo": "Kedge. Cash on a Sunday, without selling your shares. Try it at kedge-phi.vercel.app.",
+      "say": "Kedge. Cash on a Sunday, without selling your shares. Try it at kedge phi, dot vercel dot app.",
+      "visual": {
+        "type": "card",
+        "template": "end",
+        "name": "Kedge",
+        "tagline": "Cash on a Sunday, *without selling*",
+        "url": "kedge-phi.vercel.app",
+        "credit": "Built on the True Markets Gateway · Mustapha Fadhlullah — independent security researcher"
+      }
+    }
+  ]
+}

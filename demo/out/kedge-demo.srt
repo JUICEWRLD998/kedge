@@ -1,0 +1,155 @@
+1
+00:00:32,153 --> 00:00:34,325
+Kedge prices your shares from
+
+2
+00:00:34,345 --> 00:00:35,640
+S&P 500 futures,
+
+3
+00:00:35,660 --> 00:00:37,394
+which trade all weekend.
+
+4
+00:00:37,414 --> 00:00:39,585
+Then it lends you dollars,
+
+5
+00:00:39,605 --> 00:00:41,709
+without taking your shares.
+
+6
+00:00:42,990 --> 00:00:44,369
+Here's the live app.
+
+7
+00:00:44,397 --> 00:00:45,353
+Look at how it prices
+
+8
+00:00:45,373 --> 00:00:46,843
+your shares right now.
+
+9
+00:00:46,884 --> 00:00:48,504
+The token last traded almost
+
+10
+00:00:48,524 --> 00:00:49,603
+two days ago,
+
+11
+00:00:49,670 --> 00:00:51,309
+so Kedge ignores it.
+
+12
+00:00:51,350 --> 00:00:52,788
+It uses the futures price
+
+13
+00:00:52,808 --> 00:00:54,968
+instead, just seconds old.
+
+14
+00:00:56,196 --> 00:00:57,804
+Say you hold nineteen hundred
+
+15
+00:00:57,824 --> 00:01:00,343
+dollars. While the market's closed,
+
+16
+00:01:00,363 --> 00:01:02,648
+Kedge lends up to thirty-five
+
+17
+00:01:02,668 --> 00:01:04,913
+percent. Ask for nine hundred,
+
+18
+00:01:04,933 --> 00:01:05,916
+and it refuses,
+
+19
+00:01:05,936 --> 00:01:07,249
+and tells you why.
+
+20
+00:01:09,525 --> 00:01:10,833
+Take the limit and press
+
+21
+00:01:10,853 --> 00:01:12,656
+borrow. Your loan opens,
+
+22
+00:01:12,676 --> 00:01:14,115
+and interest ticks up by
+
+23
+00:01:14,135 --> 00:01:15,924
+the second. Your shares stay
+
+24
+00:01:15,944 --> 00:01:16,693
+in your wallet,
+
+25
+00:01:16,713 --> 00:01:17,909
+held for the loan.
+
+26
+00:01:19,751 --> 00:01:21,520
+Repay whenever you like.
+
+27
+00:01:21,600 --> 00:01:22,934
+A few seconds cost you
+
+28
+00:01:22,954 --> 00:01:24,372
+a fraction of a cent,
+
+29
+00:01:24,426 --> 00:01:26,286
+and your shares are released.
+
+30
+00:01:27,860 --> 00:01:29,838
+This preview lends nothing.
+
+31
+00:01:29,891 --> 00:01:30,770
+But the hard part is
+
+32
+00:01:30,790 --> 00:01:32,580
+real. On the builder's own
+
+33
+00:01:32,600 --> 00:01:34,598
+wallet, Kedge pushed a loan
+
+34
+00:01:34,618 --> 00:01:36,231
+past its sale line.
+
+35
+00:01:36,298 --> 00:01:37,619
+It sold shares through the
+
+36
+00:01:37,639 --> 00:01:39,369
+True Markets Gateway.
+
+37
+00:01:39,423 --> 00:01:41,348
+The sale settled on Solana,
+
+38
+00:01:41,441 --> 00:01:42,554
+and the rest went back
+
+39
+00:01:42,574 --> 00:01:43,705
+to the borrower.

@@ -1,0 +1,308 @@
+<template>
+  <!-- compose.mjs: generated. Delete this line to keep hand edits when compose.mjs runs again. -->
+  <style>
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  #root { position: absolute; inset: 0; pointer-events: none; font-family: "Geist", "Segoe UI", sans-serif;
+    --fg: #f2f4f6; --muted: #a7adb4; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; overflow: visible; }
+  .box { display: inline-block; padding: 10px 22px 12px; border-radius: 12px; font-size: 44px; font-weight: 600;
+    line-height: 1.2; color: var(--muted); background: rgb(8 10 12 / .66); max-width: 1500px; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div class="cap clip" id="cap-0" data-start="32.153" data-duration="2.172" data-track-index="0"><span class="box"><span class="cw" id="cw-0-0">Kedge</span> <span class="cw" id="cw-0-1">prices</span> <span class="cw" id="cw-0-2">your</span> <span class="cw" id="cw-0-3">shares</span> <span class="cw" id="cw-0-4">from</span></span></div>
+    <div class="cap clip" id="cap-1" data-start="34.345" data-duration="1.295" data-track-index="0"><span class="box"><span class="cw" id="cw-1-0">S&amp;P</span> <span class="cw" id="cw-1-1">500</span> <span class="cw" id="cw-1-2">futures,</span></span></div>
+    <div class="cap clip" id="cap-2" data-start="35.660" data-duration="1.733" data-track-index="0"><span class="box"><span class="cw" id="cw-2-0">which</span> <span class="cw" id="cw-2-1">trade</span> <span class="cw" id="cw-2-2">all</span> <span class="cw" id="cw-2-3">weekend.</span></span></div>
+    <div class="cap clip" id="cap-3" data-start="37.414" data-duration="2.172" data-track-index="0"><span class="box"><span class="cw" id="cw-3-0">Then</span> <span class="cw" id="cw-3-1">it</span> <span class="cw" id="cw-3-2">lends</span> <span class="cw" id="cw-3-3">you</span> <span class="cw" id="cw-3-4">dollars,</span></span></div>
+    <div class="cap clip" id="cap-4" data-start="39.605" data-duration="2.103" data-track-index="0"><span class="box"><span class="cw" id="cw-4-0">without</span> <span class="cw" id="cw-4-1">taking</span> <span class="cw" id="cw-4-2">your</span> <span class="cw" id="cw-4-3">shares.</span></span></div>
+    <div class="cap clip" id="cap-5" data-start="42.990" data-duration="1.379" data-track-index="0"><span class="box"><span class="cw" id="cw-5-0">Here's</span> <span class="cw" id="cw-5-1">the</span> <span class="cw" id="cw-5-2">live</span> <span class="cw" id="cw-5-3">app.</span></span></div>
+    <div class="cap clip" id="cap-6" data-start="44.397" data-duration="0.957" data-track-index="0"><span class="box"><span class="cw" id="cw-6-0">Look</span> <span class="cw" id="cw-6-1">at</span> <span class="cw" id="cw-6-2">how</span> <span class="cw" id="cw-6-3">it</span> <span class="cw" id="cw-6-4">prices</span></span></div>
+    <div class="cap clip" id="cap-7" data-start="45.373" data-duration="1.470" data-track-index="0"><span class="box"><span class="cw" id="cw-7-0">your</span> <span class="cw" id="cw-7-1">shares</span> <span class="cw" id="cw-7-2">right</span> <span class="cw" id="cw-7-3">now.</span></span></div>
+    <div class="cap clip" id="cap-8" data-start="46.884" data-duration="1.621" data-track-index="0"><span class="box"><span class="cw" id="cw-8-0">The</span> <span class="cw" id="cw-8-1">token</span> <span class="cw" id="cw-8-2">last</span> <span class="cw" id="cw-8-3">traded</span> <span class="cw" id="cw-8-4">almost</span></span></div>
+    <div class="cap clip" id="cap-9" data-start="48.524" data-duration="1.079" data-track-index="0"><span class="box"><span class="cw" id="cw-9-0">two</span> <span class="cw" id="cw-9-1">days</span> <span class="cw" id="cw-9-2">ago,</span></span></div>
+    <div class="cap clip" id="cap-10" data-start="49.670" data-duration="1.639" data-track-index="0"><span class="box"><span class="cw" id="cw-10-0">so</span> <span class="cw" id="cw-10-1">Kedge</span> <span class="cw" id="cw-10-2">ignores</span> <span class="cw" id="cw-10-3">it.</span></span></div>
+    <div class="cap clip" id="cap-11" data-start="51.350" data-duration="1.438" data-track-index="0"><span class="box"><span class="cw" id="cw-11-0">It</span> <span class="cw" id="cw-11-1">uses</span> <span class="cw" id="cw-11-2">the</span> <span class="cw" id="cw-11-3">futures</span> <span class="cw" id="cw-11-4">price</span></span></div>
+    <div class="cap clip" id="cap-12" data-start="52.808" data-duration="2.160" data-track-index="0"><span class="box"><span class="cw" id="cw-12-0">instead,</span> <span class="cw" id="cw-12-1">just</span> <span class="cw" id="cw-12-2">seconds</span> <span class="cw" id="cw-12-3">old.</span></span></div>
+    <div class="cap clip" id="cap-13" data-start="56.196" data-duration="1.608" data-track-index="0"><span class="box"><span class="cw" id="cw-13-0">Say</span> <span class="cw" id="cw-13-1">you</span> <span class="cw" id="cw-13-2">hold</span> <span class="cw" id="cw-13-3">nineteen</span> <span class="cw" id="cw-13-4">hundred</span></span></div>
+    <div class="cap clip" id="cap-14" data-start="57.824" data-duration="2.519" data-track-index="0"><span class="box"><span class="cw" id="cw-14-0">dollars.</span> <span class="cw" id="cw-14-1">While</span> <span class="cw" id="cw-14-2">the</span> <span class="cw" id="cw-14-3">market's</span> <span class="cw" id="cw-14-4">closed,</span></span></div>
+    <div class="cap clip" id="cap-15" data-start="60.363" data-duration="2.285" data-track-index="0"><span class="box"><span class="cw" id="cw-15-0">Kedge</span> <span class="cw" id="cw-15-1">lends</span> <span class="cw" id="cw-15-2">up</span> <span class="cw" id="cw-15-3">to</span> <span class="cw" id="cw-15-4">thirty-five</span></span></div>
+    <div class="cap clip" id="cap-16" data-start="62.668" data-duration="2.246" data-track-index="0"><span class="box"><span class="cw" id="cw-16-0">percent.</span> <span class="cw" id="cw-16-1">Ask</span> <span class="cw" id="cw-16-2">for</span> <span class="cw" id="cw-16-3">nine</span> <span class="cw" id="cw-16-4">hundred,</span></span></div>
+    <div class="cap clip" id="cap-17" data-start="64.933" data-duration="0.983" data-track-index="0"><span class="box"><span class="cw" id="cw-17-0">and</span> <span class="cw" id="cw-17-1">it</span> <span class="cw" id="cw-17-2">refuses,</span></span></div>
+    <div class="cap clip" id="cap-18" data-start="65.936" data-duration="1.314" data-track-index="0"><span class="box"><span class="cw" id="cw-18-0">and</span> <span class="cw" id="cw-18-1">tells</span> <span class="cw" id="cw-18-2">you</span> <span class="cw" id="cw-18-3">why.</span></span></div>
+    <div class="cap clip" id="cap-19" data-start="69.525" data-duration="1.308" data-track-index="0"><span class="box"><span class="cw" id="cw-19-0">Take</span> <span class="cw" id="cw-19-1">the</span> <span class="cw" id="cw-19-2">limit</span> <span class="cw" id="cw-19-3">and</span> <span class="cw" id="cw-19-4">press</span></span></div>
+    <div class="cap clip" id="cap-20" data-start="70.853" data-duration="1.803" data-track-index="0"><span class="box"><span class="cw" id="cw-20-0">borrow.</span> <span class="cw" id="cw-20-1">Your</span> <span class="cw" id="cw-20-2">loan</span> <span class="cw" id="cw-20-3">opens,</span></span></div>
+    <div class="cap clip" id="cap-21" data-start="72.676" data-duration="1.438" data-track-index="0"><span class="box"><span class="cw" id="cw-21-0">and</span> <span class="cw" id="cw-21-1">interest</span> <span class="cw" id="cw-21-2">ticks</span> <span class="cw" id="cw-21-3">up</span> <span class="cw" id="cw-21-4">by</span></span></div>
+    <div class="cap clip" id="cap-22" data-start="74.135" data-duration="1.790" data-track-index="0"><span class="box"><span class="cw" id="cw-22-0">the</span> <span class="cw" id="cw-22-1">second.</span> <span class="cw" id="cw-22-2">Your</span> <span class="cw" id="cw-22-3">shares</span> <span class="cw" id="cw-22-4">stay</span></span></div>
+    <div class="cap clip" id="cap-23" data-start="75.944" data-duration="0.748" data-track-index="0"><span class="box"><span class="cw" id="cw-23-0">in</span> <span class="cw" id="cw-23-1">your</span> <span class="cw" id="cw-23-2">wallet,</span></span></div>
+    <div class="cap clip" id="cap-24" data-start="76.713" data-duration="1.196" data-track-index="0"><span class="box"><span class="cw" id="cw-24-0">held</span> <span class="cw" id="cw-24-1">for</span> <span class="cw" id="cw-24-2">the</span> <span class="cw" id="cw-24-3">loan.</span></span></div>
+    <div class="cap clip" id="cap-25" data-start="79.751" data-duration="1.769" data-track-index="0"><span class="box"><span class="cw" id="cw-25-0">Repay</span> <span class="cw" id="cw-25-1">whenever</span> <span class="cw" id="cw-25-2">you</span> <span class="cw" id="cw-25-3">like.</span></span></div>
+    <div class="cap clip" id="cap-26" data-start="81.600" data-duration="1.334" data-track-index="0"><span class="box"><span class="cw" id="cw-26-0">A</span> <span class="cw" id="cw-26-1">few</span> <span class="cw" id="cw-26-2">seconds</span> <span class="cw" id="cw-26-3">cost</span> <span class="cw" id="cw-26-4">you</span></span></div>
+    <div class="cap clip" id="cap-27" data-start="82.954" data-duration="1.418" data-track-index="0"><span class="box"><span class="cw" id="cw-27-0">a</span> <span class="cw" id="cw-27-1">fraction</span> <span class="cw" id="cw-27-2">of</span> <span class="cw" id="cw-27-3">a</span> <span class="cw" id="cw-27-4">cent,</span></span></div>
+    <div class="cap clip" id="cap-28" data-start="84.426" data-duration="1.860" data-track-index="0"><span class="box"><span class="cw" id="cw-28-0">and</span> <span class="cw" id="cw-28-1">your</span> <span class="cw" id="cw-28-2">shares</span> <span class="cw" id="cw-28-3">are</span> <span class="cw" id="cw-28-4">released.</span></span></div>
+    <div class="cap clip" id="cap-29" data-start="87.860" data-duration="1.978" data-track-index="0"><span class="box"><span class="cw" id="cw-29-0">This</span> <span class="cw" id="cw-29-1">preview</span> <span class="cw" id="cw-29-2">lends</span> <span class="cw" id="cw-29-3">nothing.</span></span></div>
+    <div class="cap clip" id="cap-30" data-start="89.891" data-duration="0.878" data-track-index="0"><span class="box"><span class="cw" id="cw-30-0">But</span> <span class="cw" id="cw-30-1">the</span> <span class="cw" id="cw-30-2">hard</span> <span class="cw" id="cw-30-3">part</span> <span class="cw" id="cw-30-4">is</span></span></div>
+    <div class="cap clip" id="cap-31" data-start="90.790" data-duration="1.790" data-track-index="0"><span class="box"><span class="cw" id="cw-31-0">real.</span> <span class="cw" id="cw-31-1">On</span> <span class="cw" id="cw-31-2">the</span> <span class="cw" id="cw-31-3">builder's</span> <span class="cw" id="cw-31-4">own</span></span></div>
+    <div class="cap clip" id="cap-32" data-start="92.600" data-duration="1.998" data-track-index="0"><span class="box"><span class="cw" id="cw-32-0">wallet,</span> <span class="cw" id="cw-32-1">Kedge</span> <span class="cw" id="cw-32-2">pushed</span> <span class="cw" id="cw-32-3">a</span> <span class="cw" id="cw-32-4">loan</span></span></div>
+    <div class="cap clip" id="cap-33" data-start="94.618" data-duration="1.613" data-track-index="0"><span class="box"><span class="cw" id="cw-33-0">past</span> <span class="cw" id="cw-33-1">its</span> <span class="cw" id="cw-33-2">sale</span> <span class="cw" id="cw-33-3">line.</span></span></div>
+    <div class="cap clip" id="cap-34" data-start="96.298" data-duration="1.321" data-track-index="0"><span class="box"><span class="cw" id="cw-34-0">It</span> <span class="cw" id="cw-34-1">sold</span> <span class="cw" id="cw-34-2">shares</span> <span class="cw" id="cw-34-3">through</span> <span class="cw" id="cw-34-4">the</span></span></div>
+    <div class="cap clip" id="cap-35" data-start="97.639" data-duration="1.730" data-track-index="0"><span class="box"><span class="cw" id="cw-35-0">True</span> <span class="cw" id="cw-35-1">Markets</span> <span class="cw" id="cw-35-2">Gateway.</span></span></div>
+    <div class="cap clip" id="cap-36" data-start="99.423" data-duration="1.926" data-track-index="0"><span class="box"><span class="cw" id="cw-36-0">The</span> <span class="cw" id="cw-36-1">sale</span> <span class="cw" id="cw-36-2">settled</span> <span class="cw" id="cw-36-3">on</span> <span class="cw" id="cw-36-4">Solana,</span></span></div>
+    <div class="cap clip" id="cap-37" data-start="101.441" data-duration="1.113" data-track-index="0"><span class="box"><span class="cw" id="cw-37-0">and</span> <span class="cw" id="cw-37-1">the</span> <span class="cw" id="cw-37-2">rest</span> <span class="cw" id="cw-37-3">went</span> <span class="cw" id="cw-37-4">back</span></span></div>
+    <div class="cap clip" id="cap-38" data-start="102.574" data-duration="1.131" data-track-index="0"><span class="box"><span class="cw" id="cw-38-0">to</span> <span class="cw" id="cw-38-1">the</span> <span class="cw" id="cw-38-2">borrower.</span></span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cap-0 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 32.153);
+    tl.fromTo("#cw-0-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 32.203);
+    tl.fromTo("#cw-0-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 32.642);
+    tl.fromTo("#cw-0-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 33.080);
+    tl.fromTo("#cw-0-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 33.518);
+    tl.fromTo("#cw-0-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 33.957);
+    tl.to("#cap-0 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 34.205);
+    tl.fromTo("#cap-1 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 34.345);
+    tl.fromTo("#cw-1-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 34.395);
+    tl.fromTo("#cw-1-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 34.833);
+    tl.fromTo("#cw-1-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 35.272);
+    tl.to("#cap-1 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 35.520);
+    tl.fromTo("#cap-2 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 35.660);
+    tl.fromTo("#cw-2-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 35.710);
+    tl.fromTo("#cw-2-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 36.148);
+    tl.fromTo("#cw-2-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 36.587);
+    tl.fromTo("#cw-2-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 37.025);
+    tl.to("#cap-2 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 37.274);
+    tl.fromTo("#cap-3 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 37.414);
+    tl.fromTo("#cw-3-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 37.464);
+    tl.fromTo("#cw-3-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 37.902);
+    tl.fromTo("#cw-3-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 38.340);
+    tl.fromTo("#cw-3-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 38.779);
+    tl.fromTo("#cw-3-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 39.217);
+    tl.to("#cap-3 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 39.465);
+    tl.fromTo("#cap-4 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 39.605);
+    tl.fromTo("#cw-4-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 39.655);
+    tl.fromTo("#cw-4-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 40.094);
+    tl.fromTo("#cw-4-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 40.532);
+    tl.fromTo("#cw-4-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 40.971);
+    tl.to("#cap-4 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 41.589);
+    tl.fromTo("#cap-5 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 42.990);
+    tl.fromTo("#cw-5-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 43.040);
+    tl.fromTo("#cw-5-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 43.301);
+    tl.fromTo("#cw-5-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 43.405);
+    tl.fromTo("#cw-5-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 43.730);
+    tl.to("#cap-5 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 44.249);
+    tl.fromTo("#cap-6 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 44.397);
+    tl.fromTo("#cw-6-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 44.447);
+    tl.fromTo("#cw-6-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 44.655);
+    tl.fromTo("#cw-6-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 44.733);
+    tl.fromTo("#cw-6-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 44.915);
+    tl.fromTo("#cw-6-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 44.993);
+    tl.to("#cap-6 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 45.233);
+    tl.fromTo("#cap-7 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 45.373);
+    tl.fromTo("#cw-7-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 45.423);
+    tl.fromTo("#cw-7-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 45.540);
+    tl.fromTo("#cw-7-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 45.970);
+    tl.fromTo("#cw-7-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 46.165);
+    tl.to("#cap-7 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 46.723);
+    tl.fromTo("#cap-8 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 46.884);
+    tl.fromTo("#cw-8-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 46.934);
+    tl.fromTo("#cw-8-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 47.025);
+    tl.fromTo("#cw-8-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 47.480);
+    tl.fromTo("#cw-8-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 47.819);
+    tl.fromTo("#cw-8-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 48.223);
+    tl.to("#cap-8 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 48.384);
+    tl.fromTo("#cap-9 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 48.524);
+    tl.fromTo("#cw-9-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 48.574);
+    tl.fromTo("#cw-9-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 48.717);
+    tl.fromTo("#cw-9-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 48.952);
+    tl.to("#cap-9 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 49.483);
+    tl.fromTo("#cap-10 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 49.670);
+    tl.fromTo("#cw-10-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 49.720);
+    tl.fromTo("#cw-10-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 49.980);
+    tl.fromTo("#cw-10-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 50.332);
+    tl.fromTo("#cw-10-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 50.762);
+    tl.to("#cap-10 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 51.189);
+    tl.fromTo("#cap-11 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 51.350);
+    tl.fromTo("#cw-11-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 51.400);
+    tl.fromTo("#cw-11-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 51.530);
+    tl.fromTo("#cw-11-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 51.907);
+    tl.fromTo("#cw-11-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 52.012);
+    tl.fromTo("#cw-11-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 52.519);
+    tl.to("#cap-11 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 52.668);
+    tl.fromTo("#cap-12 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 52.808);
+    tl.fromTo("#cw-12-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 52.858);
+    tl.fromTo("#cw-12-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 53.652);
+    tl.fromTo("#cw-12-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 53.887);
+    tl.fromTo("#cw-12-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 54.264);
+    tl.to("#cap-12 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 54.848);
+    tl.fromTo("#cap-13 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 56.196);
+    tl.fromTo("#cw-13-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 56.246);
+    tl.fromTo("#cw-13-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 56.572);
+    tl.fromTo("#cw-13-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 56.702);
+    tl.fromTo("#cw-13-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 57.119);
+    tl.fromTo("#cw-13-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 57.574);
+    tl.to("#cap-13 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 57.684);
+    tl.fromTo("#cap-14 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 57.824);
+    tl.fromTo("#cw-14-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 57.874);
+    tl.fromTo("#cw-14-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 58.863);
+    tl.fromTo("#cw-14-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 59.020);
+    tl.fromTo("#cw-14-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 59.124);
+    tl.fromTo("#cw-14-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 59.553);
+    tl.to("#cap-14 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 60.223);
+    tl.fromTo("#cap-15 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 60.363);
+    tl.fromTo("#cw-15-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 60.413);
+    tl.fromTo("#cw-15-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 61.259);
+    tl.fromTo("#cw-15-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 61.585);
+    tl.fromTo("#cw-15-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 61.832);
+    tl.fromTo("#cw-15-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 61.949);
+    tl.to("#cap-15 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 62.528);
+    tl.fromTo("#cap-16 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 62.668);
+    tl.fromTo("#cw-16-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 62.718);
+    tl.fromTo("#cw-16-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 63.707);
+    tl.fromTo("#cw-16-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 63.994);
+    tl.fromTo("#cw-16-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 64.124);
+    tl.fromTo("#cw-16-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 64.345);
+    tl.to("#cap-16 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 64.793);
+    tl.fromTo("#cap-17 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 64.933);
+    tl.fromTo("#cw-17-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 64.983);
+    tl.fromTo("#cw-17-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 65.165);
+    tl.fromTo("#cw-17-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 65.283);
+    tl.to("#cap-17 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 65.796);
+    tl.fromTo("#cap-18 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 65.936);
+    tl.fromTo("#cw-18-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 65.986);
+    tl.fromTo("#cw-18-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 66.129);
+    tl.fromTo("#cw-18-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 66.402);
+    tl.fromTo("#cw-18-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 66.533);
+    tl.to("#cap-18 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 67.129);
+    tl.fromTo("#cap-19 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 69.525);
+    tl.fromTo("#cw-19-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 69.575);
+    tl.fromTo("#cw-19-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 69.797);
+    tl.fromTo("#cw-19-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 69.927);
+    tl.fromTo("#cw-19-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 70.408);
+    tl.fromTo("#cw-19-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 70.591);
+    tl.to("#cap-19 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 70.713);
+    tl.fromTo("#cap-20 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 70.853);
+    tl.fromTo("#cw-20-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 70.903);
+    tl.fromTo("#cw-20-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 71.750);
+    tl.fromTo("#cw-20-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 71.880);
+    tl.fromTo("#cw-20-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 72.179);
+    tl.to("#cap-20 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 72.536);
+    tl.fromTo("#cap-21 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 72.676);
+    tl.fromTo("#cw-21-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 72.726);
+    tl.fromTo("#cw-21-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 73.039);
+    tl.fromTo("#cw-21-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 73.586);
+    tl.fromTo("#cw-21-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 73.833);
+    tl.fromTo("#cw-21-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 73.963);
+    tl.to("#cap-21 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 73.995);
+    tl.fromTo("#cap-22 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 74.135);
+    tl.fromTo("#cw-22-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 74.185);
+    tl.fromTo("#cw-22-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 74.289);
+    tl.fromTo("#cw-22-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 75.148);
+    tl.fromTo("#cw-22-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 75.317);
+    tl.fromTo("#cw-22-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 75.734);
+    tl.to("#cap-22 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 75.804);
+    tl.fromTo("#cap-23 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 75.944);
+    tl.fromTo("#cw-23-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 75.994);
+    tl.fromTo("#cw-23-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 76.086);
+    tl.fromTo("#cw-23-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 76.216);
+    tl.to("#cap-23 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 76.573);
+    tl.fromTo("#cap-24 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 76.713);
+    tl.fromTo("#cw-24-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 76.763);
+    tl.fromTo("#cw-24-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 76.971);
+    tl.fromTo("#cw-24-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 77.075);
+    tl.fromTo("#cw-24-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 77.179);
+    tl.to("#cap-24 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 77.789);
+    tl.fromTo("#cap-25 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 79.751);
+    tl.fromTo("#cw-25-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 79.801);
+    tl.fromTo("#cw-25-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 80.283);
+    tl.fromTo("#cw-25-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 80.713);
+    tl.fromTo("#cw-25-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 80.817);
+    tl.to("#cap-25 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 81.400);
+    tl.fromTo("#cap-26 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 81.600);
+    tl.fromTo("#cw-26-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 81.650);
+    tl.fromTo("#cw-26-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 81.741);
+    tl.fromTo("#cw-26-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 82.015);
+    tl.fromTo("#cw-26-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 82.535);
+    tl.fromTo("#cw-26-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 82.887);
+    tl.to("#cap-26 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 82.814);
+    tl.fromTo("#cap-27 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 82.954);
+    tl.fromTo("#cw-27-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 83.004);
+    tl.fromTo("#cw-27-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 83.043);
+    tl.fromTo("#cw-27-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 83.499);
+    tl.fromTo("#cw-27-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 83.577);
+    tl.fromTo("#cw-27-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 83.642);
+    tl.to("#cap-27 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 84.252);
+    tl.fromTo("#cap-28 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 84.426);
+    tl.fromTo("#cw-28-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 84.476);
+    tl.fromTo("#cw-28-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 84.736);
+    tl.fromTo("#cw-28-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 84.866);
+    tl.fromTo("#cw-28-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 85.283);
+    tl.fromTo("#cw-28-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 85.361);
+    tl.to("#cap-28 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 86.166);
+    tl.fromTo("#cap-29 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 87.860);
+    tl.fromTo("#cw-29-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 87.910);
+    tl.fromTo("#cw-29-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 88.184);
+    tl.fromTo("#cw-29-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 88.704);
+    tl.fromTo("#cw-29-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 89.017);
+    tl.to("#cap-29 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 89.718);
+    tl.fromTo("#cap-30 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 89.891);
+    tl.fromTo("#cw-30-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 89.941);
+    tl.fromTo("#cw-30-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 90.085);
+    tl.fromTo("#cw-30-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 90.150);
+    tl.fromTo("#cw-30-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 90.501);
+    tl.fromTo("#cw-30-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 90.710);
+    tl.to("#cap-30 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 90.650);
+    tl.fromTo("#cap-31 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 90.790);
+    tl.fromTo("#cw-31-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 90.840);
+    tl.fromTo("#cw-31-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 91.738);
+    tl.fromTo("#cw-31-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 91.855);
+    tl.fromTo("#cw-31-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 91.947);
+    tl.fromTo("#cw-31-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 92.428);
+    tl.to("#cap-31 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 92.460);
+    tl.fromTo("#cap-32 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 92.600);
+    tl.fromTo("#cw-32-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 92.650);
+    tl.fromTo("#cw-32-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 93.535);
+    tl.fromTo("#cw-32-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 93.887);
+    tl.fromTo("#cw-32-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 94.212);
+    tl.fromTo("#cw-32-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 94.251);
+    tl.to("#cap-32 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 94.478);
+    tl.fromTo("#cap-33 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 94.618);
+    tl.fromTo("#cw-33-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 94.668);
+    tl.fromTo("#cw-33-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 95.124);
+    tl.fromTo("#cw-33-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 95.254);
+    tl.fromTo("#cw-33-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 95.553);
+    tl.to("#cap-33 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 96.111);
+    tl.fromTo("#cap-34 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 96.298);
+    tl.fromTo("#cw-34-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 96.348);
+    tl.fromTo("#cw-34-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 96.465);
+    tl.fromTo("#cw-34-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 96.803);
+    tl.fromTo("#cw-34-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 97.376);
+    tl.fromTo("#cw-34-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 97.559);
+    tl.to("#cap-34 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 97.499);
+    tl.fromTo("#cap-35 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 97.639);
+    tl.fromTo("#cw-35-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 97.689);
+    tl.fromTo("#cw-35-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 98.040);
+    tl.fromTo("#cw-35-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 98.496);
+    tl.to("#cap-35 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 99.249);
+    tl.fromTo("#cap-36 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 99.423);
+    tl.fromTo("#cw-36-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 99.473);
+    tl.fromTo("#cw-36-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 99.564);
+    tl.fromTo("#cw-36-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 99.967);
+    tl.fromTo("#cw-36-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 100.332);
+    tl.fromTo("#cw-36-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 100.501);
+    tl.to("#cap-36 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 101.228);
+    tl.fromTo("#cap-37 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 101.441);
+    tl.fromTo("#cw-37-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 101.491);
+    tl.fromTo("#cw-37-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 101.634);
+    tl.fromTo("#cw-37-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 101.725);
+    tl.fromTo("#cw-37-3", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 102.181);
+    tl.fromTo("#cw-37-4", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 102.350);
+    tl.to("#cap-37 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 102.434);
+    tl.fromTo("#cap-38 .box", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 102.574);
+    tl.fromTo("#cw-38-0", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 102.624);
+    tl.fromTo("#cw-38-1", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 102.728);
+    tl.fromTo("#cw-38-2", { color: "#a7adb4" }, { color: "#f2f4f6", duration: 0.08 }, 102.806);
+    tl.to("#cap-38 .box", { opacity: 0, duration: 0.1, ease: "power2.in" }, 103.585);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

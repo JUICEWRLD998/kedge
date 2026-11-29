@@ -1,0 +1,62 @@
+<template>
+  <style>
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: block; src: url("assets/fonts/geist-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  #root { position: absolute; inset: 0; overflow: hidden; --bg: #101317; --surface: #101317; --fg: #f2f4f6; --muted: #a7adb4;
+    --accent: #4bdba0; --accent2: #f3b94c; --font: "Geist", "Segoe UI", sans-serif; --display: "Geist", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  .ground { position: absolute; inset: 0; background: var(--bg); }
+  .copy { position: absolute; left: 140px; top: 50%; transform: translateY(-50%); width: 760px; }
+  .kicker { font-size: 28px; font-weight: 600; color: var(--muted); margin-bottom: 28px; }
+  .name { font-family: var(--display); font-weight: 700; font-size: 124px; line-height: .96; letter-spacing: -.035em; }
+  .tagline { font-size: 42px; line-height: 1.22; color: var(--muted); margin-top: 32px; max-width: 17ch; text-wrap: balance; }
+  .lines { font-family: var(--display); font-weight: 700; font-size: 80px; line-height: 1.08; letter-spacing: -.028em; }
+  .lines .line { display: block; text-wrap: balance; }
+  .lines .line + .line { margin-top: 24px; }
+  .sub { font-size: 34px; line-height: 1.35; color: var(--muted); margin-top: 40px; max-width: 32ch; }
+  .one { font-family: var(--display); font-weight: 650; font-size: 54px; line-height: 1.12; letter-spacing: -.02em;
+    margin-top: 26px; max-width: 16ch; text-wrap: balance; }
+  .points { list-style: none; margin-top: 44px; display: grid; gap: 18px; }
+  .points li { font-size: 34px; line-height: 1.25; color: var(--muted); }
+  .stat { font-family: var(--display); font-weight: 800; font-size: 220px; line-height: .9; letter-spacing: -.05em;
+    color: var(--accent); font-variant-numeric: tabular-nums; }
+  .source { font-size: 26px; color: var(--muted); margin-top: 26px; }
+  em { font-style: normal; color: var(--accent); }
+  .w, .ch { display: inline-block; }
+  /* No CSS transform here: GSAP owns this element's transform (contract rule 6). Flex centres it instead. */
+  .shot { position: absolute; right: 120px; top: 0; bottom: 0; width: 900px; display: flex; align-items: center; }
+  .shot .frame { width: 100%; }
+  .shot .frame { border-radius: 16px; overflow: hidden; background: var(--surface);
+    box-shadow: 0 30px 80px -24px rgb(0 0 0 / .45), 0 0 0 1px color-mix(in oklab, var(--fg) 12%, transparent); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .end .name { font-size: 150px; }
+  .end .tagline { margin: 30px auto 0; max-width: 24ch; }
+  .end .tagline .w { display: inline; }
+  .url { display: inline-block; margin-top: 56px; font-size: 40px; font-weight: 600; color: var(--fg); padding-bottom: 10px;
+    background: linear-gradient(var(--accent), var(--accent)) left bottom / var(--rule, 0%) 4px no-repeat; }
+  .credit { font-size: 26px; color: var(--muted); margin-top: 34px; }
+</style>
+  <div id="root" data-composition-id="s01-hook" data-width="1920" data-height="1080">
+    <div class="ground"></div>
+    <div class="copy">
+      <div class="kicker">True Markets Call for Builders</div>
+      <h1 class="name"><span class="ch">K</span><span class="ch">e</span><span class="ch">d</span><span class="ch">g</span><span class="ch">e</span></h1>
+      <p class="tagline"><span class="w">Borrow</span> <span class="w">against</span> <span class="w">your</span> <span class="w">S&amp;P</span> <span class="w">500</span> <span class="w">shares,</span> <span class="w"><em>even</em></span> <span class="w"><em>on</em></span> <span class="w"><em>a</em></span> <span class="w"><em>Sunday</em></span></p>
+    </div>
+    <div class="shot"><div class="frame"><img src="assets/img/s01-hook.png" alt=""></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const R = "[data-composition-id='s01-hook'] ";
+    const q = (s) => document.querySelectorAll(R + s);
+    tl.fromTo(q(".kicker"), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.05);
+    tl.fromTo(q(".name .ch"), { opacity: .3, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out", stagger: 0.06 }, 0);
+    tl.fromTo(q(".tagline .w"), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out", stagger: 0.067 }, 0.40);
+    tl.fromTo(q(".shot .frame"), { clipPath: "inset(0 40% 0 0 round 16px)" }, { clipPath: "inset(0 0% 0 0 round 16px)", duration: 0.8, ease: "power2.inOut" }, 0.2);
+    tl.fromTo(q(".shot img"), { scale: 1 }, { scale: 1.05, transformOrigin: "30% 40%", duration: 7.78, ease: "none" }, 1.00);
+    window.__timelines["s01-hook"] = tl;
+  </script>
+</template>

@@ -8,3 +8,7 @@ next-env.d.ts
 next.log
 AGENTS.md
 start.log
+
+# demo video build output
+demo/build/
+demo/film/.hyperframes/
