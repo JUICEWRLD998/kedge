@@ -21,11 +21,11 @@ export const walletFailure = (e: unknown): string => {
 };
 
 /** Claim one of today's wallet slots for this caller in one atomic statement, so two parallel requests cannot both pass at the limit. */
-export async function claimSlot(ipHash: string): Promise<boolean> {
+export async function claimSlot(ipHash: string, limit = DAILY_LIMIT): Promise<boolean> {
   const r = await db().execute(sql`
     insert into preview_wallets (ip_hash, day, count) values (${ipHash}, current_date, 1)
     on conflict (ip_hash, day) do update set count = preview_wallets.count + 1
-    where preview_wallets.count < ${DAILY_LIMIT}
+    where preview_wallets.count < ${limit}
     returning count`);
   return r.rows.length > 0;
 }

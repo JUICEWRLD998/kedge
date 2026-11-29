@@ -32,9 +32,10 @@ describe('invite codes', () => {
     expect(validCode('', list)).toBe(false);
     expect(validCode(42, list)).toBe(false);
   });
-  it('fails closed when no codes are set, and ignores codes under 8 characters', () => {
+  it('fails closed when no codes are set, and ignores codes under 12 characters', () => {
     expect(validCode('anything-long', '')).toBe(false);
     expect(validCode('short', 'short')).toBe(false);
+    expect(validCode('abcdefgh', 'abcdefgh')).toBe(false); // 8 characters is too short to be a code
   });
 });
 

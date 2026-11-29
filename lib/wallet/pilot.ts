@@ -9,6 +9,9 @@ export type PilotResult =
   | { ok: true; borrowerId: string; solanaAddress: string; existing: boolean }
   | { ok: false; status: 400 | 401 | 429 | 502 | 503; message: string };
 
+export const CODE_TRIES_PER_DAY = 10;
+export const MIN_CODE_LENGTH = 12;
+
 const same = (x: string, y: string) => {
   const a = Buffer.from(x);
   const b = Buffer.from(y);
@@ -17,9 +20,9 @@ const same = (x: string, y: string) => {
 
 /** Does this invite code match one in KEDGE_PILOT_CODES (comma-separated)? Every code is compared, so timing does not reveal which. */
 export function validCode(code: unknown, list = process.env.KEDGE_PILOT_CODES ?? ''): boolean {
-  if (typeof code !== 'string' || code.length < 8) return false;
+  if (typeof code !== 'string' || code.length < MIN_CODE_LENGTH) return false;
   let ok = false;
-  for (const c of list.split(',').map(x => x.trim()).filter(x => x.length >= 8)) if (same(code, c)) ok = true;
+  for (const c of list.split(',').map(x => x.trim()).filter(x => x.length >= MIN_CODE_LENGTH)) if (same(code, c)) ok = true;
   return ok;
 }
 
@@ -34,6 +37,8 @@ export async function createPilotWallet(a: { code: unknown; ip: string; master: 
     if (b && b.signerKind === 'server') return { ok: true, borrowerId: b.id, solanaAddress: b.solanaAddress, existing: true };
   }
   if (!/^[0-9a-f]{64}$/i.test(a.master)) return { ok: false, status: 503, message: 'The pilot is not configured.' };
+  // Every code attempt counts, right or wrong, so a code cannot be guessed by trying many.
+  if (!(await claimSlot(hashIp(`code:${a.ip}`, a.master), CODE_TRIES_PER_DAY))) return { ok: false, status: 429, message: 'Too many code attempts today. Try again tomorrow.' };
   if (!validCode(a.code)) return { ok: false, status: 401, message: 'That invite code is not valid.' };
 
   const ipHash = hashIp(a.ip, a.master);
