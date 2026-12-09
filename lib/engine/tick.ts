@@ -11,9 +11,10 @@ export type TickLine = { loanId: string; ltvBps: number | null; action: 'ok' | '
  */
 export async function tick(deps: LiqDeps = defaultLiqDeps): Promise<{ at: string; anchorOk: boolean; lines: TickLine[] }> {
   const view = await deps.anchor();
-  if (view.anchor.ok) {
-    await db().insert(schema.priceTicks).values({ source: view.anchor.method, symbol: 'SPYX', priceNano: view.anchor.priceNano, fetchedAt: deps.now() });
-  }
+  // One row per tick, priced or not, so /api/health can say when the engine last ran.
+  await db().insert(schema.priceTicks).values(view.anchor.ok
+    ? { source: view.anchor.method, symbol: 'SPYX', priceNano: view.anchor.priceNano, fetchedAt: deps.now() }
+    : { source: 'heartbeat', symbol: 'SPYX', priceNano: 0n, fetchedAt: deps.now() });
   const loans = await db().select().from(schema.loans).where(and(eq(schema.loans.mode, 'live'), inArray(schema.loans.status, ['open', 'liquidating'])));
   const lines: TickLine[] = [];
   for (const l of loans) {

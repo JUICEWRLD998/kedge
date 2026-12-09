@@ -9,6 +9,8 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   if (!isOperator(req)) return Response.json({ error: 'Not allowed.' }, { status: 401 });
   const r = await tick();
-  const body = JSON.parse(JSON.stringify(r, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
+  // Paper loans get the same sweep, so a paper loan past its sale line sells even when nobody has the app open.
+  const paper = await sweep(null).catch(() => null);
+  const body = JSON.parse(JSON.stringify({ ...r, paper: paper ? { checked: paper.length, sold: paper.filter(x => x.action === 'sold').length } : null }, (_, v) => (typeof v === 'bigint' ? v.toString() : v)));
   return Response.json(body);
 }

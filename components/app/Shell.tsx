@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { House, ArrowDownToLine, Activity, BookOpen } from 'lucide-react';
+import { House, ArrowDownToLine, Activity, BookOpen, FileText, Wallet, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 import { MarketPill } from './MarketPill';
 import { ThemeToggle } from './ThemeToggle';
 import { Assistant } from './Assistant';
+import { Notifications } from './Notifications';
 import { Logo } from './Logo';
 
 export const NAV = [
@@ -15,6 +16,12 @@ export const NAV = [
   { href: '/borrow', label: 'Borrow', icon: ArrowDownToLine },
   { href: '/activity', label: 'Activity', icon: Activity },
   { href: '/how', label: 'How it works', short: 'Rules', icon: BookOpen },
+] as const;
+
+export const MORE = [
+  { href: '/statements', label: 'Statements', icon: FileText },
+  { href: '/wallet', label: 'Check a wallet', icon: Wallet },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ] as const;
 
 const active = (path: string, href: string) => (href === '/' ? path === '/' || path.startsWith('/loans') : path.startsWith(href));
@@ -41,6 +48,18 @@ export function Shell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+        <nav aria-label="More" className="mt-4 flex flex-col gap-0.5 border-t pt-4">
+          {MORE.map(n => {
+            const on = active(path, n.href);
+            return (
+              <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined}
+                className={cn('group flex h-9 items-center gap-3 rounded-md px-2.5 text-base text-muted-foreground transition-colors hover:bg-subtle/60 hover:text-foreground', on && 'bg-subtle text-foreground')}>
+                <n.icon className={cn('size-4', on ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')} strokeWidth={1.75} />
+                {n.label}
+              </Link>
+            );
+          })}
+        </nav>
         <div className="mt-auto rounded-lg border bg-card p-3">
           <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper account</div>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -52,8 +71,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:px-6">
           <Link href="/" className="lg:hidden" aria-label="Kedge home"><Logo compact /></Link>
-          <p className="hidden text-sm text-muted-foreground lg:block">{path.startsWith('/loans') ? <><Link href="/" className="hover:text-foreground">Home</Link><span className="px-1.5 text-muted-foreground/50">/</span><span className="text-foreground">Loan</span></> : <span className="text-foreground">{NAV.find(n => active(path, n.href))?.label ?? 'Kedge'}</span>}</p>
-          <div className="ml-auto flex items-center gap-2"><MarketPill /><Assistant /><ThemeToggle /></div>
+          <p className="hidden text-sm text-muted-foreground lg:block">{path.startsWith('/loans') ? <><Link href="/" className="hover:text-foreground">Home</Link><span className="px-1.5 text-muted-foreground/50">/</span><span className="text-foreground">Loan</span></> : <span className="text-foreground">{[...NAV, ...MORE].find(n => active(path, n.href))?.label ?? 'Kedge'}</span>}</p>
+          <div className="ml-auto flex items-center gap-2"><MarketPill /><Assistant /><Notifications /><Link href="/settings" aria-label="Settings" className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground lg:hidden"><Settings className="size-4" /></Link><ThemeToggle /></div>
         </header>
         <main id="content" className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-8">{children}</main>
       </div>
