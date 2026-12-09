@@ -1,5 +1,9 @@
 name: tick
 # Calls the production risk engine every 5 minutes. Repo secrets needed: KEDGE_URL (https://...) and OPERATOR_SECRET.
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: '*/5 * * * *'
@@ -8,11 +12,16 @@ on:
 jobs:
   tick:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Run one engine tick
         env:
           KEDGE_URL: ${{ secrets.KEDGE_URL }}
           OPERATOR_SECRET: ${{ secrets.OPERATOR_SECRET }}
         run: |
-          test -n "$KEDGE_URL" && test -n "$OPERATOR_SECRET" || { echo "secrets missing"; exit 1; }
+          # Until both repo secrets exist there is nothing to call. Say so and stop green, instead of emailing a failure every 5 minutes.
+          if [ -z "$KEDGE_URL" ] || [ -z "$OPERATOR_SECRET" ]; then
+            echo "::warning::tick skipped: set the KEDGE_URL and OPERATOR_SECRET repository secrets to turn the 5-minute engine tick on."
+            exit 0
+          fi
           curl --fail-with-body -sS -X POST "$KEDGE_URL/api/engine/tick" -H "x-kedge-operator: $OPERATOR_SECRET"
