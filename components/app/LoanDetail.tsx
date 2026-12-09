@@ -15,6 +15,7 @@ import { Panel, PanelHead, Notice } from './ui';
 import { HealthBadge, HealthRail } from './HealthRail';
 import { EventRow } from './EventRow';
 import { WhatIfPanel } from './WhatIf';
+import { coachLine } from '@/lib/app/coach';
 
 export function LoanDetail({ id }: { id: string }) {
   const { data, status, readAt, repay, addCollateral } = usePaper();
@@ -65,6 +66,7 @@ export function LoanDetail({ id }: { id: string }) {
           <NumberFlow className="mt-1 block text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]" value={fresh && !armed ? 0 : live.debt / 1e6}
             format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 6, maximumFractionDigits: 6 }} />
           <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(micro(loan.principalMicro))} borrowed · {usd(live.interest / 1e6, 6)} interest so far · {usd(daily, 4)} a day</p>
+          <p className="mt-3 max-w-[60ch] text-base leading-relaxed">{coachLine(loan, data.anchor.priceNano ?? null)}</p>
           </>) : (<>
           <p className="mt-6 text-sm text-muted-foreground">{loan.status === 'closed' ? 'Repaid in full' : 'Settled by a sale'}</p>
           <p className="mt-1 text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]">{usd(loan.status === 'closed' ? repaid : saleProceeds, 6)}</p>

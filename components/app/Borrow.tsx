@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Layers } from 'lucide-react';
@@ -21,6 +21,8 @@ export function Borrow() {
   const { data, borrow } = usePaper();
   const router = useRouter();
   const [raw, setRaw] = useState('');
+  // Ask Kedge can draft a loan: /borrow?amount=800 fills the amount, nothing more. The user still reviews and confirms here.
+  useEffect(() => { const a = new URLSearchParams(location.search).get('amount'); if (a && /^\d+(\.\d{1,2})?$/.test(a)) setRaw(a); }, []);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);

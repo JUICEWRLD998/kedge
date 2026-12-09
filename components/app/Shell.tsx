@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 import { MarketPill } from './MarketPill';
 import { ThemeToggle } from './ThemeToggle';
+import { Assistant } from './Assistant';
 import { Logo } from './Logo';
 
 export const NAV = [
@@ -53,7 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:px-6">
           <Link href="/" className="lg:hidden" aria-label="Kedge home"><Logo compact /></Link>
           <p className="hidden text-sm text-muted-foreground lg:block">{path.startsWith('/loans') ? <><Link href="/" className="hover:text-foreground">Home</Link><span className="px-1.5 text-muted-foreground/50">/</span><span className="text-foreground">Loan</span></> : <span className="text-foreground">{NAV.find(n => active(path, n.href))?.label ?? 'Kedge'}</span>}</p>
-          <div className="ml-auto flex items-center gap-2"><MarketPill /><ThemeToggle /></div>
+          <div className="ml-auto flex items-center gap-2"><MarketPill /><Assistant /><ThemeToggle /></div>
         </header>
         <main id="content" className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-8">{children}</main>
       </div>

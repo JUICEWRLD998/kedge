@@ -8,6 +8,7 @@ import { micro, nano, shares, usdFloor, liveDebtMicro } from '@/lib/app/fmt';
 import { usePaper, useNow } from './store';
 import { Panel, PanelHead, Notice } from './ui';
 import { PriceChart } from './PriceChart';
+import { whyPrice } from '@/lib/app/coach';
 import { LoanCard } from './LoanCard';
 import { EventRow } from './EventRow';
 
@@ -62,7 +63,7 @@ export function Home() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr] lg:gap-5">
-        <Panel className="pb-2"><PriceChart live={price} /></Panel>
+        <Panel className="pb-2"><PriceChart live={price} /><p className="border-t px-5 py-3 text-xs leading-relaxed text-muted-foreground"><span className="text-foreground">Why this price.</span> {whyPrice(data.anchor)}</p></Panel>
         <Panel>
           <PanelHead title="Loans" sub={open.length ? `${open.length} open` : undefined} />
           <div className="grid gap-2.5 p-4 pt-3">

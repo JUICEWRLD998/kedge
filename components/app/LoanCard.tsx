@@ -6,9 +6,10 @@ import type { PaperLoan } from '@/lib/app/types';
 import { liveDebtMicro, nano, sharesText } from '@/lib/app/fmt';
 import { HealthBadge, HealthRail } from './HealthRail';
 import { useNow, usePaper } from './store';
+import { coachLine } from '@/lib/app/coach';
 
 export function LoanCard({ loan }: { loan: PaperLoan }) {
-  const { readAt } = usePaper();
+  const { readAt, data } = usePaper();
   const now = useNow();
   const live = liveDebtMicro(loan.principalMicro, loan.interestMicro, loan.aprBps, readAt, now, loan.status === 'open');
   return (
@@ -21,6 +22,7 @@ export function LoanCard({ loan }: { loan: PaperLoan }) {
         <div className="flex items-center gap-1.5"><HealthBadge health={loan.health} /><ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" /></div>
       </div>
       <div className="mt-4"><HealthRail ltvBps={loan.ltvBps} maxLtvBps={loan.maxLtvBps} liqBps={loan.liqThresholdBps} size="sm" showLabels={false} /></div>
+      {loan.status === 'open' && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{coachLine(loan, data?.anchor.priceNano ?? null)}</p>}
       <div className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground tnum">
         <span>{sharesText(loan.sharesUnits)} held</span>
         <span>LTV <span className="text-foreground">{(loan.ltvBps / 100).toFixed(1)}%</span></span>

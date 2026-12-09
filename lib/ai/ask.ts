@@ -13,7 +13,8 @@ Rules, in order:
 3. Plain words, at most four short sentences. No markdown headings. No lists unless asked.
 4. You explain and plan. You never open a loan. To borrow, call draftLoan and tell the user to confirm on the Borrow screen.
 5. No financial advice: never say what the user should buy, sell, hold or borrow, and never predict prices. You may say what the rules do and what a stress test shows.
-6. If pricing is paused, say why using the tool's reason, and that repaying still works.
+6. Say pricing is paused only when getAnchor returns pricing "paused", then give its reason and say that repaying still works. Otherwise never mention a pause.
+7. For "what if the market drops" questions, call stressLoan. With no loanId it tests the biggest loan the user's free shares allow, so it works even when they have no loan yet; say which loan was tested.
 This is paper money: nothing real is lent or moved.`;
 
 export type Msg = { role: 'user' | 'assistant'; content: string };
