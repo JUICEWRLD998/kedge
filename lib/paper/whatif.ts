@@ -9,18 +9,27 @@ const j = (x: unknown) => JSON.parse(JSON.stringify(x, (_, v) => (typeof v === '
 
 export type Weekend = { id: string; startMs: number; endMs: number; endBp: number; lowBp: number };
 
+import snapshot from '@/evidence/weekends-hl-1h.json';
+
 let cache: { at: number; candles: Candle[] } | null = null;
-/** Hourly Hyperliquid candles for the S&P 500 perp, back to the first one available. Cached for an hour. */
+const frozen: Candle[] = (snapshot.candles as number[][]).map(([t, o, c]) => ({ t, o, c }));
+
+/**
+ * Hourly candles for the S&P 500 perp (Hyperliquid xyz:SP500). Finished weekends never change, so history comes from the committed
+ * snapshot (evidence/weekends-hl-1h.json). Hyperliquid is asked only for hours after the snapshot, and if that fails the snapshot alone serves.
+ */
 export async function loadCandles(f: typeof fetch = fetch, nowMs = Date.now()): Promise<Candle[]> {
   if (cache && nowMs - cache.at < H) return cache.candles;
-  const res = await f(HL_URL, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ type: 'candleSnapshot', req: { coin: SOURCES.perp.hlCoin, interval: '1h', startTime: Date.parse('2026-08-01T00:00:00Z'), endTime: nowMs } }),
-  });
-  if (!res.ok) throw new Error(`hyperliquid candles: HTTP ${res.status}`);
-  const raw = (await res.json()) as { t: number; o: string; c: string }[];
-  const candles = raw.map(c => ({ t: c.t, o: Number(c.o), c: Number(c.c) })).filter(c => c.o > 0 && c.c > 0);
-  if (candles.length < 100) throw new Error('hyperliquid candles: too few points');
+  let fresh: Candle[] = [];
+  try {
+    const from = frozen[frozen.length - 1].t;
+    const res = await f(HL_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({ type: 'candleSnapshot', req: { coin: SOURCES.perp.hlCoin, interval: '1h', startTime: from, endTime: nowMs } }),
+    });
+    if (res.ok) fresh = ((await res.json()) as { t: number; o: string; c: string }[]).map(c => ({ t: c.t, o: Number(c.o), c: Number(c.c) })).filter(c => c.o > 0 && c.c > 0 && c.t > from);
+  } catch { /* the snapshot is enough for every finished weekend */ }
+  const candles = [...frozen, ...fresh];
   cache = { at: nowMs, candles };
   return candles;
 }

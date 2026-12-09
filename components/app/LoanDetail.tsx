@@ -14,6 +14,7 @@ import { usePaper, useNow } from './store';
 import { Panel, PanelHead, Notice } from './ui';
 import { HealthBadge, HealthRail } from './HealthRail';
 import { EventRow } from './EventRow';
+import { WhatIfPanel } from './WhatIf';
 
 export function LoanDetail({ id }: { id: string }) {
   const { data, status, readAt, repay, addCollateral } = usePaper();
@@ -105,6 +106,8 @@ export function LoanDetail({ id }: { id: string }) {
           {open && loan.health === 'watch' && <div className="mt-4"><Notice>This loan is over today&apos;s borrowing limit. Nothing happens unless it reaches the sale line; repaying or adding shares brings it back.</Notice></div>}
         </Panel></motion.div>
       </div>
+
+      {open && <div className="mt-4 lg:mt-5"><WhatIfPanel loanId={loan.id} /></div>}
 
       <motion.div {...enter(2)}><Panel className="mt-4 lg:mt-5">
         <PanelHead title="Receipts" sub="Every step of this loan, newest first." />
