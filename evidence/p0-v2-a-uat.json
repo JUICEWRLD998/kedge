@@ -1,0 +1,15 @@
+{
+ "ran_at": "2026-12-09T10:12:05.172Z",
+ "steps": [
+  {
+   "name": "uat token",
+   "status": 401,
+   "body": {
+    "type": "unauthenticated",
+    "message": "invalid api key",
+    "request_id": "07b6c570-e25c-991b-bb49-6ce8544429d0"
+   }
+  }
+ ],
+ "verdict": "FAIL: key not valid on UAT"
+}

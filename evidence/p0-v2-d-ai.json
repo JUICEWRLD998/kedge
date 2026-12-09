@@ -1,0 +1,29 @@
+{
+ "ran_at": "2026-12-09T10:21:26.947Z",
+ "results": [
+  {
+   "model": "google/gemini-2.5-flash-lite",
+   "ok": true,
+   "ms_total": 6449,
+   "cost_usd": 0.000037500000000000003,
+   "args": "{\"shares_usd\":5000}",
+   "answer": "You can borrow $1750.00 right now. Please note that the market is currently closed."
+  },
+  {
+   "model": "openai/gpt-4.1-mini",
+   "ok": true,
+   "ms_total": 3394,
+   "cost_usd": 0.0001592,
+   "args": "{\"shares_usd\":5000}",
+   "answer": "You can borrow up to $1750.00 against your $5000 holding of SPYX right now. The market status is closed at the moment."
+  },
+  {
+   "model": "anthropic/claude-haiku-4.5",
+   "ok": true,
+   "ms_total": 2830,
+   "cost_usd": 0.001989,
+   "args": "{\"shares_usd\": 5000}",
+   "answer": "Based on your $5,000 holding of SPYX, **you can borrow up to $1,750.00**.\n\nThis is calculated based on a loan-to-value (LTV) ratio of 35% (3,500 basis points). Please note that the market is currently closed, so this is a preview of your borrowing capacity."
+  }
+ ]
+}

@@ -8,6 +8,7 @@ export const PARAMS = {
   saleGuardBps: 150, // measured: the sell side sits 70-85 bp under the anchor
   staleSeconds: 120,
   perpCrossCheckBps: 25,
+  sourceSpreadBps: 50, // R11: fresh price sources (in SPYX terms) may differ by at most this
   minLoanMicro: 100_000n,
   liveCapMicro: 1_000_000n,
   secondsPerYear: 31_536_000n,

@@ -1,0 +1,176 @@
+{
+ "ran_at": "2026-12-09T10:12:18.560Z",
+ "depth": [
+  {
+   "days_back": 7,
+   "ts": 1796206338,
+   "perp": {
+    "status": 200,
+    "asset_id": "82362c07-8d4c-4315-b3e8-966b04f342c6",
+    "symbol": "SP500",
+    "timestamp": 1796206335,
+    "price": "7382.45"
+   },
+   "spyx": {
+    "status": 200,
+    "asset_id": "cf8c20d5-b1ec-44ed-9891-579320790409",
+    "symbol": "SPYX",
+    "timestamp": 1796206337,
+    "price": "737.635751894919"
+   }
+  },
+  {
+   "days_back": 30,
+   "ts": 1794219138,
+   "perp": {
+    "status": 200,
+    "asset_id": "82362c07-8d4c-4315-b3e8-966b04f342c6",
+    "symbol": "SP500",
+    "timestamp": 1794219136,
+    "price": "7412.25"
+   },
+   "spyx": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "2bff76c3-418b-45f4-b710-5451a3f8b900"
+   }
+  },
+  {
+   "days_back": 90,
+   "ts": 1789035138,
+   "perp": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "80c9917c-78a1-4950-ab64-b5f5b1d43444"
+   },
+   "spyx": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "6a2372af-65bf-4b61-be1c-dfd76b491ea5"
+   }
+  },
+  {
+   "days_back": 180,
+   "ts": 1781259138,
+   "perp": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "024fb26f-9b5f-46ac-a5e3-7abf76e9d97a"
+   },
+   "spyx": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "c5db66a6-0abb-964a-82b6-b4889a9efdcc"
+   }
+  },
+  {
+   "days_back": 365,
+   "ts": 1765275138,
+   "perp": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "62f2df18-eb9c-4d2d-994f-0052a368c091"
+   },
+   "spyx": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "a492b25e-094c-4f50-ab80-b6e966ba00a7"
+   }
+  },
+  {
+   "days_back": 540,
+   "ts": 1750155138,
+   "perp": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "7b9245ce-7194-4ac4-932a-c3c377a970f3"
+   },
+   "spyx": {
+    "status": 404,
+    "type": "not_found",
+    "message": "no price data at that timestamp",
+    "request_id": "8f1ccd9a-2adb-48c7-bd37-2d72df8bd6a4"
+   }
+  }
+ ],
+ "weekends": [
+  {
+   "friday": "2026-12-04",
+   "perp_fri": "7294.8",
+   "perp_mon": "7265.35",
+   "gap_bp": "-40",
+   "spyx_fri": "727.388971213427",
+   "spyx_mon": "724.873895291764",
+   "perp_ts_ok": true
+  },
+  {
+   "friday": "2026-11-27",
+   "perp_fri": "7308.55",
+   "perp_mon": "7323.95",
+   "gap_bp": "21",
+   "spyx_fri": "729.595973480693",
+   "spyx_mon": "729.595973480693",
+   "perp_ts_ok": true
+  },
+  {
+   "friday": "2026-11-20",
+   "perp_fri": "6923.8",
+   "perp_mon": "7095.75",
+   "gap_bp": "248",
+   "spyx_fri": "690.049838078136",
+   "spyx_mon": "707.709721129886",
+   "perp_ts_ok": true
+  },
+  {
+   "friday": "2026-11-13",
+   "perp_fri": "7560.15",
+   "perp_mon": "7506.65",
+   "gap_bp": "-71",
+   "spyx_mon": "748.652488466028",
+   "perp_ts_ok": true
+  },
+  {
+   "friday": "2026-11-06",
+   "perp_fri": "7380.65",
+   "perp_mon": "7437.75",
+   "gap_bp": "77",
+   "perp_ts_ok": true
+  },
+  {
+   "friday": "2026-10-30",
+   "gap_bp": null
+  },
+  {
+   "friday": "2026-10-23",
+   "gap_bp": null
+  },
+  {
+   "friday": "2026-10-16",
+   "gap_bp": null
+  },
+  {
+   "friday": "2026-10-09",
+   "gap_bp": null
+  },
+  {
+   "friday": "2026-10-02",
+   "gap_bp": null
+  },
+  {
+   "friday": "2026-09-25",
+   "gap_bp": null
+  },
+  {
+   "friday": "2026-09-18",
+   "gap_bp": null
+  }
+ ]
+}

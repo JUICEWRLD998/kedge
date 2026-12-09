@@ -19,5 +19,17 @@ export async function bootstrapK(closeS: number): Promise<K> {
   return { kE12: computeK(t.priceNano, p.priceNano), trackerNano: t.priceNano, perpNano: p.priceNano, trackerAgeS: t.ageS, perpAgeS: p.ageS, atS: closeS };
 }
 
-/** Last close the plan ships with (Friday 2026-11-27 early close, 18:00 UTC). Used until a later bootstrap replaces it. */
-export const CLOSE_2026_11_27_S = 1795802400;
+/** Each other tracker's price relative to SPYX at the close, scaled 1e12: scale = SPYX / issuer. Multiplying a fresh issuer price by it puts that issuer in SPYX terms. */
+export async function issuerScalesAtClose(closeS: number, trackerNano: bigint, symbols: readonly string[]): Promise<Record<string, { scaleE12: bigint } | { err: string }>> {
+  const out: Record<string, { scaleE12: bigint } | { err: string }> = {};
+  await Promise.all(symbols.map(async sym => {
+    try {
+      const p = await pointAt(sym, closeS);
+      if (p.priceNano <= 0n) throw new Error('non-positive price at close');
+      out[sym] = { scaleE12: (trackerNano * 1_000_000_000_000n) / p.priceNano };
+    } catch (e) {
+      out[sym] = { err: String((e as Error)?.message ?? e) };
+    }
+  }));
+  return out;
+}
