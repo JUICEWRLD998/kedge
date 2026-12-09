@@ -1,8 +1,5 @@
-import { Borrow } from '@/components/borrow/Borrow';
-import { homeData } from '@/lib/home/data';
+import { HomeGate } from '@/components/app/HomeGate';
 
-export const dynamic = 'force-dynamic';
-
-export default async function Home() {
-  return <Borrow data={await homeData()} />;
+export default function Page() {
+  return <HomeGate />;
 }

@@ -1,0 +1,110 @@
+/* Kedge v3 theme: Tailwind v4 + shadcn variables. Dark, near-black with a trace of blue, one mint accent for action.
+   Depth comes from hairline borders and surface steps, never glow. Old CSS-module pages still read styles/tokens.css. */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-raised: var(--raised);
+  --color-subtle: var(--subtle);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+
+  /* type scale: 11 / 12 / 13 / 14 / 16 / 20 / 28 / 40 */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --background: oklch(0.135 0.006 250);
+  --foreground: oklch(0.965 0.003 250);
+  --card: oklch(0.163 0.007 250);
+  --card-foreground: var(--foreground);
+  --raised: oklch(0.192 0.008 250);
+  --subtle: oklch(0.225 0.009 250);
+  --popover: oklch(0.178 0.008 250);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.84 0.145 166);
+  --primary-foreground: oklch(0.2 0.045 166);
+  --secondary: oklch(0.21 0.008 250);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.2 0.008 250);
+  --muted-foreground: oklch(0.7 0.012 250);
+  --accent: oklch(0.225 0.009 250);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.17 25);
+  --border: oklch(1 0 0 / 0.075);
+  --input: oklch(1 0 0 / 0.11);
+  --ring: oklch(0.84 0.145 166 / 0.55);
+  --good: oklch(0.84 0.145 166);
+  --good-soft: oklch(0.84 0.145 166 / 0.12);
+  --warn: oklch(0.83 0.13 80);
+  --warn-soft: oklch(0.83 0.13 80 / 0.12);
+  --bad: oklch(0.7 0.17 25);
+  --bad-soft: oklch(0.7 0.17 25 / 0.12);
+  --chart-1: oklch(0.84 0.145 166);
+  --chart-2: oklch(0.72 0.1 245);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection { background: oklch(0.84 0.145 166 / 0.3); }
+}
+
+@layer utilities {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .hairline-grid {
+    background-image:
+      linear-gradient(to right, oklch(1 0 0 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(1 0 0 / 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
