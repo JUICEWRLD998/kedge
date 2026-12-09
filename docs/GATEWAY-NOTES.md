@@ -51,3 +51,14 @@ This is the reason pledge, borrow, repay and release are ledger entries in this 
 ## Platform
 
 **18. Vercel Hobby cron runs once a day.** The risk engine needs to run every few minutes, so GitHub Actions calls `POST /api/engine/tick` every five minutes with an operator header (`.github/workflows/tick.yml`).
+
+## Added 2026-12-09 (Kedge v2)
+
+**19. The UAT sandbox needs its own key.** `POST api.uat.truemarkets.co/v1/auth/api-key/token` with the production key returns `401 invalid api key`, so there is no paper-deposit route for this organization and Kedge keeps its paper ledger itself. Evidence: `evidence/p0-v2-a-uat.json`.
+
+**20. A sell quote needs no funds, but needs `TM-On-Behalf-Of`, and has no quote id.** `POST /v1/gateway/quotes` returns `{qty, price, notional, fee}` for any organization user, and `401` without the header. There is no id, so a paper receipt stores the quote payload and the time it was fetched. Evidence: `evidence/p0-v2-b-quote-sell.json`.
+
+**21. The quote price barely moves with size.** 1 share 721.85, 10 shares 721.45, 68 or more shares 720.61, flat up to 2,000 shares ($1.44M). The quote is not depth-aware, so the 1.5% sale guard (R5) cannot be tripped by a large order; a demonstration of R5 needs a shocked anchor. The sell fee in these quotes is about 0.50% of notional.
+
+**22. Price history depth.** `/prices/history/point` reaches back about 5 weeks (404 before 2026-10-30). Hyperliquid's public `candleSnapshot` for `xyz:SP500` at 1 hour reaches 2026-08-11, 17 weekends. Friday 21:00 to Monday 13:00 UTC moves range from -52 bp to +331 bp (2026-11-20, an up-move). No real weekend in that window comes near the roughly -50% a 35% loan needs to reach the 70% sale line. Evidence: `evidence/p0-v2.md`, `evidence/p0-v2-c-history.json`.
+

@@ -1,45 +1,55 @@
 # Claims
 
-Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same table form. Last checked 2026-11-29.
+Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same form. Last checked 2026-12-09.
 
-Run the code checks with `npm test` (104 pass, 13 integration tests skip without a database and a True Markets key).
+Run the code checks with `npm test`: 181 pass, 18 integration tests skip without a database and a True Markets key.
 
 ## Proven
 
 | Claim | Proof |
 |---|---|
-| Interest is 9% APR, simple, by the second, rounded up | `npm test`, `tests/credit/engine.test.ts` ("interest"); `lib/credit/interest.ts` |
-| The limit is 35% of value while NYSE is closed and 50% while it is open | `tests/credit/engine.test.ts` ("limits", "calendar"); `lib/credit/params.ts` |
-| The anchor is the perp times the Friday ratio when NYSE is closed, and the median of fresh prices when open | `tests/credit/engine.test.ts` ("anchor"); `lib/credit/anchor.ts` |
-| Kedge refuses to price if the perp is over 120 s old or if the two perp feeds differ by over 25 bp | `tests/price/price.test.ts` ("a stale perp refuses with R1", "perp feeds 60 bp apart refuses with R2") |
+| Interest is 9% APR, simple, by the second, rounded up | `tests/credit/engine.test.ts` ("interest"); `lib/credit/interest.ts` |
+| The limit is 35% while NYSE is closed and 50% while it is open | `tests/credit/engine.test.ts` ("limits", "calendar"); `lib/credit/params.ts` |
+| Closed market: the price is the perp times the close ratio. Open: SPYX's own price when fresh, else the median of fresh sources | `tests/credit/engine.test.ts` ("anchor"); `lib/credit/anchor.ts:27` |
+| Lending pauses if the perp is over 120 s old (R1), the two perp feeds differ by over 25 bp (R2), or fresh sources disagree while NYSE is open (R11) | `tests/price/price.test.ts`; `tests/credit/engine.test.ts` ("inputs 80 bp apart refuse with R11") |
+| The close ratio `k` is measured at each NYSE close, not hardcoded | `lib/price/service.ts:18-27` (cache keyed by the last close); `tests/price/price.test.ts` |
 | An unreachable price source refuses and names the failed input | `tests/price/price.test.ts` ("an unreachable source refuses with R1 and says which input failed") |
 | A sale is refused more than 1.5% under the anchor | `tests/credit/engine.test.ts` ("liquidation"); `lib/credit/liquidation.ts` |
-| A sale returns the loan to 50%, pays the book first and returns the surplus | `tests/credit/engine.test.ts` ("liquidation"), `tests/engine/engine.test.ts` ("settleSale"); the recorded run |
-| Borrowed dollars cannot buy stock, and pledged shares cannot be moved | `tests/credit/rules.test.ts` ("no leverage"); `tests/credit/lien.test.ts` |
-| Loans move only through legal states, and each step is a compare-and-set | `tests/credit/rules.test.ts` ("state machine"); `lib/loans/service.ts` |
-| Every refusal has fixed wording, shown on `/rules` | `tests/credit/rules.test.ts` ("refusal copy"); `app/rules/page.tsx` |
-| A real sale order was signed and settled on Solana | [transaction](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN); `evidence/run-2026-11-28.json` |
+| A sale returns the loan to 50% and gives back the surplus | `tests/credit/engine.test.ts` ("liquidation"); `tests/paper/engine.test.ts` ("paper liquidation at a shocked price") |
+| Paper loans use the same credit functions as live loans | `lib/paper/engine.ts:1-8` imports `lib/credit/{params,interest,ltv,origination,refusals,liquidation,state}`; `tests/paper/engine.test.ts` |
+| A paper account opens with $1,000, $5,000 or $25,000 of SPYX at the live price, at most 5 open loans, 20 new accounts per network per day | `lib/paper/service.ts:51,76-86`; `lib/paper/engine.ts:15` |
+| A paper sale is priced by a live True Markets sell quote, and falls back to an estimate that the receipt labels | `lib/paper/service.ts:28-47`; receipts show `source` (`gateway-quote` or `estimated`) in `components/app/EventRow.tsx` |
+| The stress test uses today's price and the same rules, and writes nothing | `lib/paper/whatif.ts` (`runStress`); `tests/paper/replay.test.ts` |
+| Every figure in an AI answer appears in a tool result or the user's question; otherwise the answer is retried once, then replaced by the tools' own text | `lib/ai/ground.ts`, `lib/ai/ask.ts`; `tests/ai/grounding.test.ts` (10 recorded live answers plus planted bad figures), `tests/ai/ask.test.ts` |
+| The AI has read-only tools and cannot open, repay or move a loan | `lib/ai/tools.ts` (the tool list; `draftLoan` returns a draft only); `tests/ai/ask.test.ts` ("draftLoan surfaces a draft ... and nothing else") |
+| The AI is limited to 40 questions per account and 120 per network per day | `lib/ai/limit.ts` |
+| Notifications, monthly statement figures and the CSV are computed from the account's events, exactly | `lib/app/notices.ts`, `lib/app/statement.ts`; `tests/app/p6.test.ts` |
+| The wallet check reads only the SPYX balance over public RPC and fails visibly when the network does | `lib/wallet/solana.ts`; `tests/wallet/solana.test.ts`; checked live 2026-12-09: an address holding 3.9273 SPYX returned $2,837.68 value and a $993.18 limit |
+| The newest build is deployed | Checked 2026-12-09: production `/api/health` returned `sha 9f397fb`, the P6/P7 merge, and `/settings`, `/statements`, `/wallet`, `/how`, `/activity` returned 200 |
+| `/api/health` reports the seconds since the last engine tick | `app/api/health/route.ts`; `lib/engine/tick.ts` writes a row per tick |
+| No secret is in the built browser bundle | `node scripts/secret-scan.mjs` after `next build`: 25 files, 0 hits, planted control detected (2026-12-09) |
+| Borrowed dollars cannot buy stock, and pledged shares cannot be moved (live path) | `tests/credit/rules.test.ts` ("no leverage"); `tests/credit/lien.test.ts` |
+| Loans move only through legal states | `tests/credit/rules.test.ts` ("state machine"); `lib/credit/state.ts` |
+| Every refusal has fixed wording, shown on `/how` | `tests/credit/rules.test.ts` ("refusal copy"); `app/how/page.tsx` |
+| A real sale order was signed and settled on Solana (2026-11-28) | [transaction](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN); `evidence/run-2026-11-28.json` |
 | The $1.40 SPYX buy was real | [transaction](https://solscan.io/tx/355SoSZkUFwRm9LnHkhKmRRrXk1psmxEzdFs7FTvAMYHf4EwEFhuDouhPM89ZoKPNaRg4o3VXvsXH4iCFZh3mdXd); `evidence/p0/t2-detail.json` |
-| The recorded run renders with True Markets and the database unreachable | Checked 2026-11-28 (P8): `/run/run-2026-11-28` returned 200 with both down, while the live anchor refused with R1 in the same server |
 | The SPYX pool price was 26.1 h old while the perp was 2 s old on 2026-11-28 | `evidence/anchor-probe-2026-11-28.md`, rows 1 and 2 |
-| Gateway transfers have a minimum of about $5 | `scripts/spike/mintransfer.mjs`, `scripts/spike/spyxcreate.mjs`; `docs/GATEWAY-NOTES.md`, note 10 |
+| Gateway transfers have a minimum of about $5; a quote needs `TM-On-Behalf-Of`; the quote has no id and is not depth-aware | `docs/GATEWAY-NOTES.md` notes 10, 20, 21; `evidence/p0-v2-b-quote-sell.json` |
 | The server will not sign an order it did not ask for | `lib/signer/verify.ts`; `tests/signer/` |
 | The engine and drill routes need the operator secret and fail closed without one | `tests/engine/engine.test.ts` ("operator auth") |
-| Opening or repaying a live loan needs the operator secret | `app/api/loans/route.ts`; `app/api/loans/[id]/repay/route.ts`; `tests/engine/engine.test.ts` ("operator auth") |
-| No secret reaches the browser | Checked 2026-11-29: `.next/static` contains none of six secret values or eight secret names; a planted positive control was found |
-| No wallet or user id appears in public output | Checked 2026-11-29: loan view, receipts feed and the recorded run contain none |
-| Preview moves no money | `app/api/preview/borrow/route.ts` reads the anchor and runs the checks; it writes nothing |
-| Responses carry anti-framing, no-sniff and referrer headers | `next.config.mjs`; checked 2026-11-29 with `curl -I` |
+| Responses carry anti-framing, no-sniff and referrer headers | `next.config.mjs`; checked with `curl -I` on 2026-11-29 |
 
 ## Not proven
 
 | Claim | Status |
 |---|---|
+| The 5-minute risk engine is running in production | **NOT PROVEN.** `tick.yml` skips with a warning until `KEDGE_URL` and `OPERATOR_SECRET` are set as repository secrets. Locally `lastTickAgeS` read about 944,000 s on 2026-12-09 |
+| Ask Kedge works in production | **FALSE on 2026-12-09.** Production answered "The assistant is unavailable" because no OpenRouter key is set there. It works locally. Set `OPENROUTER_API_KEY` in Vercel to fix |
 | Used by anyone but the builder | **NOT PROVEN.** No outside user has used it |
-| A visitor can bring their own wallet and borrow | **NOT BUILT.** Visitors get the preview. Public wallet creation was removed because True Markets' organization user limit (5) blocks it |
-| The sale line works for any wallet but the builder's | **NOT PROVEN.** The builder wallet's sale is real. No other wallet has been sold |
-| Cash reaches a borrower | **FALSE in this build.** Loans are ledger entries |
-| The 5-minute risk engine is running in production | **NOT PROVEN.** It needs `KEDGE_URL` and `OPERATOR_SECRET` set as repository secrets |
-| A loan survives a real Monday-open gap | **NOT PROVEN.** The limits are arithmetic, not an observed event |
-| A licence to lend exists | **NOT HELD.** |
+| A loan survives a real Monday-open gap | **NOT PROVEN.** The limits are arithmetic. No real weekend since 2026-08-11 fell more than 0.52% (`evidence/p0-v2.md`) |
+| The sale line works for any wallet but the builder's | **NOT PROVEN.** Only the builder's wallet has had a real sale |
+| Real cash reaches a borrower | **FALSE.** Paper loans are ledger entries; v1 live loans were ledger entries too |
+| The public app lends real money | **NOT BUILT, by design.** No licence to lend is held |
+| The AI is right about anything beyond the numbers the tools return | **NOT CLAIMED.** The check covers figures, not advice or reasoning |
+| The app works for a screen reader and meets WCAG AA | **NOT TESTED.** No Lighthouse or screen-reader pass has been run |
 | Passkey signing | **NOT BUILT.** |
