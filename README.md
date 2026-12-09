@@ -4,7 +4,24 @@
 
 Built on the True Markets Gateway API for the "Call for Builders: Build the Next Fintech App" (DevSpot #91).
 
-**Live app:** https://kedge-phi.vercel.app (open it, press *Start with a paper account*; no sign-up) · **Demo video:** [`demo/out/kedge-demo.mp4`](demo/out/kedge-demo.mp4) (v1, the mainnet run; a v2 cut is pending)
+**Live app:** https://kedge-phi.vercel.app (open it, press *Start with a paper account*; no sign-up)
+
+## Judge path (about 5 minutes)
+
+No sign-up, no wallet, no real money. Do these in order on https://kedge-phi.vercel.app.
+
+| Step | Do | What it proves |
+|---|---|---|
+| 1 | Open the app, press **Start with a paper account**, pick $5,000 | Paper account with SPYX at the live price |
+| 2 | On **Home**, open **Why this price** | Which sources set today's price and which were skipped, with ages. While NYSE is closed the anchor is the live S&P 500 perp times a close ratio `k`, not the stale token price |
+| 3 | Go to **Borrow**, ask for more than the limit | A refusal in plain words (the limit is 35% of value while NYSE is closed, 50% while open) |
+| 4 | Borrow the limit | A paper loan opens; debt ticks by the second; the shares stay in the account as collateral |
+| 5 | On the **loan page**, drag the **stress test** to "Monday opens down 50%" | Loan-to-value, whether Kedge would sell, and what you keep. The sale is priced from a live True Markets sell quote and labelled "not executed" |
+| 6 | Press **Ask Kedge** and ask "Can I borrow $800 until Monday?" | Answers use read-only tools and a code check that every figure came from a tool (needs the server's OpenRouter key to be set) |
+| 7 | Open **How it works** (`/how`) | Every constant and every refusal, word for word, with the live price inputs |
+| 8 | Open `/api/health` | 200 when SPYX can be priced, 503 when lending is paused, and `lastTickAgeS` (seconds since the 5-minute risk engine last ran) |
+
+To check the code instead: `npm test` runs 181 tests (the engine, the paper ledger, the grounding check with planted bad figures); [CLAIMS.md](CLAIMS.md) maps each claim to its proof, including the ones not proven; the one real mainnet sale is [this transaction](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN).
 
 ## What is real and what is not
 
@@ -143,7 +160,7 @@ lib/price/      market data, Hyperliquid cross-check, the close ratio
 lib/signer/     key derivation, the Turnkey stamp, the order verifier (mainnet path)
 evidence/       raw probes, recorded AI answers, the mainnet run
 docs/           field notes and UI notes
-demo/           the v1 demo video and its project
+demo/           the v1 demo project (a v2 video was not made)
 ```
 
 ---
