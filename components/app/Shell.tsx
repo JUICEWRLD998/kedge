@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { House, ArrowDownToLine, Activity, BookOpen, CalendarClock } from 'lucide-react';
+import { House, ArrowDownToLine, Activity, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 import { MarketPill } from './MarketPill';
@@ -13,7 +13,6 @@ import { Logo } from './Logo';
 export const NAV = [
   { href: '/', label: 'Home', icon: House },
   { href: '/borrow', label: 'Borrow', icon: ArrowDownToLine },
-  { href: '/weekend', label: 'Weekend', icon: CalendarClock },
   { href: '/activity', label: 'Activity', icon: Activity },
   { href: '/how', label: 'How it works', short: 'Rules', icon: BookOpen },
 ] as const;

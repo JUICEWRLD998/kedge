@@ -1,17 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { open, startingShares, view, type Account, type PriceCtx, type SaleQuote } from '@/lib/paper/engine';
-import { replay, weekendPath, scalePath, pathMoves, type Candle } from '@/lib/paper/replay';
+import { replay, type PathPoint } from '@/lib/paper/replay';
 
 const FRI = Date.parse('2026-11-20T21:00:00Z');
 const H = 3_600_000;
 const ANCHOR = 720_000_000_000n;
 const price: PriceCtx = { anchor: { ok: true, priceNano: ANCHOR, method: 'perp', used: ['perp'], skipped: [] }, state: 'closed' };
 
-/** Fixture weekend: 64 hourly candles drifting up +3.3% by Monday, like 2026-11-20. */
-const candles: Candle[] = Array.from({ length: 64 }, (_, i) => {
-  const r = (k: number) => 1 + 0.033 * (k / 64);
-  return { t: FRI + i * H, o: 7000 * r(i), c: 7000 * r(i + 1) };
-});
+/** A hourly price path of 64 steps that ends `endMove` from the start (negative = a fall), moving in a straight line. */
+const ramp = (endMove: number): PathPoint[] => Array.from({ length: 64 }, (_, i) => ({ t: FRI + i * H, ratio: 1 + (endMove * i) / 63 }));
 
 const setup = (principal = 1_700_000_000n) => {
   const acct: Account = { id: 'a', sharesUnits: startingShares(5000, ANCHOR), cashMicro: 0n };
@@ -24,27 +21,12 @@ const quoteAtDiscount = (bp: bigint) => async (shares: bigint, a: bigint): Promi
   const gross = (shares * px) / 10n ** 11n;
   return { priceNano: px, feeMicro: (gross * 50n) / 10_000n, source: 'gateway-quote', quotedAt: new Date(FRI), raw: { id: 'fixture' } };
 };
-const real = weekendPath(candles, FRI, FRI + 63 * H);
-
-describe('weekend path', () => {
-  it('starts at 1 and ends on the last close', () => {
-    expect(real[0]).toEqual({ t: FRI, ratio: 1 });
-    expect(real.length).toBeGreaterThan(60);
-    expect(pathMoves(real).endBp).toBeGreaterThan(300);
-  });
-  it('mirror and multiplier flip and stretch the move; ratio never reaches zero', () => {
-    expect(pathMoves(scalePath(real, 10, true)).lowBp).toBeLessThan(-3000);
-    expect(Math.min(...scalePath(real, 1000, true).map(x => x.ratio))).toBeGreaterThanOrEqual(0.01);
-    expect(scalePath(real, 1, false)).toEqual(real);
-  });
-  it('is empty when there is no data in range (control)', () => expect(weekendPath(candles, 0, 1)).toEqual([]));
-});
 
 describe('replay', () => {
-  const path = scalePath(real, 17, true); // about -56% by Monday: a $1,700 loan on $5,000 ends near 77% LTV, past the 70% line
-  it('does not sell on the real, unscaled weekend (it went up)', async () => {
+  const path = ramp(-0.56); // a $1,700 loan on $5,000 ends near 77% LTV, past the 70% line
+  it('does not sell when the price rises', async () => {
     const { account, loan } = setup();
-    const out = await replay({ account, loan, path: real, startAnchorNano: ANCHOR, quote: quoteAtDiscount(75n) });
+    const out = await replay({ account, loan, path: ramp(0.03), startAnchorNano: ANCHOR, quote: quoteAtDiscount(75n) });
     expect(out.sold).toBe(false);
     expect(out.loan.status).toBe('open');
   });
@@ -80,7 +62,7 @@ describe('replay', () => {
   });
   it('a deep crash on a small loan closes it and hands the rest back', async () => {
     const { account, loan } = setup(1_000_000_000n);
-    const out = await replay({ account, loan, path: scalePath(real, 25, true), startAnchorNano: ANCHOR, quote: quoteAtDiscount(75n) });
+    const out = await replay({ account, loan, path: ramp(-0.83), startAnchorNano: ANCHOR, quote: quoteAtDiscount(75n) });
     expect(out.sold).toBe(true);
     expect(out.account.cashMicro + out.account.sharesUnits).toBeGreaterThan(0n);
   });

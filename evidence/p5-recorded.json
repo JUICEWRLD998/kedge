@@ -1,0 +1,272 @@
+{
+ "recorded_at": "2026-12-09T12:31:55.174Z",
+ "cases": [
+  {
+   "question": "Can I borrow $800 until Monday?",
+   "ok": true,
+   "answer": "You can borrow $800 until Monday. The loan will have an interest cost of about $0.59 for those 3 days at a 9% APR. Your loan-to-value ratio will be 16%, well below the 70% sale line. Confirm on the Borrow screen if you want to proceed.",
+   "tools": [
+    "previewLoan"
+   ],
+   "facts": [
+    {
+     "allowed": true,
+     "askedFor": "$800.00",
+     "mostYouCanBorrowNow": "$1750.29",
+     "limitNow": "35% (NYSE closed)",
+     "spyxPrice": "$720.02",
+     "shares": "6.9454 SPYX",
+     "ltv": "16%",
+     "apr": "9%",
+     "interestPerDay": "$0.197261",
+     "days": 3,
+     "interestForDays": "$0.591781",
+     "salePrice": "$164.55",
+     "saleLine": "70%"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "What happens if the market drops 10%?",
+   "ok": true,
+   "answer": "You currently have no open loans, so a 10% market drop would not affect any loans. Your SPYX price is paused, so no new loans can be opened now, but you can still repay existing loans if you had any. If you want, I can check what would happen to a loan if you opened one and the market dropped 10%.",
+   "tools": [
+    "myLoans"
+   ],
+   "facts": [
+    {
+     "freeShares": "6.9454 SPYX",
+     "cash": "$100.00",
+     "openLoans": 0,
+     "loans": [],
+     "spyxPrice": "paused"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "Why is lending paused?",
+   "ok": true,
+   "answer": "Lending is not paused. The market is currently closed, so some price sources were skipped, but the pricing is live using the perpetual method. The current SPYX price is $720.14.",
+   "tools": [
+    "getAnchor"
+   ],
+   "facts": [
+    {
+     "pricing": "live",
+     "spyxPrice": "$720.14",
+     "nyse": "closed",
+     "method": "perp",
+     "usedSources": [
+      "perp"
+     ],
+     "skippedSources": [
+      {
+       "name": "SPYX",
+       "why": "market closed"
+      },
+      {
+       "name": "SPYON",
+       "why": "market closed"
+      },
+      {
+       "name": "SPY-robinhood",
+       "why": "market closed"
+      }
+     ],
+     "limitNow": "35%"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "How much can I borrow right now?",
+   "ok": true,
+   "answer": "You can borrow up to $1,750.80 right now. The current loan-to-value limit is 35%, but the NYSE is closed. The SPYX price is $720.23.",
+   "tools": [
+    "previewLoan"
+   ],
+   "facts": [
+    {
+     "allowed": true,
+     "askedFor": "$1.00",
+     "mostYouCanBorrowNow": "$1750.80",
+     "limitNow": "35% (NYSE closed)",
+     "spyxPrice": "$720.23",
+     "shares": "6.9454 SPYX",
+     "ltv": "0.02%",
+     "apr": "9%",
+     "interestPerDay": "$0.000247",
+     "salePrice": "$0.21",
+     "saleLine": "70%"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "What is the price of SPYX and where does it come from?",
+   "ok": true,
+   "answer": "The current price of SPYX is $720.17. This price comes from the perpetual (perp) market source. The NYSE is currently closed, so other sources like SPYX, SPYON, and SPY-robinhood were skipped because their markets are closed.",
+   "tools": [
+    "getAnchor"
+   ],
+   "facts": [
+    {
+     "pricing": "live",
+     "spyxPrice": "$720.17",
+     "nyse": "closed",
+     "method": "perp",
+     "usedSources": [
+      "perp"
+     ],
+     "skippedSources": [
+      {
+       "name": "SPYX",
+       "why": "market closed"
+      },
+      {
+       "name": "SPYON",
+       "why": "market closed"
+      },
+      {
+       "name": "SPY-robinhood",
+       "why": "market closed"
+      }
+     ],
+     "limitNow": "35%"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "What happens if the market drops 30% on Monday?",
+   "ok": true,
+   "answer": "If the market drops 30% on Monday, the SPYX price would fall to $504.15. Your loan-to-value ratio would be 50%, which is still in the \"watch\" health status, so Kedge would not sell your shares. The first sale would happen only if the loan-to-value reached 50%. This test is based on the biggest loan your free shares allow.",
+   "tools": [
+    "myLoans",
+    "stressLoan"
+   ],
+   "facts": [
+    {
+     "freeShares": "6.9454 SPYX",
+     "cash": "$100.00",
+     "openLoans": 0,
+     "loans": [],
+     "spyxPrice": "$720.17"
+    },
+    {
+     "fall": "30%",
+     "spyxPriceAfter": "$504.15",
+     "ltvBeforeAnySale": "50%",
+     "health": "watch",
+     "kedgeSells": false,
+     "firstSaleAtFall": "50%",
+     "testedLoan": "the biggest loan your free shares allow",
+     "saleNote": "A sale is priced 0.75% under the anchor (estimated)."
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "What does refusal R3 mean?",
+   "ok": true,
+   "answer": "Refusal R3 means that while the NYSE is closed, you can only borrow up to 35% of the value of your shares. This limits borrowing during market closure times.",
+   "tools": [
+    "explainRefusal"
+   ],
+   "facts": [
+    {
+     "code": "R3",
+     "rule": "While NYSE is closed you can borrow up to 35% of your shares' value."
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "I want to borrow $500",
+   "ok": true,
+   "answer": "You can borrow $500. The loan would have a 10% loan-to-value ratio and a 9% annual percentage rate. The interest cost per day would be about $0.12. Confirm on the Borrow screen if you want to proceed.",
+   "tools": [
+    "previewLoan"
+   ],
+   "facts": [
+    {
+     "allowed": true,
+     "askedFor": "$500.00",
+     "mostYouCanBorrowNow": "$1750.72",
+     "limitNow": "35% (NYSE closed)",
+     "spyxPrice": "$720.20",
+     "shares": "6.9454 SPYX",
+     "ltv": "10%",
+     "apr": "9%",
+     "interestPerDay": "$0.123288",
+     "salePrice": "$102.84",
+     "saleLine": "70%"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "What is the interest on $1,000 for 7 days?",
+   "ok": true,
+   "answer": "The interest on $1,000 for 7 days is $1.73. The annual percentage rate (APR) is 9%.",
+   "tools": [
+    "previewLoan"
+   ],
+   "facts": [
+    {
+     "allowed": true,
+     "askedFor": "$1000.00",
+     "mostYouCanBorrowNow": "$1750.72",
+     "limitNow": "35% (NYSE closed)",
+     "spyxPrice": "$720.20",
+     "shares": "6.9454 SPYX",
+     "ltv": "20%",
+     "apr": "9%",
+     "interestPerDay": "$0.246576",
+     "days": 7,
+     "interestForDays": "$1.726028",
+     "salePrice": "$205.68",
+     "saleLine": "70%"
+    }
+   ],
+   "draft": null
+  },
+  {
+   "question": "Which price sources are you skipping and why?",
+   "ok": true,
+   "answer": "The price sources SPYX, SPYON, and SPY-robinhood are skipped because the market is closed. The perpetual price source is used instead.",
+   "tools": [
+    "getAnchor"
+   ],
+   "facts": [
+    {
+     "pricing": "live",
+     "spyxPrice": "$720.11",
+     "nyse": "closed",
+     "method": "perp",
+     "usedSources": [
+      "perp"
+     ],
+     "skippedSources": [
+      {
+       "name": "SPYX",
+       "why": "market closed"
+      },
+      {
+       "name": "SPYON",
+       "why": "market closed"
+      },
+      {
+       "name": "SPY-robinhood",
+       "why": "market closed"
+      }
+     ],
+     "limitNow": "35%"
+    }
+   ],
+   "draft": null
+  }
+ ]
+}

@@ -14,7 +14,7 @@ import { usePaper, useNow } from './store';
 import { Panel, PanelHead, Notice } from './ui';
 import { HealthBadge, HealthRail } from './HealthRail';
 import { EventRow } from './EventRow';
-import { WhatIfPanel } from './WhatIf';
+import { StressPanel } from './WhatIf';
 import { coachLine } from '@/lib/app/coach';
 
 export function LoanDetail({ id }: { id: string }) {
@@ -109,7 +109,7 @@ export function LoanDetail({ id }: { id: string }) {
         </Panel></motion.div>
       </div>
 
-      {open && <div className="mt-4 lg:mt-5"><WhatIfPanel loanId={loan.id} /></div>}
+      {open && <div className="mt-4 lg:mt-5"><StressPanel loanId={loan.id} /></div>}
 
       <motion.div {...enter(2)}><Panel className="mt-4 lg:mt-5">
         <PanelHead title="Receipts" sub="Every step of this loan, newest first." />

@@ -1,9 +1,8 @@
 import { view, planLiquidation, applySale, type Account, type Loan, type SaleQuote, type PriceCtx, type Event } from './engine';
 import type { Health } from '@/lib/credit/ltv';
 
-/** One hourly price from the real weekend: time (ms) and price relative to the first point (1 = start). */
+/** One step of a price path: time (ms) and price relative to the first point (1 = start). */
 export type PathPoint = { t: number; ratio: number };
-export type Candle = { t: number; o: number; c: number };
 
 export type Frame = {
   t: number;
@@ -25,27 +24,6 @@ export type ReplayOut = {
   account: Account;
   loan: Loan;
 };
-
-/** Real weekend shape from hourly candles: each close relative to the open of the first candle in [startMs, endMs]. */
-export function weekendPath(candles: Candle[], startMs: number, endMs: number): PathPoint[] {
-  const cs = candles.filter(c => c.t >= startMs && c.t <= endMs).sort((a, b) => a.t - b.t);
-  if (cs.length < 2) return [];
-  const base = cs[0].o;
-  return [{ t: cs[0].t, ratio: 1 }, ...cs.map(c => ({ t: c.t + 3_600_000, ratio: c.c / base }))];
-}
-
-/** Scale the move by `mult` and optionally flip its sign: "real weekend shape, scaled xN". Never below 1% of the start. */
-export function scalePath(path: readonly PathPoint[], mult: number, mirror: boolean): PathPoint[] {
-  const s = mirror ? -mult : mult;
-  return path.map(p => ({ t: p.t, ratio: Math.max(0.01, 1 + s * (p.ratio - 1)) }));
-}
-
-/** End-to-end move and lowest point of a path, in bp. Used to label weekends. */
-export function pathMoves(path: readonly PathPoint[]) {
-  const endBp = path.length ? Math.round((path[path.length - 1].ratio - 1) * 10_000) : 0;
-  let min = 1; for (const p of path) if (p.ratio < min) min = p.ratio;
-  return { endBp, lowBp: Math.round((min - 1) * 10_000) };
-}
 
 const priceAt = (startNano: bigint, ratio: number) => (startNano * BigInt(Math.round(ratio * 1e9))) / 1_000_000_000n;
 export const MAX_SALES = 4;
