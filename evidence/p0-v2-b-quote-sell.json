@@ -1,0 +1,116 @@
+{
+ "ran_at": "2026-12-09T10:12:11.444Z",
+ "cases": [
+  {
+   "unit": "base",
+   "qty": "1",
+   "with_on_behalf_of": {
+    "status": 200,
+    "body": {
+     "qty": "1",
+     "price": "721.848124",
+     "notional": "721.848124",
+     "fee": "3.627377"
+    }
+   },
+   "org_only": {
+    "status": 401,
+    "body": {
+     "type": "unauthenticated",
+     "message": "unauthorized",
+     "request_id": "24889ef1-4a83-4563-9726-687516fc4845"
+    }
+   }
+  },
+  {
+   "unit": "base",
+   "qty": "10",
+   "with_on_behalf_of": {
+    "status": 200,
+    "body": {
+     "qty": "10",
+     "price": "721.4524412",
+     "notional": "7214.524412",
+     "fee": "36.253891"
+    }
+   },
+   "org_only": {
+    "status": 401,
+    "body": {
+     "type": "unauthenticated",
+     "message": "unauthorized",
+     "request_id": "22f1a9e2-57d8-4933-b833-5c05ba7efc25"
+    }
+   }
+  },
+  {
+   "unit": "base",
+   "qty": "68",
+   "with_on_behalf_of": {
+    "status": 200,
+    "body": {
+     "qty": "68",
+     "price": "720.6103176176470588",
+     "notional": "49001.5015979999999984",
+     "fee": "246.238701"
+    }
+   },
+   "org_only": {
+    "status": 401,
+    "body": {
+     "type": "unauthenticated",
+     "message": "unauthorized",
+     "request_id": "80985565-17c5-4a27-b37a-8b4323fbe53c"
+    }
+   }
+  },
+  {
+   "unit": "base",
+   "qty": "500",
+   "with_on_behalf_of": {
+    "status": 200,
+    "body": {
+     "qty": "500",
+     "price": "720.610317612",
+     "notional": "360305.158806",
+     "fee": "1810.578687"
+    }
+   },
+   "org_only": {
+    "status": 401,
+    "body": {
+     "type": "unauthenticated",
+     "message": "unauthorized",
+     "request_id": "90311cf9-8ebd-43d2-806c-6e0af1bd4ea5"
+    }
+   }
+  },
+  {
+   "unit": "base",
+   "qty": "2000",
+   "with_on_behalf_of": {
+    "status": 200,
+    "body": {
+     "qty": "2000",
+     "price": "720.6103176115",
+     "notional": "1441220.635223",
+     "fee": "7242.314749"
+    }
+   },
+   "org_only": {
+    "status": 401,
+    "body": {
+     "type": "unauthenticated",
+     "message": "unauthorized",
+     "request_id": "0a95a681-7384-48b9-b4a4-7e48115a3754"
+    }
+   }
+  }
+ ],
+ "spyx_point": {
+  "asset_id": "cf8c20d5-b1ec-44ed-9891-579320790409",
+  "symbol": "SPYX",
+  "timestamp": 1796811136,
+  "price": "720.154408217058"
+ }
+}
