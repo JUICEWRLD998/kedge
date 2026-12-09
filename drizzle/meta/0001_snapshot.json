@@ -1,0 +1,951 @@
+{
+  "id": "16a6f368-bd37-4734-9808-9f06a8ac9d8f",
+  "prevId": "de948826-888b-4c6c-8a70-be47ec2ba0a5",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.borrowers": {
+      "name": "borrowers",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "tm_user_id": {
+          "name": "tm_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "solana_address": {
+          "name": "solana_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signer_public_key": {
+          "name": "signer_public_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "signer_kind": {
+          "name": "signer_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'device_key'"
+        },
+        "live_allowed": {
+          "name": "live_allowed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "borrowers_tm_user_id_unique": {
+          "name": "borrowers_tm_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tm_user_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "signer_kind_ok": {
+          "name": "signer_kind_ok",
+          "value": "\"borrowers\".\"signer_kind\" in ('device_key','passkey','server')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.events_seen": {
+      "name": "events_seen",
+      "schema": "",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tm_id": {
+          "name": "tm_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "received_at": {
+          "name": "received_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.k_snapshots": {
+      "name": "k_snapshots",
+      "schema": "",
+      "columns": {
+        "session_date": {
+          "name": "session_date",
+          "type": "date",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "k_e12": {
+          "name": "k_e12",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "n": {
+          "name": "n",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tracker_age_s": {
+          "name": "tracker_age_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "computed_at": {
+          "name": "computed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ledger": {
+      "name": "ledger",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "loan_id": {
+          "name": "loan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ledger_only": {
+          "name": "ledger_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "tm_kind": {
+          "name": "tm_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tm_id": {
+          "name": "tm_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "asset_id": {
+          "name": "asset_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "qty": {
+          "name": "qty",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amount_micro": {
+          "name": "amount_micro",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tx_hash": {
+          "name": "tx_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "explorer_url": {
+          "name": "explorer_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ledger_one_disburse": {
+          "name": "ledger_one_disburse",
+          "columns": [
+            {
+              "expression": "loan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"ledger\".\"kind\" = 'disburse'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ledger_one_release": {
+          "name": "ledger_one_release",
+          "columns": [
+            {
+              "expression": "loan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"ledger\".\"kind\" = 'release'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ledger_loan_id_loans_id_fk": {
+          "name": "ledger_loan_id_loans_id_fk",
+          "tableFrom": "ledger",
+          "tableTo": "loans",
+          "columnsFrom": [
+            "loan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ledger_tm_id_unique": {
+          "name": "ledger_tm_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tm_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ledger_kind_ok": {
+          "name": "ledger_kind_ok",
+          "value": "\"ledger\".\"kind\" in ('setup','buy','pledge','disburse','repay','release','liq_sell','proceeds_to_book','surplus_to_borrower')"
+        },
+        "ledger_tm_kind_ok": {
+          "name": "ledger_tm_kind_ok",
+          "value": "\"ledger\".\"tm_kind\" is null or \"ledger\".\"tm_kind\" in ('transfer','order')"
+        },
+        "ledger_real_has_tm": {
+          "name": "ledger_real_has_tm",
+          "value": "\"ledger\".\"ledger_only\" or \"ledger\".\"tm_id\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.loans": {
+      "name": "loans",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "borrower_id": {
+          "name": "borrower_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "asset_id": {
+          "name": "asset_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shares_units": {
+          "name": "shares_units",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shares_decimals": {
+          "name": "shares_decimals",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "principal_micro": {
+          "name": "principal_micro",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apr_bps": {
+          "name": "apr_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liq_threshold_bps": {
+          "name": "liq_threshold_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 7000
+        },
+        "target_ltv_bps": {
+          "name": "target_ltv_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 5000
+        },
+        "max_ltv_bps_at_open": {
+          "name": "max_ltv_bps_at_open",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anchor_nano_at_open": {
+          "name": "anchor_nano_at_open",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "market_state_at_open": {
+          "name": "market_state_at_open",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "opened_at": {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "failure_reason": {
+          "name": "failure_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "loans_borrower_id_borrowers_id_fk": {
+          "name": "loans_borrower_id_borrowers_id_fk",
+          "tableFrom": "loans",
+          "tableTo": "borrowers",
+          "columnsFrom": [
+            "borrower_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "loan_mode_ok": {
+          "name": "loan_mode_ok",
+          "value": "\"loans\".\"mode\" in ('live','drill')"
+        },
+        "loan_status_ok": {
+          "name": "loan_status_ok",
+          "value": "\"loans\".\"status\" in ('draft','pledged','open','repaid','closed','liquidating','liquidated','closed_unfunded','failed')"
+        },
+        "loan_shares_pos": {
+          "name": "loan_shares_pos",
+          "value": "\"loans\".\"shares_units\" > 0"
+        },
+        "loan_principal_pos": {
+          "name": "loan_principal_pos",
+          "value": "\"loans\".\"principal_micro\" > 0"
+        },
+        "loan_apr_range": {
+          "name": "loan_apr_range",
+          "value": "\"loans\".\"apr_bps\" between 0 and 10000"
+        },
+        "loan_market_state_ok": {
+          "name": "loan_market_state_ok",
+          "value": "\"loans\".\"market_state_at_open\" is null or \"loans\".\"market_state_at_open\" in ('open','closed')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.paper_accounts": {
+      "name": "paper_accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "shares_units": {
+          "name": "shares_units",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cash_micro": {
+          "name": "cash_micro",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "start_usd": {
+          "name": "start_usd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paper_shares_nonneg": {
+          "name": "paper_shares_nonneg",
+          "value": "\"paper_accounts\".\"shares_units\" >= 0"
+        },
+        "paper_cash_nonneg": {
+          "name": "paper_cash_nonneg",
+          "value": "\"paper_accounts\".\"cash_micro\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.paper_events": {
+      "name": "paper_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "loan_id": {
+          "name": "loan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_micro": {
+          "name": "amount_micro",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shares_units": {
+          "name": "shares_units",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "anchor_nano": {
+          "name": "anchor_nano",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "detail": {
+          "name": "detail",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "paper_events_account_id_paper_accounts_id_fk": {
+          "name": "paper_events_account_id_paper_accounts_id_fk",
+          "tableFrom": "paper_events",
+          "tableTo": "paper_accounts",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paper_event_kind_ok": {
+          "name": "paper_event_kind_ok",
+          "value": "\"paper_events\".\"kind\" in ('account_open','borrow','repay','add_collateral','sale','release','refused')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.paper_loans": {
+      "name": "paper_loans",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "shares_units": {
+          "name": "shares_units",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shares_decimals": {
+          "name": "shares_decimals",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "principal_micro": {
+          "name": "principal_micro",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accrued_micro": {
+          "name": "accrued_micro",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "accrual_at": {
+          "name": "accrual_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apr_bps": {
+          "name": "apr_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liq_threshold_bps": {
+          "name": "liq_threshold_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 7000
+        },
+        "target_ltv_bps": {
+          "name": "target_ltv_bps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 5000
+        },
+        "max_ltv_bps_at_open": {
+          "name": "max_ltv_bps_at_open",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anchor_nano_at_open": {
+          "name": "anchor_nano_at_open",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "market_state_at_open": {
+          "name": "market_state_at_open",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opened_at": {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "paper_loans_account_id_paper_accounts_id_fk": {
+          "name": "paper_loans_account_id_paper_accounts_id_fk",
+          "tableFrom": "paper_loans",
+          "tableTo": "paper_accounts",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paper_loan_status_ok": {
+          "name": "paper_loan_status_ok",
+          "value": "\"paper_loans\".\"status\" in ('open','liquidating','closed','liquidated')"
+        },
+        "paper_loan_principal_nonneg": {
+          "name": "paper_loan_principal_nonneg",
+          "value": "\"paper_loans\".\"principal_micro\" >= 0"
+        },
+        "paper_loan_shares_nonneg": {
+          "name": "paper_loan_shares_nonneg",
+          "value": "\"paper_loans\".\"shares_units\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.preview_wallets": {
+      "name": "preview_wallets",
+      "schema": "",
+      "columns": {
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "preview_wallets_ip_hash_day_pk": {
+          "name": "preview_wallets_ip_hash_day_pk",
+          "columns": [
+            "ip_hash",
+            "day"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.price_ticks": {
+      "name": "price_ticks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "symbol": {
+          "name": "symbol",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_nano": {
+          "name": "price_nano",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_ts": {
+          "name": "source_ts",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.refusals": {
+      "name": "refusals",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "loan_id": {
+          "name": "loan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inputs": {
+          "name": "inputs",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
