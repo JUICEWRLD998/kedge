@@ -1,0 +1,73 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { House, ArrowDownToLine, Activity, BookOpen, ShieldCheck } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { usePaper } from './store';
+import { MarketPill } from './MarketPill';
+import { Logo } from './Logo';
+
+export const NAV = [
+  { href: '/', label: 'Home', icon: House },
+  { href: '/borrow', label: 'Borrow', icon: ArrowDownToLine },
+  { href: '/activity', label: 'Activity', icon: Activity },
+  { href: '/how', label: 'How it works', short: 'Rules', icon: BookOpen },
+  { href: '/proof', label: 'Proof', icon: ShieldCheck },
+] as const;
+
+const active = (path: string, href: string) => (href === '/' ? path === '/' || path.startsWith('/loans') : path.startsWith(href));
+
+export function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const { status, data } = usePaper();
+  const onboarding = status === 'none' && path === '/';
+  if (onboarding) return <>{children}</>;
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">
+      <aside className="hidden lg:flex sticky top-0 h-dvh flex-col border-r bg-card/40 px-3 py-4">
+        <Link href="/" className="flex items-center gap-2.5 px-2.5 pb-6 pt-1" aria-label="Kedge home"><Logo /></Link>
+        <nav aria-label="Main" className="flex flex-col gap-0.5">
+          {NAV.map(n => {
+            const on = active(path, n.href);
+            return (
+              <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined}
+                className={cn('group flex h-9 items-center gap-3 rounded-md px-2.5 text-base text-muted-foreground transition-colors hover:bg-subtle/60 hover:text-foreground',
+                  on && 'bg-subtle text-foreground')}>
+                <n.icon className={cn('size-4', on ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')} strokeWidth={1.75} />
+                {n.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto rounded-lg border bg-card p-3">
+          <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper account</div>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')} of SPYX. ` : ''}Live prices, paper money. Nothing real moves.
+          </p>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:px-6">
+          <Link href="/" className="lg:hidden" aria-label="Kedge home"><Logo compact /></Link>
+          <div className="ml-auto flex items-center gap-2"><MarketPill /></div>
+        </header>
+        <main id="content" className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-8">{children}</main>
+      </div>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+        {NAV.map(n => {
+          const on = active(path, n.href);
+          return (
+            <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined}
+              className={cn('flex h-16 flex-col items-center justify-center gap-1 text-2xs font-medium text-muted-foreground', on && 'text-foreground')}>
+              <n.icon className={cn('size-5', on && 'text-primary')} strokeWidth={1.75} />
+              {'short' in n ? n.short : n.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
