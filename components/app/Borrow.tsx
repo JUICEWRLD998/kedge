@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Layers } from 'lucide-react';
 import NumberFlow from '@number-flow/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
@@ -34,7 +36,9 @@ export function Borrow() {
     return { price, free, closed, limitBps, value, max, liq: data.limits.liqLtvBps, apr: data.limits.aprBps };
   }, [data]);
 
-  if (!data || !t) return <Skeleton className="h-[520px] rounded-xl" />;
+  if (!data || !t) return (
+    <div aria-busy><Skeleton className="mb-6 h-8 w-40" /><div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]"><Skeleton className="h-[430px] rounded-xl" /><Skeleton className="h-[430px] rounded-xl" /></div></div>
+  );
 
   const amt = Math.max(0, Number(raw.replace(/[^0-9.]/g, '')) || 0);
   const ltvBps = t.value > 0 ? Math.ceil((amt / t.value) * 10_000) : 0;
@@ -54,6 +58,23 @@ export function Borrow() {
     toast.success(`${usd(amt)} borrowed`, { description: 'Paper USDC is in your account.' });
     router.push(`/loans/${String(r.loanId)}`);
   };
+
+  if (t.free <= 0) {
+    const first = data.loans.find(l => l.status === 'open');
+    return (
+      <div>
+        <PageHead title="Borrow" sub="Pledge your SPYX, get paper USDC now, repay any time." />
+        <Panel className="flex flex-col items-start gap-4 p-6 sm:p-8">
+          <div className="grid size-10 place-items-center rounded-lg border bg-raised"><Layers className="size-4 text-muted-foreground" /></div>
+          <div>
+            <h2 className="text-lg font-medium">Every share is already pledged</h2>
+            <p className="mt-1 max-w-[52ch] text-base text-muted-foreground">Kedge lends against free shares only. Repay a loan to release its shares, then borrow again.</p>
+          </div>
+          {first && <Button asChild variant="secondary"><Link href={`/loans/${first.id}`}>Go to your loan</Link></Button>}
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -83,7 +104,6 @@ export function Borrow() {
           </div>
           <div className="mt-6 grid gap-3">
             {data.pricingPaused && <Notice>Pricing is paused, so new loans wait. This clears when the price sources agree again.</Notice>}
-            {t.free <= 0 && <Notice tone="info">Every share is pledged. Repay a loan, or add collateral from the loan page.</Notice>}
             {refusal && <Notice tone="bad">{refusal}</Notice>}
           </div>
           <Button size="lg" className="mt-6 h-12 w-full text-base active:scale-[0.98]" disabled={!ok} onClick={() => setConfirm(true)}>

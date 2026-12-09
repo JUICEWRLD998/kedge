@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import NumberFlow from '@number-flow/react';
 import { ArrowLeft } from 'lucide-react';
@@ -18,7 +19,12 @@ export function LoanDetail({ id }: { id: string }) {
   const { data, status, readAt, repay, addCollateral } = usePaper();
   const now = useNow();
   const [dlg, setDlg] = useState<'repay' | 'collateral' | null>(null);
-  if (status === 'loading' || !data) return <Skeleton className="h-[560px] rounded-xl" />;
+  // The demo moment: a loan opened seconds ago arrives with its number rolling up from zero and its rail filling in.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setArmed(true), 150); return () => clearTimeout(t); }, []);
+  if (status === 'loading' || !data) return (
+    <div aria-busy><Skeleton className="mb-5 h-4 w-16" /><div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]"><Skeleton className="h-[370px] rounded-xl" /><Skeleton className="h-[370px] rounded-xl" /></div><Skeleton className="mt-5 h-[150px] rounded-xl" /></div>
+  );
   const loan = data.loans.find(l => l.id === id);
   if (!loan) return (
     <div className="py-24 text-center">
@@ -34,33 +40,35 @@ export function LoanDetail({ id }: { id: string }) {
   const drop = price && sale ? (1 - sale / price) * 100 : null;
   const events = data.events.filter(e => e.loanId === id);
   const daily = (micro(loan.principalMicro) * loan.aprBps) / 10_000 / 365;
+  const fresh = open && now - Date.parse(loan.openedAt) < 20_000;
+  const enter = (i: number) => (fresh ? { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] as const, delay: i * 0.06 } } : {});
 
   return (
     <div>
       <Link href="/" className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" />Home</Link>
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:gap-5">
-        <Panel className="p-5 sm:p-7">
+        <motion.div {...enter(0)}><Panel className="h-full p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">Opened {dateTime(loan.openedAt)}</p>
             {open ? <HealthBadge health={loan.health} /> : <span className="inline-flex h-6 items-center rounded-full bg-subtle px-2.5 text-xs font-medium">{loan.status === 'closed' ? 'Repaid' : 'Closed by sale'}</span>}
           </div>
           <p className="mt-6 text-sm text-muted-foreground">{open ? 'You owe' : 'Final balance'}</p>
-          <NumberFlow className="mt-1 block text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]" value={live.debt / 1e6}
+          <NumberFlow className="mt-1 block text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]" value={fresh && !armed ? 0 : live.debt / 1e6}
             format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 6, maximumFractionDigits: 6 }} />
-          <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(micro(loan.principalMicro))} borrowed · {usd(live.interest / 1e6, 6)} interest{open ? ` · ${usd(daily, 4)} a day` : ''}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(micro(loan.principalMicro))} borrowed · {usd(live.interest / 1e6, 6)} interest so far{open ? ` · ${usd(daily, 4)} a day` : ''}</p>
 
           {open && (
             <>
-              <div className="mt-8"><HealthRail ltvBps={loan.ltvBps} maxLtvBps={loan.maxLtvBps} liqBps={loan.liqThresholdBps} size="lg" /></div>
+              <div className="mt-8"><HealthRail ltvBps={loan.ltvBps} maxLtvBps={loan.maxLtvBps} liqBps={loan.liqThresholdBps} size="lg" enter={fresh} /></div>
               <div className="mt-8 grid grid-cols-2 gap-2.5 sm:flex">
                 <Button size="lg" className="h-11 sm:flex-1 active:scale-[0.98]" onClick={() => setDlg('repay')}>Repay</Button>
                 <Button size="lg" variant="secondary" className="h-11 sm:flex-1 active:scale-[0.98]" onClick={() => setDlg('collateral')} disabled={shares(data.account.sharesUnits) <= 0}>Add collateral</Button>
               </div>
             </>
           )}
-        </Panel>
+        </Panel></motion.div>
 
-        <Panel className="p-5 sm:p-6">
+        <motion.div {...enter(1)}><Panel className="h-full p-5 sm:p-6">
           <h2 className="text-base font-medium">Position</h2>
           <dl className="mt-4 divide-y text-sm">
             <R k="Shares held" v={sharesText(loan.sharesUnits)} />
@@ -71,13 +79,13 @@ export function LoanDetail({ id }: { id: string }) {
             <R k="Interest" v={`${loan.aprBps / 100}% a year`} />
           </dl>
           {open && loan.health === 'watch' && <div className="mt-4"><Notice>This loan is over today&apos;s borrowing limit. Nothing happens unless it reaches the sale line; repaying or adding shares brings it back.</Notice></div>}
-        </Panel>
+        </Panel></motion.div>
       </div>
 
-      <Panel className="mt-4 lg:mt-5">
+      <motion.div {...enter(2)}><Panel className="mt-4 lg:mt-5">
         <PanelHead title="Receipts" sub="Every step of this loan, newest first." />
         <ul className="divide-y px-5 pb-1">{events.length ? events.map(e => <EventRow key={e.id} e={e} />) : <li className="py-8 text-center text-sm text-muted-foreground">No receipts yet.</li>}</ul>
-      </Panel>
+      </Panel></motion.div>
 
       <RepayDialog open={dlg === 'repay'} onClose={() => setDlg(null)} owe={live.debt / 1e6} cash={micro(data.account.cashMicro)}
         submit={async b => { const r = await repay(id, b); if (r.ok) toast.success(r.closed ? 'Loan repaid. Your shares are back.' : 'Payment made'); return r; }} />

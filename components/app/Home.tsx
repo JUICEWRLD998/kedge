@@ -49,9 +49,15 @@ export function Home() {
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {freeShares > 0 ? <>{limitBps / 100}% of your {freeShares.toFixed(4)} free SPYX, because NYSE is {closed ? 'closed' : 'open'}.</> : 'Every share is pledged. Repay a loan to free some.'}
           </p>
-          <Button asChild size="lg" className="mt-auto h-11 w-full text-base active:scale-[0.98]" disabled={power <= 0}>
-            <Link href="/borrow" className="mt-6"><ArrowDownToLine className="size-4" />Borrow</Link>
-          </Button>
+          {power > 0 ? (
+            <Button asChild size="lg" className="mt-6 h-11 w-full text-base active:scale-[0.98]">
+              <Link href="/borrow"><ArrowDownToLine className="size-4" />Borrow</Link>
+            </Button>
+          ) : open[0] ? (
+            <Button asChild size="lg" variant="secondary" className="mt-6 h-11 w-full text-base">
+              <Link href={`/loans/${open[0].id}`}>Manage your loan<ArrowRight className="size-4" /></Link>
+            </Button>
+          ) : null}
         </Panel>
       </div>
 

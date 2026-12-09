@@ -19,7 +19,9 @@ const FILTERS: { id: string; label: string; kinds: PaperEvent['kind'][] | null }
 export function Activity() {
   const { data } = usePaper();
   const [f, setF] = useState('all');
-  if (!data) return <Skeleton className="h-[480px] rounded-xl" />;
+  if (!data) return (
+    <div aria-busy><Skeleton className="mb-6 h-8 w-40" /><div className="mb-4 flex gap-1.5">{[56, 64, 96, 56, 72].map(w => <Skeleton key={w} className="h-8 rounded-full" style={{ width: w }} />)}</div><Skeleton className="h-[360px] rounded-xl" /></div>
+  );
   const kinds = FILTERS.find(x => x.id === f)!.kinds;
   const rows = data.events.filter(e => !kinds || kinds.includes(e.kind));
   const groups: { day: string; items: PaperEvent[] }[] = [];
