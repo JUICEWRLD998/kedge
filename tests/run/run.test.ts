@@ -28,8 +28,4 @@ describe('frozen run evidence', () => {
     const planted = 'x ' + 'A'.repeat(44) + ' y';
     expect(planted).toMatch(/(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{43,44}(?![1-9A-HJ-NP-Za-km-z])/);
   });
-  it('the proof page imports no gateway, db or price code, so it renders with True Markets unreachable', () => {
-    const page = readFileSync('app/proof/page.tsx', 'utf8');
-    expect(page).not.toMatch(/lib\/(gateway|db|price|engine|loans|signer)/);
-  });
 });

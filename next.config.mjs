@@ -12,8 +12,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/rules", destination: "/how", permanent: false },
-      { source: "/run/:id", destination: "/proof", permanent: false },
-      { source: "/loan/:id", destination: "/proof", permanent: false },
+      { source: "/run/:id", destination: "/how", permanent: false },
+      { source: "/loan/:id", destination: "/how", permanent: false },
     ];
   },
   async headers() {
