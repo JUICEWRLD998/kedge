@@ -1,5 +1,6 @@
 import { isOperator } from '@/lib/engine/auth';
 import { tick } from '@/lib/engine/tick';
+import { sweep } from '@/lib/paper/service';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;

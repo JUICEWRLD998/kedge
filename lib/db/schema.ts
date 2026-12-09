@@ -114,7 +114,7 @@ export const previewWallets = pgTable('preview_wallets', {
 export const paperAccounts = pgTable('paper_accounts', {
   id: uuid('id').primaryKey().defaultRandom(),
   sharesUnits: big('shares_units').notNull(), // free (unpledged) paper SPYX, base units
-  cashMicro: big('cash_micro').notNull().default(0n), // paper USDC
+  cashMicro: big('cash_micro').notNull().default(sql`0`), // paper USDC
   startUsd: integer('start_usd').notNull(),
   ipHash: text('ip_hash'),
   createdAt: ts('created_at').notNull().defaultNow(),
@@ -130,7 +130,7 @@ export const paperLoans = pgTable('paper_loans', {
   sharesUnits: big('shares_units').notNull(), // pledged
   sharesDecimals: integer('shares_decimals').notNull(),
   principalMicro: big('principal_micro').notNull(), // outstanding principal
-  accruedMicro: big('accrued_micro').notNull().default(0n), // interest owed as of accrual_at
+  accruedMicro: big('accrued_micro').notNull().default(sql`0`), // interest owed as of accrual_at
   accrualAt: ts('accrual_at').notNull(),
   aprBps: integer('apr_bps').notNull(),
   liqThresholdBps: integer('liq_threshold_bps').notNull().default(7000),

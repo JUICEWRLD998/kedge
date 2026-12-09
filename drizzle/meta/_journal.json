@@ -8,6 +8,13 @@
       "when": 1795880233757,
       "tag": "0000_complex_fabian_cortez",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796812333948,
+      "tag": "0001_paper_accounts",
+      "breakpoints": true
     }
   ]
 }

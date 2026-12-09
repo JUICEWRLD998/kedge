@@ -66,6 +66,7 @@ export type Opened = { ok: true; account: Account; loan: Loan; event: Event };
 
 /** Same origination checks as a live loan (anchor, minimum, state-dependent limit). A paper book never runs dry, so the book check is satisfied. */
 export function open(a: OpenArgs): Opened | Fail {
+  if (a.account.sharesUnits <= 0n) return bad('All your shares are already pledged. Repay a loan to free some.');
   if (a.sharesUnits <= 0n) return bad('Choose how many shares to pledge.');
   if (a.sharesUnits > a.account.sharesUnits) return bad('You do not have that many unpledged shares.');
   if (a.openLoans >= MAX_OPEN_LOANS) return bad(`A paper account can have ${MAX_OPEN_LOANS} open loans at most.`);
@@ -169,3 +170,5 @@ export function applySale(a: { account: Account; loan: Loan; plan: { kind: 'part
 /** Paper SPYX for a starting dollar amount at the live anchor. Rounds down. */
 export const startingShares = (usd: number, anchorNano: bigint) => (BigInt(usd) * 1_000_000n * 10n ** BigInt(DECIMALS + 3)) / anchorNano;
 export const START_CHOICES = [1_000, 5_000, 25_000] as const;
+/** Paper USDC every account starts with, so interest can be paid: 2% of the starting amount. Borrowed cash alone can never repay principal plus interest. */
+export const startingCashMicro = (usd: number) => BigInt(usd) * 20_000n;
