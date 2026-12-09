@@ -7,6 +7,7 @@ import { Button } from '@/components/ds/button';
 import { cn } from '@/lib/utils';
 import { nano, usdFloor } from '@/lib/app/fmt';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { usePaper } from './store';
 
 const CHOICES = [1_000, 5_000, 25_000] as const;
@@ -34,6 +35,7 @@ export function Onboarding() {
   return (
     <div className="relative min-h-dvh overflow-hidden">
       <div className="hairline-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" aria-hidden />
+      <div className="absolute right-4 top-4 z-10"><ThemeToggle /></div>
       <div className="relative mx-auto grid min-h-dvh max-w-[1120px] items-center gap-12 px-5 py-10 lg:grid-cols-[1.1fr_1fr] lg:px-8">
         <div>
           <Logo />
@@ -54,7 +56,7 @@ export function Onboarding() {
         </div>
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-          className="rounded-2xl border bg-card p-5 shadow-[0_1px_0_0_oklch(1_0_0/0.04)_inset,0_24px_48px_-24px_oklch(0_0_0/0.6)] sm:p-7">
+          className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7">
           <p className="text-sm font-medium">Open a paper account</p>
           <p className="mt-1 text-sm text-muted-foreground">Start with paper SPYX at today&apos;s live price.</p>
           <div role="radiogroup" aria-label="Starting balance" className="mt-5 grid grid-cols-3 gap-2">
