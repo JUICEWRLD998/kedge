@@ -82,12 +82,12 @@ describe('currentAnchor', () => {
     expect(v.marketState).toBe('closed');
     expect(v.anchor).toMatchObject({ ok: true, method: 'perp' });
     if (v.anchor.ok) {
-      expect(v.anchor.skipped.map(s => s.name).sort()).toEqual(['SPY-robinhood', 'SPYON']);
+      expect(v.anchor.skipped.map(s => s.name).sort()).toEqual(['SPY-robinhood', 'SPYON', 'SPYX']);
       // anchor = perp x k: about 729.5 on this fixture, not the 736 the plan assumed
       expect(v.anchor.priceNano).toBeGreaterThan(728_000_000_000n);
       expect(v.anchor.priceNano).toBeLessThan(731_000_000_000n);
     }
-    expect(v.inputs.map(i => i.name)).toEqual(['perp', 'hyperliquid', 'SPYON', 'SPY-robinhood']);
+    expect(v.inputs.map(i => i.name)).toEqual(['perp', 'SPYX', 'hyperliquid', 'SPYON', 'SPY-robinhood']);
     expect(v.inputs.find(i => i.name === 'perp')!.ageS).toBe(10);
   });
   it('perp feeds 60 bp apart refuses with R2', async () => {
@@ -103,5 +103,26 @@ describe('currentAnchor', () => {
     const v = await currentAnchor(SAT);
     expect(v.anchor).toMatchObject({ ok: false, code: 'R1' });
     expect(v.inputs.find(i => i.name === 'perp')!.note).toMatch(/HTTP 500/);
+  });
+});
+
+describe('k follows the last close', () => {
+  it('bootstraps at the most recent close, a new close gets a new k', async () => {
+    const asked = new Set<number>();
+    stubMarket(); stubHl();
+    const inner = deps.fetch;
+    deps.fetch = async (u: string) => { const q = new URL(u).searchParams; if (q.get('symbol') === 'SPYX') asked.add(Number(q.get('timestamp'))); return inner(u); };
+    const mon = await currentAnchor(new Date('2026-11-30T03:00:00Z')); // Sunday night: last close is Friday 27 Nov 18:00 UTC
+    expect(mon.k.atS).toBe(1795802400);
+    const fri = await currentAnchor(new Date('2026-12-05T15:00:00Z')); // a week later: Friday 4 Dec 21:00 UTC
+    expect(fri.k.atS).toBe(Date.parse('2026-12-04T21:00:00Z') / 1000);
+    expect(asked.has(1795802400)).toBe(true);
+  });
+  it('SPYON is scaled by its own ratio at the close, so a tracker that sits 150 bp high does not move the anchor', async () => {
+    stubMarket({ SPYX: { ts: 1795879060, price: '729.595973480693' }, SPYON: { ts: 1795879060, price: '740.77' } });
+    stubHl();
+    const v = await currentAnchor(new Date('2026-11-30T15:00:00Z')); // Monday, NYSE open
+    expect(v.marketState).toBe('open');
+    expect(v.anchor).toMatchObject({ ok: true, method: 'tracker', priceNano: 729_595_973_480n });
   });
 });

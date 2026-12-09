@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { interestMicro } from '@/lib/credit/interest';
 import { valueMicro, maxBorrowMicro, ltvBps, health } from '@/lib/credit/ltv';
-import { marketState } from '@/lib/credit/calendar';
+import { marketState, lastClose } from '@/lib/credit/calendar';
 import { computeAnchor } from '@/lib/credit/anchor';
 import { planSale, guardOk } from '@/lib/credit/liquidation';
 
@@ -46,10 +46,23 @@ describe('anchor', () => {
     expect(a.ok && a.method).toBe('perp');
     expect(a.ok && a.skipped.length).toBe(2);
   });
-  it('open market takes the median and drops stale issuers', () => {
-    const a = computeAnchor({ ...base, issuers, state: 'open' });
-    expect(a.ok && a.method).toBe('median');
+  it('open market: SPYX is primary; a stale tracker is dropped and the fresh scaled issuer is median-ed with the perp', () => {
+    const a = computeAnchor({ ...base, issuers: [], tracker: issuers[0], state: 'open' }); // SPYX 26 h old
+    expect(a.ok && a.method).toBe('perp');
     expect(a.ok && a.skipped.map(s => s.name)).toEqual(['SPYX']);
+    const b = computeAnchor({ ...base, issuers: [{ name: 'SPYON', priceNano: 736_000_000_000n, ageS: 30 }], state: 'open' });
+    expect(b.ok && b.method).toBe('median');
+  });
+  it('SPYON does not move the anchor while SPYX is fresh', () => {
+    const spyx = { name: 'SPYX', priceNano: 721_020_000_000n, ageS: 19 };
+    const lo = computeAnchor({ ...base, kE12: 99_000_000_000n, tracker: spyx, issuers: [{ name: 'SPYON', priceNano: 721_300_000_000n, ageS: 5 }], state: 'open' });
+    const hi = computeAnchor({ ...base, kE12: 99_000_000_000n, tracker: spyx, issuers: [{ name: 'SPYON', priceNano: 724_000_000_000n, ageS: 5 }], state: 'open' });
+    expect(lo.ok && lo.priceNano).toBe(721_020_000_000n);
+    expect(hi.ok && hi.priceNano).toBe(721_020_000_000n);
+  });
+  it('inputs 80 bp apart refuse with R11', () => {
+    const a = computeAnchor({ ...base, kE12: 99_000_000_000n, tracker: { name: 'SPYX', priceNano: 721_020_000_000n, ageS: 19 }, issuers: [{ name: 'SPYON', priceNano: 726_800_000_000n, ageS: 5 }], state: 'open' });
+    expect(a).toMatchObject({ ok: false, code: 'R11' });
   });
   it('stale perp refuses with R1', () =>
     expect(computeAnchor({ ...base, perpAgeS: 300, issuers, state: 'closed' })).toMatchObject({ ok: false, code: 'R1' }));
@@ -71,4 +84,14 @@ describe('liquidation', () => {
     expect(guardOk(730_760_000_000n, ANCHOR).ok).toBe(true);
     expect(guardOk(721_000_000_000n, ANCHOR).ok).toBe(false);
   });
+});
+
+describe('lastClose', () => {
+  const iso = (t: Date) => new Date(lastClose(t) * 1000).toISOString();
+  it('weekend points at Friday close', () => expect(iso(new Date('2026-12-05T15:00:00Z'))).toBe('2026-12-04T21:00:00.000Z'));
+  it('the 27 Nov early close is 18:00 UTC', () => expect(iso(new Date('2026-11-29T12:00:00Z'))).toBe('2026-11-27T18:00:00.000Z'));
+  it('a weekday before the open points at the previous day', () => expect(iso(new Date('2026-12-08T13:00:00Z'))).toBe('2026-12-07T21:00:00.000Z'));
+  it('a weekday after the close points at today', () => expect(iso(new Date('2026-12-08T22:00:00Z'))).toBe('2026-12-08T21:00:00.000Z'));
+  it('skips the 25 Dec holiday', () => expect(iso(new Date('2026-12-26T12:00:00Z'))).toBe('2026-12-24T18:00:00.000Z'));
+  it('uses the summer offset (UTC-4) in July', () => expect(iso(new Date('2026-07-07T12:00:00Z'))).toBe('2026-07-06T20:00:00.000Z'));
 });

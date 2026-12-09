@@ -5,7 +5,7 @@ import { loanView } from '@/lib/loans/view';
 import { guardOk, planSale } from '@/lib/credit/liquidation';
 import { interestMicro } from '@/lib/credit/interest';
 import { formatUnits, parseUnits } from '@/lib/credit/money';
-import { refusals, type Refusal } from '@/lib/credit/refusals';
+import { anchorRefusal, refusals, type Refusal } from '@/lib/credit/refusals';
 import { verifyPreparedOrder } from '@/lib/signer/verify';
 import { stampPayload } from '@/lib/signer/stamp';
 import { SOURCES } from '@/lib/price/sources';
@@ -80,7 +80,7 @@ export async function liquidateLoan(loanId: string, deps: LiqDeps = defaultLiqDe
   const view = await deps.anchor();
   if (!view.anchor.ok) {
     const a = view.anchor;
-    return refuse(a.code === 'R1' ? refusals.anchorStale(Number(/(\d+)s/.exec(a.detail)?.[1] ?? 0)) : refusals.feedsDisagree(Number(/(\d+) bp/.exec(a.detail)?.[1] ?? 0)), l.id, { detail: a.detail });
+    return refuse(anchorRefusal(a), l.id, { detail: a.detail });
   }
   const anchorNano = view.anchor.priceNano;
   const v = loanView(l, anchorNano, view.marketState, deps.now());

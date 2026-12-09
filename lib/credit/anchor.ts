@@ -1,18 +1,22 @@
 import { PARAMS } from './params';
 import type { MarketState } from './ltv';
 
+/** An issuer or tracker price already scaled to SPYX terms (its own ratio at the last close applied). */
 export type Issuer = { name: string; priceNano: bigint; ageS: number };
 export type AnchorInput = {
   perpNano: bigint;
   perpAgeS: number;
   hlNano: bigint;
   kE12: bigint;
+  /** SPYX's own latest point. Primary input while NYSE is open. */
+  tracker?: Issuer;
+  /** Other SPY trackers, scaled to SPYX terms. Cross-checks and fallback only. */
   issuers: Issuer[];
   state: MarketState;
 };
 export type Anchor =
-  | { ok: true; priceNano: bigint; method: 'perp' | 'median'; used: string[]; skipped: { name: string; why: string }[] }
-  | { ok: false; code: 'R1' | 'R2'; detail: string };
+  | { ok: true; priceNano: bigint; method: 'perp' | 'tracker' | 'median'; used: string[]; skipped: { name: string; why: string }[] }
+  | { ok: false; code: 'R1' | 'R2' | 'R11'; detail: string };
 
 const median = (xs: bigint[]) => {
   const s = [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -28,22 +32,30 @@ export function computeAnchor(i: AnchorInput): Anchor {
 
   const implied = (i.perpNano * i.kE12) / 1_000_000_000_000n;
   const skipped: { name: string; why: string }[] = [];
+  const all = [...(i.tracker ? [i.tracker] : []), ...i.issuers];
 
   if (i.state === 'closed') {
-    for (const s of i.issuers) skipped.push({ name: s.name, why: 'market closed' });
+    for (const s of all) skipped.push({ name: s.name, why: 'market closed' });
     return { ok: true, priceNano: implied, method: 'perp', used: ['perp'], skipped };
   }
-  const fresh = i.issuers.filter(s => {
+  const fresh = all.filter(s => {
     if (s.ageS <= PARAMS.staleSeconds) return true;
     skipped.push({ name: s.name, why: `stale ${s.ageS}s` });
     return false;
   });
+
+  // R11: fresh inputs (all in SPYX terms) must agree. A wide spread means one source is wrong and we cannot tell which.
+  const prices = [implied, ...fresh.map(s => s.priceNano)];
+  const lo = prices.reduce((a, b) => (b < a ? b : a));
+  const hi = prices.reduce((a, b) => (b > a ? b : a));
+  const spreadBp = ((hi - lo) * 10_000n) / lo;
+  if (spreadBp > BigInt(PARAMS.sourceSpreadBps)) return { ok: false, code: 'R11', detail: `${spreadBp} bp` };
+
+  const tracker = i.tracker && fresh.includes(i.tracker) ? i.tracker : undefined;
+  if (tracker) {
+    for (const s of fresh) if (s !== tracker) skipped.push({ name: s.name, why: 'cross-check only' });
+    return { ok: true, priceNano: tracker.priceNano, method: 'tracker', used: [tracker.name], skipped };
+  }
   if (!fresh.length) return { ok: true, priceNano: implied, method: 'perp', used: ['perp'], skipped };
-  return {
-    ok: true,
-    priceNano: median([implied, ...fresh.map(s => s.priceNano)]),
-    method: 'median',
-    used: ['perp', ...fresh.map(s => s.name)],
-    skipped,
-  };
+  return { ok: true, priceNano: median(prices), method: 'median', used: ['perp', ...fresh.map(s => s.name)], skipped };
 }
