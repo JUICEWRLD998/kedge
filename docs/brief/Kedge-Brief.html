@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kedge: Pitch Brief</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#14171c;font-size:10.5pt;line-height:1.5;margin:0}
+h1{font-size:30pt;margin:0;letter-spacing:-.5px}
+h2{font-size:15pt;margin:22px 0 6px;padding-bottom:4px;border-bottom:2px solid #2fd39a}
+h3{font-size:11.5pt;margin:14px 0 4px}
+p{margin:6px 0}
+.cover{background:#0e1117;color:#f3f5f7;border-radius:12px;padding:28px 30px;margin-bottom:14px}
+.cover .tag{color:#4ade9f;font-size:14pt;margin-top:4px}
+.cover .meta{color:#9aa4b2;font-size:9.5pt;margin-top:14px}
+.box{background:#f1faf6;border-left:4px solid #2fd39a;padding:10px 14px;margin:10px 0;border-radius:4px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:10px 14px;margin:10px 0;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10pt}
+th,td{border:1px solid #d5dae0;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eef1f4}
+.grid{display:flex;gap:10px}
+.grid>div{flex:1;border:1px solid #d5dae0;border-radius:8px;padding:10px 12px}
+.big{font-size:20pt;font-weight:700;color:#0e8a63;line-height:1.1}
+img{max-width:100%;border:1px solid #d5dae0;border-radius:8px}
+.cap{font-size:9pt;color:#5b6572;margin-top:3px}
+.nb{page-break-inside:avoid}
+.pb{page-break-before:always}
+ul,ol{margin:6px 0 6px 20px;padding:0}
+li{margin:3px 0}
+.yes{color:#0e8a63;font-weight:600}.no{color:#b3261e;font-weight:600}
+.foot{margin-top:22px;font-size:9pt;color:#5b6572;border-top:1px solid #d5dae0;padding-top:8px}
+</style></head><body>
+
+<div class="cover">
+  <div style="color:#9aa4b2;font-size:10pt">True Markets · Call for Builders · Top 5 finalist</div>
+  <h1>Kedge</h1>
+  <div class="tag">Keep the shares. Get the cash.</div>
+  <p style="margin-top:12px;font-size:12pt">Kedge lends dollars against the tokenized S&amp;P 500 shares in your True Markets wallet, without selling them. It prices the loan from the live S&amp;P 500 perpetual when the stock market is closed.</p>
+  <div class="meta">Pitch brief for the presenter · Live app: https://kedge-phi.vercel.app · Prepared by Mustapha Fadhlullah</div>
+</div>
+
+<h2>1. Kedge in 30 seconds</h2>
+<div class="box">
+<b>The one sentence to remember:</b> Kedge is a credit line for anyone who holds tokenized US stocks in a True Markets Gateway app. Pledge your shares, borrow dollars against them, and keep the shares.
+</div>
+<p><b>Why the name:</b> to <i>kedge</i> is to drop a small anchor ahead of a boat and pull the boat forward on it. The shares stay put (the anchor), the cash moves you forward, and every price is anchored to a live number. No other fintech, lending or crypto product uses the name (checked 2026-11-28).</p>
+
+<div class="grid nb">
+  <div><div class="big">35%</div>max loan against shares while NYSE is closed (50% when open)</div>
+  <div><div class="big">9% APR</div>simple interest, charged by the second</div>
+  <div><div class="big">2 s vs 26 h</div>age of the live perp price vs the last pool price on a Saturday</div>
+</div>
+
+<h2>2. The problem</h2>
+<p>Someone holds $1,900 of tokenized S&amp;P 500 shares (SPYX) in a True Markets wallet. A bill arrives on a Saturday and they need cash.</p>
+<table>
+<tr><th>Their options today</th><th>What is wrong with it</th></tr>
+<tr><td>Sell the shares</td><td>They lose the position and pay the spread. On a weekend the only market is a thin pool with day-old prices, so the sale price is poor. For many people it is also a tax event.</td></tr>
+<tr><td>Borrow from a loan app</td><td>A typical short-term loan app in our research charged 21.6% for two weeks.</td></tr>
+<tr><td>Borrow against the shares (what they actually want)</td><td><b>It does not exist for a Gateway wallet.</b> Kamino accepts tokenized stocks as collateral, but the Gateway docs say True Markets only approves transactions it built for an order or transfer the user placed, so a Gateway wallet cannot reach Kamino.</td></tr>
+</table>
+
+<h3>Why pricing is the hard part (our key insight)</h3>
+<p>A lender needs one trustworthy price to lend against. On Saturday 28 November 2026, with NYSE closed, we measured:</p>
+<div class="nb"><img src="file:///C:/Users/fadhm/Desktop/truemarkets-hackathon/kedge/demo/assets/price-ages.png" style="max-width:78%">
+<div class="cap">Live capture from Kedge. The S&amp;P 500 perp is 2 seconds old. The last pool trade of the Ondo SPY token is 44 hours old.</div></div>
+<ul>
+<li>The last SPYX pool price was <b>26.1 hours old</b>. The S&amp;P 500 perp on True Markets was <b>2 seconds old</b>.</li>
+<li>The three S&amp;P token prices disagreed with each other by <b>116 basis points</b>.</li>
+<li>A lender that trusts the pool price lends against a number a day stale, and a thin weekend pool can turn a margin call into a fire sale.</li>
+</ul>
+
+<h2 class="pb">3. The solution</h2>
+<table>
+<tr><th>Before</th><th>With Kedge</th></tr>
+<tr><td>Sell the shares to get cash</td><td>Keep the shares. Borrow up to 35% of their value over a weekend (50% when NYSE is open).</td></tr>
+<tr><td>Price comes from a pool trade that is a day old</td><td>Price is the live S&amp;P 500 perp, scaled by a ratio measured at the last market close.</td></tr>
+<tr><td>A thin weekend pool can force a fire sale</td><td>A sale is refused if the venue price is more than 1.5% under the anchor.</td></tr>
+</table>
+
+<h3>How it works, in five steps</h3>
+<ol>
+<li><b>Anchor price.</b> When NYSE is closed, the SPYX price is the True Markets S&amp;P 500 perp times a ratio (SPYX to index, measured at Friday's close, about 0.1001). When NYSE is open, it is the median of the perp-implied price and fresh issuer prices. Kedge <b>refuses to price</b> if the perp is older than 120 seconds, or if True Markets and Hyperliquid disagree by more than 25 bp.</li>
+<li><b>Borrow limit.</b> Up to 35% of share value while NYSE is closed, 50% while open.</li>
+<li><b>Lien.</b> Pledged shares stay in the user's wallet. Kedge refuses to move or sell them while the loan is open.</li>
+<li><b>Interest.</b> 9% APR, simple, by the second, rounded up to the next millionth of a dollar.</li>
+<li><b>Sale line.</b> If debt reaches 70% of share value, Kedge sells just enough shares to bring the loan back to 50%, repays the lender, and returns the rest to the user. It checks the price against the anchor first, and waits a minute and tries again if the pool is thin.</li>
+</ol>
+
+<h3>The product</h3>
+<div class="nb"><img src="file:///C:/Users/fadhm/Desktop/truemarkets-hackathon/kedge/docs/ui/p11-home-1440.png">
+<div class="cap">The Borrow screen. The user sets the dollar value of their holding, sees the borrow limit, sale line, interest, and the live price inputs. "Preview: nothing is lent" is shown honestly in this build.</div></div>
+<p><b>Screens:</b> <b>Borrow</b> (try a loan on your own number), <b>Loan</b> (live debt, or the sale and receipts), <b>How it works</b> (<code>/rules</code>: every constant and every refusal printed from the code, plus live price inputs and their ages), and <b>Recorded run</b> (<code>/run/run-2026-11-28</code>: the mainnet run, readable even with True Markets offline).</p>
+
+<h3>The rules Kedge enforces (every refusal has fixed, plain wording)</h3>
+<ul>
+<li>Stale price, or two price feeds that disagree: no loan.</li>
+<li>Over the limit: refused. Loan under the $0.10 minimum: refused.</li>
+<li>Fire-sale price (more than 1.5% under the anchor): the sale is refused.</li>
+<li><b>No leverage:</b> borrowed dollars cannot be used to buy stock. This is credit for life, not a leveraged bet.</li>
+<li>Pledged shares cannot be moved while the loan is open.</li>
+</ul>
+
+<h2 class="pb">4. What is proven, and what is not</h2>
+<div class="warn"><b>Read this before you pitch.</b> The judges are technical and the README states this table openly. If you claim more than it says, we lose credibility. Everything in the left column is safe to say with confidence.</div>
+<table>
+<tr><th style="width:50%"><span class="yes">Real and proven</span></th><th><span class="no">Not live / not proven (do not claim)</span></th></tr>
+<tr><td>
+<ul>
+<li>The anchor price, limits, interest, health and every refusal, running on live mainnet price data</li>
+<li>A <b>real sale order</b>, signed and settled on Solana (a Solscan transaction exists)</li>
+<li>A real $1.40 SPYX buy on mainnet</li>
+<li>104 passing tests, including tests named after each claim</li>
+<li>The server will not sign any order it did not ask for (checks digest, quantity, price, quote)</li>
+<li>No secrets in the browser bundle, no wallet IDs in public output (both checked)</li>
+</ul></td>
+<td>
+<ul>
+<li><b>Cash does not reach a borrower yet.</b> Pledge, borrow, repay and release are ledger entries. Gateway transfers have a minimum of about $5 and we funded the build with $2.</li>
+<li><b>Nobody but the builder has used it.</b> Live loans run only on the builder's own wallet, capped at $1.00.</li>
+<li>Visitors cannot bring their own wallet yet. They get a preview with live prices. (True Markets limits our organization to 5 users.)</li>
+<li>No lending licence is held.</li>
+<li>A loan has not survived a real Monday-open gap. The limits are arithmetic, not an observed event.</li>
+<li>Passkey signing is not built.</li>
+</ul></td></tr>
+</table>
+
+<h3>The mainnet run (recorded 28 Nov 2026)</h3>
+<table>
+<tr><th>Step</th><th>What happened</th><th>Real or ledger</th></tr>
+<tr><td>Buy</td><td>$1.40 of SPYX bought: 0.00189732 SPYX at 737.88, complete in 4 s</td><td class="yes">Real</td></tr>
+<tr><td>Loan 1</td><td>Pledge, borrow $0.40, repay $0.400001 six seconds later, release</td><td>Ledger</td></tr>
+<tr><td>Loan 2</td><td>Pledge, borrow $0.40, sale threshold forced down for a drill</td><td>Ledger</td></tr>
+<tr><td>Sale</td><td>0.00189732 SPYX sold at 730.094 against an anchor of 729.23</td><td class="yes">Real</td></tr>
+<tr><td>Settlement</td><td>$1.385221 proceeds: $0.400001 to the lender, $0.985220 back to the borrower</td><td>Ledger</td></tr>
+</table>
+<p class="cap">Loan 2 is labelled a "drill" in the app. We forced the threshold because no real market move was available. The sale itself is real.</p>
+
+<h2>5. Why it wins</h2>
+<ul>
+<li><b>It does something Gateway users cannot do anywhere else:</b> borrow against a stock instead of selling it. Most entries in the field are another way to buy.</li>
+<li><b>It has a business model:</b> borrowers pay interest. Robinhood earns about $244M a quarter from this kind of lending. A one-month $600 loan costs $4.50 on Kedge, against about $259 at the 21.6%-per-fortnight loan app.</li>
+<li><b>It follows the sponsor's own thesis:</b> "you should get Nvidia prices" even in a liquidation. Kedge refuses unanchored prices and fire-sale prices.</li>
+<li><b>Demand is proven elsewhere:</b> $519M of tokenized-equity lending in one week on Solana, none of it reachable from a Gateway wallet.</li>
+<li><b>It is honest.</b> Every claim maps to a test or a file (<code>CLAIMS.md</code>), including the ones that are not proven.</li>
+</ul>
+
+<h3>Likely judge questions, and short answers</h3>
+<table>
+<tr><th style="width:36%">Question</th><th>Answer</th></tr>
+<tr><td>"Isn't this just Kamino?"</td><td>Gateway wallets cannot reach Kamino. True Markets only approves transactions it built itself. Credit has to be built from Gateway's own pieces, and that is Kedge.</td></tr>
+<tr><td>"Is it live? Can real people use it?"</td><td>The engine, prices and a real sale are live on mainnet. Public lending is not live yet. Today it is a live-priced preview plus the builder's own wallet. Say this plainly and move to the roadmap.</td></tr>
+<tr><td>"What about a weekend gap?"</td><td>The weekend limit is 35%. A loan reaches the sale line only if shares fall 50%, and is underwater only past a 65% fall. The sale also waits if the price is not close to the anchor.</td></tr>
+<tr><td>"Who lends the money?"</td><td>The operator's own book first. Later, savers deposit USDC and earn the interest borrowers pay.</td></tr>
+<tr><td>"What breaks at scale?"</td><td>First the book's own capital, then regulation. Lending to the public needs a licence where Kedge lends. Nigeria has 492 registered digital lenders, so a path exists.</td></tr>
+</table>
+
+<h2 class="pb">6. What we need to do next</h2>
+<h3>Before the live pitch (this week)</h3>
+<ul>
+<li><b>Rehearse the 90-second story:</b> problem (Saturday, stale price), solution (anchor + 35% limit), proof (real sale on Solana), honest status, next steps.</li>
+<li><b>Open the live app and the recorded run</b> before going on stage, and keep the demo video (1 min 52 s, <code>demo/out/kedge-demo.mp4</code>) as backup if the network fails.</li>
+<li><b>Prepare the deck:</b> use the screens and the price-age capture above, and put the "real vs ledger" table on its own slide.</li>
+<li>Decide who answers technical questions (the builder) and who answers market and business questions (the presenter).</li>
+</ul>
+
+<h3>Product roadmap (what we would build with a prize or a pilot)</h3>
+<table>
+<tr><th style="width:5%">#</th><th style="width:30%">Step</th><th>Why it matters</th></tr>
+<tr><td>1</td><td>Move real cash and shares on-chain</td><td>Needs a lending book funded above the $5 transfer minimum. Turns ledger entries into real loans.</td></tr>
+<tr><td>2</td><td>Let users bring their own wallet</td><td>Removes the 5-user limit and the builder-only restriction. Needs a production True Markets org key and a signing design (custody or delegated signature).</td></tr>
+<tr><td>3</td><td>Pilot with a small invited group</td><td>First outside users. Proves the sale line works on a wallet that is not the builder's.</td></tr>
+<tr><td>4</td><td>Observe a real Monday-open gap</td><td>Converts the weekend-limit arithmetic into evidence.</td></tr>
+<tr><td>5</td><td>Saver side</td><td>Savers deposit USDC and earn interest, so the book is no longer limited to the operator's capital.</td></tr>
+<tr><td>6</td><td>Licensing and launch market</td><td>Digital-lender registration where Kedge lends. A Nigerian launch needs FCCPC registration.</td></tr>
+<tr><td>7</td><td>Distribution through Gateway apps</td><td>Any Gateway app can add a "Borrow" button next to "Sell". This is the B2B2C route to users.</td></tr>
+<tr><td>8</td><td>Passkey signing and transaction decoding</td><td>Stronger security: the server currently checks digest, quantity and price but does not parse the transaction inside the payload.</td></tr>
+</table>
+
+<h3>Known risks to keep in mind</h3>
+<ul>
+<li><b>Capital:</b> growth stops at the size of the lending book until a lender funds it.</li>
+<li><b>Regulation:</b> lending to the public needs a licence.</li>
+<li><b>Weekend gaps:</b> the main credit risk. The 35% weekend limit and the fire-sale refusal are the answer.</li>
+<li><b>Signing for other people:</b> a public version needs custody or a delegated signature.</li>
+</ul>
+
+<h2>7. Quick facts and links</h2>
+<table>
+<tr><td style="width:28%"><b>Live app</b></td><td>https://kedge-phi.vercel.app</td></tr>
+<tr><td><b>Recorded mainnet run</b></td><td>https://kedge-phi.vercel.app/run/run-2026-11-28</td></tr>
+<tr><td><b>Rules page</b></td><td>https://kedge-phi.vercel.app/rules (every constant and refusal)</td></tr>
+<tr><td><b>Demo video</b></td><td>1 min 52 s, file <code>demo/out/kedge-demo.mp4</code></td></tr>
+<tr><td><b>Real sale transaction</b></td><td>https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN</td></tr>
+<tr><td><b>Built with</b></td><td>True Markets Gateway API (orders, quotes, balances, market data), Next.js 16, TypeScript, Postgres, Solana</td></tr>
+<tr><td><b>Built during</b></td><td>28 to 29 November 2026, inside the event window</td></tr>
+</table>
+
+<div class="foot">Mustapha Fadhlullah — independent security researcher · Figures taken from the Kedge README, CLAIMS.md and recorded run, 2026-11-29.</div>
+</body></html>

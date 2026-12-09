@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kedge: One-page overview</title>
+<style>
+@page { size: A4; margin: 12mm 16mm; }
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#14171c;font-size:10.5pt;line-height:1.45;margin:0}
+.cover{background:#0e1117;color:#f3f5f7;border-radius:12px;padding:24px 28px;margin-bottom:6px}
+.cover h1{font-size:34pt;margin:0;letter-spacing:-.5px}
+.cover .tag{color:#4ade9f;font-size:15pt;margin-top:2px}
+h2{font-size:13pt;margin:14px 0 4px;padding-bottom:3px;border-bottom:2px solid #2fd39a}
+p{margin:6px 0}
+ul{margin:6px 0 6px 20px;padding:0}
+li{margin:5px 0}
+.box{background:#f1faf6;border-left:4px solid #2fd39a;padding:10px 14px;margin:10px 0;border-radius:4px}
+.warn{background:#fff6e6;border-left:4px solid #e0a020;padding:10px 14px;margin:10px 0;border-radius:4px;font-size:11pt}
+.foot{margin-top:20px;font-size:9pt;color:#5b6572;border-top:1px solid #d5dae0;padding-top:8px}
+</style></head><body>
+
+<div class="cover">
+  <div class="tag" style="color:#9aa4b2;font-size:10.5pt">True Markets · Call for Builders · Top 5 finalist</div>
+  <h1>Kedge</h1>
+  <div class="tag">Keep the shares. Get the cash.</div>
+</div>
+
+<h2>What it is</h2>
+<div class="box">Kedge lets someone who holds tokenized US stocks borrow dollars against them instead of selling them.</div>
+
+<h2>The problem</h2>
+<p>A person holds $1,900 of tokenized S&amp;P 500 shares in a True Markets wallet and needs cash on a Saturday.</p>
+<ul>
+<li><b>Selling</b> means losing the position and paying the spread. At weekends the only market is a thin pool with day-old prices.</li>
+<li><b>Loan apps</b> are expensive. One we looked at charged 21.6% for two weeks.</li>
+<li><b>Borrowing against the shares does not exist</b> for a True Markets wallet. The one big lender that accepts tokenized stocks (Kamino) cannot be reached from these wallets.</li>
+</ul>
+<p>The hard part is the price. Lending against a stale price is dangerous. On a Saturday we measured the last pool price at <b>26 hours old</b>, while the live S&amp;P 500 futures price was <b>2 seconds old</b>.</p>
+
+<h2>What Kedge does</h2>
+<ul>
+<li>The user <b>pledges shares and borrows up to 35%</b> of their value (50% when the stock market is open). The shares stay in their wallet.</li>
+<li>Kedge <b>prices the shares from the live S&amp;P 500 perpetual</b> when the market is closed, not from the stale pool price. If the price is stale or feeds disagree, it refuses to lend.</li>
+<li>Interest is <b>9% a year</b>, charged by the second. Repay and the shares are released.</li>
+<li>If the loan grows to 70% of the share value, Kedge <b>sells just enough shares</b> to repay, returns the rest, and refuses to sell at a fire-sale price.</li>
+<li>Borrowed money <b>cannot buy more stock</b>. It is credit, not leverage.</li>
+</ul>
+
+<h2>Where it stands today</h2>
+<ul>
+<li>The pricing, limits, interest and refusals are live on real mainnet prices. A <b>real sale was signed and settled on Solana</b>.</li>
+<li>Honest limits: loans are ledger entries (no cash moves yet), only the builder's wallet is live, and there is no lending licence yet.</li>
+</ul>
+<div class="warn">The full brief has the details, the proof, likely judge questions and the roadmap.</div>
+
+<p><b>Live app:</b> https://kedge-phi.vercel.app</p>
+<div class="foot">Mustapha Fadhlullah — independent security researcher</div>
+</body></html>
