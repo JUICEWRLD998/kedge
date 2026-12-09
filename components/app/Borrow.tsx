@@ -127,7 +127,7 @@ export function Borrow() {
       </div>
 
       <Dialog open={confirm} onOpenChange={o => !busy && setConfirm(o)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:max-w-full max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <DialogHeader>
             <DialogTitle>Borrow {usd(amt)}</DialogTitle>
             <DialogDescription>Paper USDC lands in your account right away. Your shares stay pledged until you repay.</DialogDescription>

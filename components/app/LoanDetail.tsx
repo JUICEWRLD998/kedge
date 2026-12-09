@@ -41,21 +41,34 @@ export function LoanDetail({ id }: { id: string }) {
   const events = data.events.filter(e => e.loanId === id);
   const daily = (micro(loan.principalMicro) * loan.aprBps) / 10_000 / 365;
   const fresh = open && now - Date.parse(loan.openedAt) < 20_000;
+  const sum = (k: string, f: (e: (typeof events)[number]) => number) => events.filter(e => e.kind === k).reduce((t, e) => t + f(e), 0);
+  const borrowed = sum('borrow', e => micro(e.amountMicro));
+  const repaid = sum('repay', e => micro(e.amountMicro));
+  const interestPaid = sum('repay', e => micro(e.detail?.interestMicro));
+  const saleProceeds = sum('sale', e => micro(e.amountMicro));
+  const released = sum('release', e => shares(e.sharesUnits ?? '0'));
+  const days = loan.closedAt ? (Date.parse(loan.closedAt) - Date.parse(loan.openedAt)) / 86_400_000 : 0;
   const enter = (i: number) => (fresh ? { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] as const, delay: i * 0.06 } } : {});
 
   return (
     <div>
-      <Link href="/" className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" />Home</Link>
+      <Link href="/" className="mb-5 inline-flex lg:hidden items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" />Home</Link>
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:gap-5">
         <motion.div {...enter(0)}><Panel className="h-full p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">Opened {dateTime(loan.openedAt)}</p>
             {open ? <HealthBadge health={loan.health} /> : <span className="inline-flex h-6 items-center rounded-full bg-subtle px-2.5 text-xs font-medium">{loan.status === 'closed' ? 'Repaid' : 'Closed by sale'}</span>}
           </div>
-          <p className="mt-6 text-sm text-muted-foreground">{open ? 'You owe' : 'Final balance'}</p>
+          {open ? (<>
+          <p className="mt-6 text-sm text-muted-foreground">You owe</p>
           <NumberFlow className="mt-1 block text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]" value={fresh && !armed ? 0 : live.debt / 1e6}
             format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 6, maximumFractionDigits: 6 }} />
-          <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(micro(loan.principalMicro))} borrowed · {usd(live.interest / 1e6, 6)} interest so far{open ? ` · ${usd(daily, 4)} a day` : ''}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(micro(loan.principalMicro))} borrowed · {usd(live.interest / 1e6, 6)} interest so far · {usd(daily, 4)} a day</p>
+          </>) : (<>
+          <p className="mt-6 text-sm text-muted-foreground">{loan.status === 'closed' ? 'Repaid in full' : 'Settled by a sale'}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]">{usd(loan.status === 'closed' ? repaid : saleProceeds, 6)}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(borrowed)} borrowed · {usd(interestPaid, 6)} interest paid · open {days < 1 ? `${Math.max(1, Math.round(days * 1440))} min` : `${days.toFixed(1)} days`}</p>
+          </>)}
 
           {open && (
             <>
@@ -69,7 +82,17 @@ export function LoanDetail({ id }: { id: string }) {
         </Panel></motion.div>
 
         <motion.div {...enter(1)}><Panel className="h-full p-5 sm:p-6">
-          <h2 className="text-base font-medium">Position</h2>
+          <h2 className="text-base font-medium">{open ? 'Position' : 'Summary'}</h2>
+          {!open ? (
+          <dl className="mt-4 divide-y text-sm">
+            <R k="Borrowed" v={usd(borrowed)} />
+            <R k="Interest paid" v={usd(interestPaid, 6)} />
+            {saleProceeds > 0 && <R k="Sale proceeds" v={usd(saleProceeds)} />}
+            <R k="Shares returned" v={`${released.toFixed(4)} SPYX`} />
+            <R k="Opened" v={dateTime(loan.openedAt)} />
+            {loan.closedAt && <R k="Closed" v={dateTime(loan.closedAt)} />}
+          </dl>
+          ) : (
           <dl className="mt-4 divide-y text-sm">
             <R k="Shares held" v={sharesText(loan.sharesUnits)} />
             <R k="Their value now" v={usdFloor(micro(loan.valueMicro))} />
@@ -78,6 +101,7 @@ export function LoanDetail({ id }: { id: string }) {
             <R k="After a sale" v={`Back to ${loan.targetLtvBps / 100}%`} />
             <R k="Interest" v={`${loan.aprBps / 100}% a year`} />
           </dl>
+          )}
           {open && loan.health === 'watch' && <div className="mt-4"><Notice>This loan is over today&apos;s borrowing limit. Nothing happens unless it reaches the sale line; repaying or adding shares brings it back.</Notice></div>}
         </Panel></motion.div>
       </div>
@@ -113,7 +137,7 @@ function RepayDialog({ open, onClose, owe, cash, submit }: { open: boolean; onCl
   const amt = Number(raw) || 0;
   return (
     <Dialog open={open} onOpenChange={o => !o && !busy && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:max-w-full max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <DialogHeader><DialogTitle>Repay</DialogTitle><DialogDescription>Interest is paid first, then principal. Repay in full and every share is released.</DialogDescription></DialogHeader>
         <div className="flex items-baseline gap-1 border-b pb-2 focus-within:border-primary/60">
           <span className="text-2xl font-semibold text-muted-foreground">$</span>
@@ -144,7 +168,7 @@ function CollateralDialog({ open, onClose, free, submit }: { open: boolean; onCl
   };
   return (
     <Dialog open={open} onOpenChange={o => !o && !busy && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:max-w-full max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <DialogHeader><DialogTitle>Add collateral</DialogTitle><DialogDescription>Pledge more free shares to lower this loan&apos;s LTV and move the sale line down.</DialogDescription></DialogHeader>
         <div className="flex items-baseline gap-2 border-b pb-2 focus-within:border-primary/60">
           <input autoFocus inputMode="decimal" placeholder="0.0000" value={raw} onChange={e => setRaw(e.target.value.replace(/[^0-9.]/g, ''))}
