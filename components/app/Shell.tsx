@@ -60,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        {NAV.map(n => {
+        {NAV.filter(n => n.href !== '/proof').map(n => {
           const on = active(path, n.href);
           return (
             <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined}

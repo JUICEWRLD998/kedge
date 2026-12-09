@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PARAMS } from '@/lib/credit/params';
 import { refusals } from '@/lib/credit/refusals';
 import { sharedAnchor, type AnchorView } from '@/lib/price/service';
@@ -117,6 +118,7 @@ export default async function How() {
           ))}
         </ol>
       </Panel>
+      <p className="mt-6 text-sm text-muted-foreground">Want the receipts? <Link href="/proof" className="text-foreground underline underline-offset-4">See the real sale on Solana</Link>.</p>
     </div>
   );
 }

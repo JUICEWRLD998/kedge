@@ -125,7 +125,7 @@ const mv = (bp: number) => `${bp > 0 ? '+' : bp < 0 ? '−' : ''}${Math.abs(bp /
 function Replay({ loanId }: { loanId?: string }) {
   const [weekends, setWeekends] = useState<Weekend[] | null>(null);
   const [wkId, setWkId] = useState<string | null>(null);
-  const [mult, setMult] = useState<number>(10);
+  const [mult, setMult] = useState<number>(15);
   const [mirror, setMirror] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -205,7 +205,7 @@ function Replay({ loanId }: { loanId?: string }) {
               <Button size="lg" className="h-11 w-full text-base active:scale-[0.98]" disabled={busy || !wkId} onClick={go}>
                 <Play className="size-4" />{busy ? 'Getting a live quote…' : 'Run this weekend'}
               </Button>
-              {weekends && weekends[0] && <button type="button" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setWkId(biggest(weekends).id); setMult(12); setMirror(true); }}>Use the worst case</button>}
+              {weekends && weekends[0] && <button type="button" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setWkId(biggest(weekends).id); setMult(15); setMirror(true); }}>Use the worst case</button>}
             </div>
           </div>
         </div>
@@ -266,7 +266,7 @@ function Player({ run, idx, setIdx, setPlaying, onAgain }: { run: ReplayResult; 
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               Historic price path, today's real quote.{' '}
               {sale.source === 'gateway-quote' && sale.raw?.price
-                ? <>True Markets quoted {Number(sale.raw.qty).toFixed(4)} SPYX at ${Number(sale.raw.price).toFixed(2)} (fee ${Number(sale.raw.fee ?? 0).toFixed(2)}) at {new Date(run.quote?.quotedAt ?? Date.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}. Its {Number(run.quote?.discountBp ?? 0) / 100}% gap to today's anchor is applied here, and Kedge only sells within 1.5% of the anchor.</>
+                ? <>True Markets quoted {Number(sale.raw.qty).toFixed(4)} SPYX at ${Number(sale.raw.price).toFixed(2)} (fee ${Number(sale.raw.fee ?? 0).toFixed(2)}) at {new Date(run.quote?.quotedAt ?? Date.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}. {Number(run.quote?.discountBp ?? 0) > 0 ? <>Its {Number(run.quote?.discountBp ?? 0) / 100}% gap under today's anchor is applied to the old price here.</> : <>That is at or above today's anchor, so no discount is applied.</>} Kedge only sells within 1.5% of the anchor.</>
                 : <>The live quote was unavailable, so the price is the anchor less 0.75% (estimated).</>}
             </p>
           </motion.div>
