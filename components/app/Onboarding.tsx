@@ -46,6 +46,9 @@ export function Onboarding() {
       <header className="relative mx-auto flex max-w-[1120px] items-center justify-between px-5 pt-5 lg:px-8">
         <Logo />
         <div className="flex items-center gap-2">
+          <Link href="/login" className="inline-flex h-9 items-center rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-subtle hover:text-foreground">
+            Sign in
+          </Link>
           <Link href="/live" className="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-subtle">
             <span className="size-1.5 rounded-full bg-good" aria-hidden />Live Wallet
           </Link>

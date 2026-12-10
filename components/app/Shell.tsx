@@ -2,13 +2,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { House, ArrowDownToLine, Activity, BookOpen, FileText, Wallet, Settings, TrendingUp, PiggyBank, KeyRound } from 'lucide-react';
+import { House, ArrowDownToLine, Activity, BookOpen, Wallet, Settings, TrendingUp, PiggyBank, KeyRound, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 import { MarketPill } from './MarketPill';
-import { ThemeToggle } from './ThemeToggle';
 import { Assistant } from './Assistant';
-import { Notifications } from './Notifications';
 import { Logo } from './Logo';
 
 export const NAV = [
@@ -22,7 +20,6 @@ export const MORE = [
   { href: '/live', label: 'Live Wallet', icon: KeyRound },
   { href: '/activity', label: 'Activity', icon: Activity },
   { href: '/how', label: 'How it works', icon: BookOpen },
-  { href: '/statements', label: 'Statements', icon: FileText },
   { href: '/wallet', label: 'Check a wallet', icon: Wallet },
   { href: '/settings', label: 'Settings', icon: Settings },
 ] as const;
@@ -40,8 +37,8 @@ const active = (path: string, href: string) => (href === '/' ? path === '/' || p
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { status, data } = usePaper();
-  const onboarding = status === 'none' && path === '/';
-  if (onboarding) return <>{children}</>;
+  const standalone = (status === 'none' && path === '/') || path === '/login';
+  if (standalone) return <>{children}</>;
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">
       <aside className="hidden lg:flex sticky top-0 h-dvh flex-col border-r bg-card/40 px-3 py-4">
@@ -71,22 +68,38 @@ export function Shell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto rounded-lg border bg-card p-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper sandbox</div>
-            <Link href="/live" className="text-2xs font-medium text-primary hover:underline">Go live →</Link>
+        <div className="mt-auto grid gap-2">
+          <Link href="/login" className="flex h-9 items-center gap-2.5 rounded-md border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <LogIn className="size-3.5" />Sign in / Switch account
+          </Link>
+          <div className="rounded-lg border bg-card p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper sandbox</div>
+              <Link href="/live" className="text-2xs font-medium text-primary hover:underline">Go live →</Link>
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')}. ` : ''}Test with paper funds, or trade real stocks on Live Wallet.
+            </p>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')}. ` : ''}Test with paper funds, or create a real Solana wallet on Live Wallet.
-          </p>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:gap-3 sm:px-6">
+        {/* Clean, breathable header: no bell (alerts live on @kedgesentinel_bot) and theme toggle lives in Settings */}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3.5 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:gap-3 sm:px-6">
           <Link href="/" className="shrink-0 lg:hidden" aria-label="Kedge home"><Logo compact /></Link>
-          <p className="hidden text-sm text-muted-foreground lg:block">{path.startsWith('/loans') ? <><Link href="/" className="hover:text-foreground">Home</Link><span className="px-1.5 text-muted-foreground/50">/</span><span className="text-foreground">Loan</span></> : <span className="text-foreground">{[...NAV, ...MORE].find(n => active(path, n.href))?.label ?? 'Kedge'}</span>}</p>
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2"><MarketPill /><Assistant /><Notifications /><Link href="/settings" aria-label="Settings" className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:size-9 lg:hidden"><Settings className="size-4" /></Link><ThemeToggle /></div>
+          <p className="hidden text-sm text-muted-foreground lg:block">
+            {path.startsWith('/loans')
+              ? <><Link href="/" className="hover:text-foreground">Home</Link><span className="px-1.5 text-muted-foreground/50">/</span><span className="text-foreground">Loan</span></>
+              : <span className="text-foreground">{[...NAV, ...MORE].find(n => active(path, n.href))?.label ?? 'Kedge'}</span>}
+          </p>
+          <div className="ml-auto flex items-center gap-2">
+            <MarketPill />
+            <Assistant />
+            <Link href="/settings" aria-label="Settings" className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-subtle hover:text-foreground lg:hidden">
+              <Settings className="size-4" />
+            </Link>
+          </div>
         </header>
         <main id="content" className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-8">{children}</main>
       </div>

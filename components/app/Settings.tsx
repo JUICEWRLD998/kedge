@@ -212,7 +212,6 @@ export function Settings() {
         </Row>
 
         <Row title="Live Wallet" sub="Create a real non-custodial Solana wallet and buy tokenized stocks on mainnet."><Link href="/live" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
-        <Row title="Statements" sub="Monthly summaries and a CSV export of every event."><Link href="/statements" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
         <Row title="Check a wallet" sub="Read the real on-chain SPYX in any Solana address. Read-only."><Link href="/wallet" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
       </Panel>
       <Dialog open={confirm} onOpenChange={setConfirm}>

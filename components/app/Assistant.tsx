@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUp, MessageSquare } from 'lucide-react';
+import { ArrowUp, Bot } from 'lucide-react';
 import { Button } from '@/components/ds/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ds/dialog';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,7 @@ export function Assistant() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary" size="sm" className="gap-1.5" aria-label="Ask Kedge"><MessageSquare className="size-3.5 text-primary" strokeWidth={1.75} /><span className="hidden sm:inline">Ask Kedge</span></Button>
+        <Button variant="secondary" size="sm" className="gap-1.5" aria-label="Ask Kedge"><Bot className="size-4 text-primary" strokeWidth={1.75} /><span className="hidden sm:inline">Ask Kedge</span></Button>
       </DialogTrigger>
       <DialogContent
         className="top-0 right-0 left-auto flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-y-0 border-r-0 p-0 sm:max-w-[420px]">

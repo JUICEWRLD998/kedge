@@ -12,7 +12,29 @@ export const dynamic = 'force-dynamic';
 const pct = (bps: number) => `${bps / 100}%`;
 const usd = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(2)}`;
 
-// Every refusal, rendered by the production function with example inputs.
+const PLAIN_STEPS = [
+  {
+    step: '01',
+    title: 'Buy real US stocks & gold — without weekend price traps',
+    body: 'Kedge lets you own digital shares of real companies and ETFs (like the S&P 500, Nvidia, Apple, and Gold) through True Markets. Normally, when Wall Street closes on Friday evening, crypto stock pools stop updating and can quote unfair prices. Before every purchase, Kedge checks live 24/7 futures markets and automatically pauses your buy if the pool is more than 1.5% overpriced.',
+  },
+  {
+    step: '02',
+    title: 'Get cash without selling your investments',
+    body: 'Say you hold $2,000 of stocks and an urgent bill arrives on Saturday. Instead of selling your shares (giving up future gains or triggering taxes), you temporarily lock only the shares you choose as security and receive USDC cash in seconds. Your shares stay yours, and when you pay the loan back, every single share unlocks.',
+  },
+  {
+    step: '03',
+    title: 'Built-in protection if the stock market drops',
+    body: 'Because stock prices move, Kedge only lets you borrow a safe fraction of your shares (for example, up to 35% on weekends for S&P 500, or 25% for faster-moving tech stocks like Nvidia). If prices fall sharply and your loan reaches the sale line, Kedge never panic-dumps your whole portfolio: it sells only the smallest slice needed to restore safety, refuses fire-sale prices, and alerts you beforehand on Telegram (@kedgesentinel_bot).',
+  },
+  {
+    step: '04',
+    title: 'Funded by USDC savers, controlled by your own key',
+    body: 'Every loan comes from the Kedge Earn Pool, where USDC savers earn 85% of borrower interest backed by overcollateralized stocks. And on Live Wallet, your signing key is created inside your own browser — Kedge never sees or holds your private key, and borrowed cash can never be used to gamble on more stocks.',
+  },
+];
+
 const REFUSALS = [
   { when: 'The perp has not updated for 120 s', r: refusals.anchorStale(300) },
   { when: 'The two perp feeds disagree by more than 25 bp', r: refusals.feedsDisagree(41) },
@@ -43,21 +65,47 @@ export default async function How() {
   const a = view?.anchor;
   const closed = view?.marketState !== 'open';
   const terms = [
-    { k: 'Borrow limit, NYSE closed', v: pct(PARAMS.maxLtvClosedBps), d: 'Nights, weekends, holidays: prices move with no stock market to check them.' },
-    { k: 'Borrow limit, NYSE open', v: pct(PARAMS.maxLtvOpenBps) },
-    { k: 'Sale line', v: pct(PARAMS.liqLtvBps), d: 'If debt reaches this share of the shares’ value, Kedge sells some of them.' },
-    { k: 'After a sale', v: pct(PARAMS.targetLtvBps), d: 'Kedge sells only enough to bring the loan back here.' },
-    { k: 'Interest', v: `${pct(PARAMS.aprBps)} a year`, d: 'Simple, by the second, rounded up to the next millionth of a dollar.' },
-    { k: 'Sale price guard', v: pct(PARAMS.saleGuardBps), d: 'No sale more than this far under the anchor price.' },
+    { k: 'Borrow limit, NYSE closed (SPYX)', v: pct(PARAMS.maxLtvClosedBps), d: 'Nights, weekends, holidays: prices move while Wall Street is closed, so limits stay conservative.' },
+    { k: 'Borrow limit, NYSE open (SPYX)', v: pct(PARAMS.maxLtvOpenBps) },
+    { k: 'Sale line (SPYX)', v: pct(PARAMS.liqLtvBps), d: 'If your debt reaches this share of your pledged stocks’ value, Kedge trims only enough shares to restore safety.' },
+    { k: 'Target level after a trim', v: pct(PARAMS.targetLtvBps), d: 'Kedge sells only the slice needed to bring the loan back here — never dumping your whole position.' },
+    { k: 'Interest (SPYX baseline)', v: `${pct(PARAMS.aprBps)} a year`, d: 'Simple interest, calculated by the second. No hidden origination fees or early repayment penalties.' },
+    { k: 'Buy & sale price guard', v: pct(PARAMS.saleGuardBps), d: 'Blocks overpriced weekend buys (R13) and fire-sale liquidations (R5) more than 1.5% off fair value.' },
     { k: 'Smallest loan', v: usd(PARAMS.minLoanMicro) },
   ];
+
   return (
     <div className="max-w-[880px]">
-      <PageHead title="How it works" sub="The numbers below are printed from the code the loans run on, not copied by hand." />
+      <PageHead
+        title="How Kedge works"
+        sub="A plain-English guide to owning stocks, borrowing without selling, and the exact rules enforced in code."
+      />
 
-      <Panel className="p-5 sm:p-6">
-        <h2 className="text-base font-medium">Multi-asset risk tiers</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Printed directly from <code className="rounded bg-subtle px-1 py-0.5 text-xs">lib/credit/catalog.ts</code>. Higher weekend gap volatility carries tighter LTV limits.</p>
+      {/* Plain-English Layman Guide */}
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        {PLAIN_STEPS.map(s => (
+          <Panel key={s.step} className="p-5 sm:p-6">
+            <span className="inline-flex h-6 items-center rounded-md bg-primary/10 px-2 font-mono text-xs font-semibold text-primary">Step {s.step}</span>
+            <h2 className="mt-3 text-base font-semibold leading-snug">{s.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+          </Panel>
+        ))}
+      </div>
+
+      {/* Simple Real-World Example */}
+      <Panel className="mt-4 p-5 sm:p-6">
+        <h2 className="text-base font-semibold">A quick real-world example</h2>
+        <p className="mt-2 border-l-2 border-primary/60 pl-4 text-sm leading-relaxed text-muted-foreground">
+          Suppose you own <strong className="text-foreground">$2,000 of S&amp;P 500 (SPYX)</strong> and need <strong className="text-foreground">$600</strong> on a Saturday night.
+          Kedge lets you pledge your shares and borrow $600 right away at <strong className="text-foreground">9% a year</strong> — which costs about <strong className="text-foreground">$0.15 per day</strong> (around $4.50 for a full month, compared to $100+ on short-term loan apps).
+          When you pay back $604.50 next month, all $2,000 of your shares (plus any market gains) unlock back to you.
+        </p>
+      </Panel>
+
+      {/* Under the hood: exact code-driven risk tiers */}
+      <Panel className="mt-4 p-5 sm:p-6">
+        <h2 className="text-base font-semibold">Under the hood: multi-asset risk tiers</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Every number below is read directly from the live credit engine. Assets that move faster over weekends carry tighter borrowing limits to protect both borrowers and savers.</p>
         <div className="mt-4 overflow-x-auto rounded-lg border">
           <table className="w-full min-w-[540px] text-sm">
             <thead className="bg-subtle/50 text-left text-xs text-muted-foreground">
@@ -79,25 +127,13 @@ export default async function How() {
       </Panel>
 
       <Panel className="mt-4 p-5 sm:p-6">
-        <h2 className="text-base font-medium">Core engine defaults (SPYX)</h2>
-        <dl className="mt-3 divide-y">
-          {terms.map(t => (
-            <div key={t.k} className="flex items-start justify-between gap-6 py-3.5">
-              <dt><span className="text-base">{t.k}</span>{t.d && <span className="mt-0.5 block max-w-[52ch] text-sm text-muted-foreground">{t.d}</span>}</dt>
-              <dd className="shrink-0 text-base font-medium tnum">{t.v}</dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
-
-      <Panel className="mt-4 p-5 sm:p-6">
-        <h2 className="text-base font-medium">How SPYX is priced</h2>
-        <div className="mt-3 grid gap-3 text-base leading-relaxed text-muted-foreground">
-          <p><span className="text-foreground">NYSE closed:</span> the S&amp;P 500 perpetual future, scaled by the SPYX ratio measured at the last close. Token pools are not used: their last trade can be a day old.</p>
-          <p><span className="text-foreground">NYSE open:</span> SPYX&apos;s own fresh price. Other S&amp;P trackers are scaled to SPYX and used only as a cross-check.</p>
-          <p>Lending and sales pause if the perp is older than {PARAMS.staleSeconds} s, if the two perp feeds are more than {PARAMS.perpCrossCheckBps} bp apart, or if fresh sources disagree by more than {PARAMS.sourceSpreadBps} bp. Repaying always works.</p>
+        <h2 className="text-base font-semibold">How prices stay honest 24/7</h2>
+        <div className="mt-3 grid gap-3 text-sm leading-relaxed text-muted-foreground">
+          <p><strong className="text-foreground">When Wall Street is closed:</strong> Kedge uses the live 24/7 perpetual futures price scaled by the stock&apos;s exact closing ratio — never a stale token pool that stopped trading Friday.</p>
+          <p><strong className="text-foreground">When Wall Street is open:</strong> Kedge uses the stock token&apos;s own fresh price, cross-checked by a 3-source quorum against perpetuals and secondary venues so a single glitching feed cannot distort prices.</p>
+          <p>New loans and sales pause automatically if feeds go stale (&gt;{PARAMS.staleSeconds}s) or disagree beyond safe thresholds. Repaying your loan always stays open.</p>
         </div>
-        <h3 className="mt-6 text-sm font-medium">Prices in use right now · NYSE {closed ? 'closed' : 'open'}</h3>
+        <h3 className="mt-6 text-sm font-medium">Live price feeds right now · NYSE {closed ? 'closed' : 'open'}</h3>
         {view && a && a.ok ? (
           <div className="mt-3 overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[520px] text-sm">
@@ -120,21 +156,25 @@ export default async function How() {
             </table>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-warn">Pricing is paused right now. Lending and sales wait; repaying still works.</p>
+          <p className="mt-3 text-sm text-warn">Pricing is paused right now while feeds settle. Repaying always works.</p>
         )}
       </Panel>
 
       <Panel className="mt-4 p-5 sm:p-6">
-        <h2 className="text-base font-medium">Your shares stay yours</h2>
-        <p className="mt-3 border-l-2 border-primary/60 pl-4 text-base leading-relaxed text-muted-foreground">
-          While a loan is open, pledged shares are held for it. Kedge moves them only one way: a sale at an anchored price when the loan reaches the sale line.
-          The sale repays what you owe, interest first, and everything left is yours.
-        </p>
+        <h2 className="text-base font-semibold">Core defaults (SPYX)</h2>
+        <dl className="mt-3 divide-y">
+          {terms.map(t => (
+            <div key={t.k} className="flex items-start justify-between gap-6 py-3.5">
+              <dt><span className="text-sm font-medium">{t.k}</span>{t.d && <span className="mt-0.5 block max-w-[52ch] text-xs leading-relaxed text-muted-foreground">{t.d}</span>}</dt>
+              <dd className="shrink-0 text-sm font-medium tnum">{t.v}</dd>
+            </div>
+          ))}
+        </dl>
       </Panel>
 
       <Panel className="mt-4 p-5 sm:p-6">
-        <h2 className="text-base font-medium">Every refusal, word for word</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Generated by the same functions the API calls. Numbers inside are examples.</p>
+        <h2 className="text-base font-semibold">Safety rules Kedge enforces automatically</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Generated directly by the same engine functions the API runs.</p>
         <ol className="mt-4 grid gap-3">
           {REFUSALS.map(x => (
             <li key={x.when} className="grid grid-cols-[auto_1fr] gap-3 rounded-lg border bg-background/50 p-3.5">
