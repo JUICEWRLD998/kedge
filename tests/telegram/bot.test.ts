@@ -1,16 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { formatHelpReply, handleTelegramCommand } from '@/lib/telegram/bot';
+import { formatHelpReply, gaugeBar, handleTelegramCommand } from '@/lib/telegram/bot';
 
 describe('Kedge Sentinel Telegram bot', () => {
-  it('returns clean non-custodial help text listing all read-only commands', () => {
+  it('returns structured non-custodial help card with interactive keyboard rows', () => {
     const r = formatHelpReply();
+    expect(r.text).toContain('KEDGE SENTINEL');
+    expect(r.text).toContain('/menu');
     expect(r.text).toContain('/price NVDAX');
     expect(r.text).toContain('/pool');
-    expect(r.text).toContain('/wallet');
-    expect(r.text).toContain('/status');
-    expect(r.text).toContain('/ask');
-    expect(r.text).toContain('Non-custodial');
-    expect(r.buttons?.[0]?.text).toBe('Open Kedge');
+    expect(r.text).toContain('Zero key custody');
+    expect(r.rows?.flat().some(b => b.callback_data === 'markets')).toBe(true);
+    expect(r.rows?.flat().some(b => b.callback_data === 'pool')).toBe(true);
+  });
+
+  it('renders clean 10-block monospace gauge bars', () => {
+    expect(gaugeBar(0, 10_000)).toBe('░░░░░░░░░░');
+    expect(gaugeBar(5_000, 10_000)).toBe('█████░░░░░');
+    expect(gaugeBar(10_000, 10_000)).toBe('██████████');
   });
 
   it('rejects unsupported symbols cleanly on /price', async () => {

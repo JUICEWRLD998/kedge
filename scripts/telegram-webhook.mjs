@@ -1,7 +1,6 @@
 /**
- * One-command Telegram webhook & slash-command registration for Kedge Sentinel.
- * Run after adding TELEGRAM_BOT_TOKEN (and optional TELEGRAM_WEBHOOK_SECRET) to .env.local:
- *   node --env-file=.env.local scripts/telegram-webhook.mjs
+ * One-command Telegram webhook, slash-command menu & bot profile setup for Kedge Sentinel.
+ * Run: node --env-file=.env.local scripts/telegram-webhook.mjs
  */
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const baseUrl = (process.env.KEDGE_URL || 'https://kedge-phi.vercel.app').replace(/\/$/, '');
@@ -30,19 +29,33 @@ const webhookUrl = `${baseUrl}/api/telegram/webhook`;
 await api('setWebhook', {
   url: webhookUrl,
   ...(secret ? { secret_token: secret } : {}),
-  allowed_updates: ['message'],
+  allowed_updates: ['message', 'callback_query'],
 });
-console.log(`Webhook registered: ${webhookUrl}`);
+console.log(`Webhook registered: ${webhookUrl} (message + callback_query)`);
 
 await api('setMyCommands', {
   commands: [
-    { command: 'price', description: 'Live anchored price, pool drift & LTV (e.g. /price NVDAX)' },
+    { command: 'menu', description: 'Open the interactive Kedge Sentinel dashboard' },
+    { command: 'price', description: 'Live markets board or single ticker (e.g. /price NVDAX)' },
     { command: 'pool', description: 'Live two-sided Earn Pool TVL, utilization & APY' },
-    { command: 'status', description: 'Your linked Kedge loans, LTV & sale lines' },
+    { command: 'status', description: 'Your linked loans, LTV gauges & sale lines' },
     { command: 'wallet', description: 'Read-only Solana SPYX balance & borrow power' },
     { command: 'ask', description: 'Ask Kedge (grounded, read-only AI)' },
     { command: 'help', description: 'Show all Kedge Sentinel commands' },
   ],
 });
-console.log('Slash commands registered.');
-console.log(`\nAdd to .env.local and Vercel:\n  TELEGRAM_BOT_USERNAME=${me.username}`);
+
+await api('setMyShortDescription', {
+  short_description: '24/7 non-custodial watchtower & live price terminal for Kedge on True Markets.',
+});
+
+await api('setMyDescription', {
+  description:
+    'Kedge Sentinel is the 24/7 non-custodial watchtower for Kedge.\n\n' +
+    '• Live perp-anchored prices & weekend pool drift across 12 tokenized US stocks & gold\n' +
+    '• Automatic 5-minute margin alerts before your loan hits its sale line\n' +
+    '• Live two-sided Earn Pool TVL, utilization & saver APY\n' +
+    '• Zero key custody — Sentinel never holds keys or executes trades in chat.',
+});
+
+console.log('Slash commands, short description, and profile description updated.');

@@ -37,8 +37,15 @@ export async function POST(req: Request) {
   if (body?.test) {
     if (!existing?.chatId) return Response.json({ ok: false, message: 'Link Telegram first before sending a test alert.' }, { status: 400 });
     const res = await sendTelegramMessage(existing.chatId, {
-      text: '<b>Kedge Sentinel Test Alert</b>\nYour 5-minute risk alerts are active. You will be notified if any open loan enters Watch or triggers a sale.',
-      buttons: [{ text: 'Open Kedge', url: process.env.KEDGE_URL ?? 'https://kedge-phi.vercel.app' }],
+      text: [
+        '<b>● KEDGE SENTINEL TEST ALERT</b>',
+        '────────────────────────',
+        'Your 5-minute risk alerts are active. You will be notified immediately if any open loan enters <b>Watch</b> or triggers a sale.',
+      ].join('\n'),
+      rows: [
+        [{ text: 'Open Kedge App ↗', url: process.env.KEDGE_URL ?? 'https://kedge-phi.vercel.app' }],
+        [{ text: 'View My Loans', callback_data: 'status' }, { text: 'Markets', callback_data: 'markets' }],
+      ],
     });
     return res.ok ? Response.json({ ok: true }) : Response.json({ ok: false, message: res.error ?? 'Could not send Telegram alert.' }, { status: 502 });
   }

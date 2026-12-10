@@ -1,11 +1,16 @@
-import { handleTelegramCommand, sendTelegramMessage } from '@/lib/telegram/bot';
+import {
+  answerCallback,
+  editTelegramMessage,
+  handleTelegramCallback,
+  handleTelegramCommand,
+  sendTelegramMessage,
+} from '@/lib/telegram/bot';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/telegram/webhook
- * Receives Telegram Bot API updates. Verifies X-Telegram-Bot-Api-Secret-Token if TELEGRAM_WEBHOOK_SECRET is configured.
- * Always returns 200 so Telegram does not retry endlessly on user errors.
+ * Handles both slash commands (`message`) and interactive inline keyboard taps (`callback_query`).
  */
 export async function POST(req: Request) {
   const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -17,6 +22,24 @@ export async function POST(req: Request) {
   let update: any;
   try { update = await req.json(); } catch { return Response.json({ ok: true }); }
 
+  // 1. Inline keyboard button taps -> edit message cleanly in place
+  const cb = update?.callback_query;
+  if (cb?.id && cb?.data && cb?.message?.chat?.id != null) {
+    const chatId = String(cb.message.chat.id);
+    const messageId = Number(cb.message.message_id);
+    try {
+      const [reply] = await Promise.all([
+        handleTelegramCallback({ chatId, data: String(cb.data) }),
+        answerCallback(String(cb.id)),
+      ]);
+      await editTelegramMessage(chatId, messageId, reply);
+    } catch (e) {
+      console.error('[telegram-callback]', e);
+    }
+    return Response.json({ ok: true });
+  }
+
+  // 2. Slash commands & text messages
   const msg = update?.message;
   const chatId = msg?.chat?.id != null ? String(msg.chat.id) : null;
   const text = typeof msg?.text === 'string' ? msg.text : '';
