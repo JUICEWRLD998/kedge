@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Layers, TrendingUp } from 'lucide-react';
+import { ArrowRight, Layers, TrendingUp } from 'lucide-react';
 import NumberFlow from '@number-flow/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
@@ -18,16 +18,16 @@ import { HealthRail } from './HealthRail';
 const QUICK = [0.25, 0.5, 0.75, 1] as const;
 
 export function Borrow() {
-  const { data, borrow } = usePaper();
+  const { data, status, create, refresh, borrow } = usePaper();
   const router = useRouter();
   const [symbol, setSymbol] = useState<string>('SPYX');
   const [raw, setRaw] = useState('');
   const [pledgeMode, setPledgeMode] = useState<'smart' | 'all'>('smart');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [openingAcc, setOpeningAcc] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
 
-  // Pick up ?amount= and ?symbol= from Ask Kedge or Home links
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
     const a = sp.get('amount');
@@ -41,7 +41,6 @@ export function Borrow() {
     return data.holdings.filter(h => h.creditEligible && shares(h.freeUnits) > 0);
   }, [data?.holdings]);
 
-  // Default to the first available credit-eligible holding if current symbol has 0 free shares
   useEffect(() => {
     if (!eligibleHoldings.length) return;
     if (!eligibleHoldings.some(h => h.symbol === symbol)) {
@@ -77,12 +76,51 @@ export function Borrow() {
     };
   }, [data, eligibleHoldings, symbol]);
 
+  if (status === 'none') {
+    const startNow = async () => {
+      setOpeningAcc(true);
+      const r = await create(5000, 'balanced');
+      setOpeningAcc(false);
+      if (!r.ok) toast.error(r.message);
+      else toast.success('Paper portfolio opened ($5,000)');
+    };
+    return (
+      <div className="max-w-2xl">
+        <PageHead title="Borrow" sub="Borrow USDC against tokenized US stocks and gold without selling them." />
+        <Panel className="flex flex-col items-start gap-4 p-6 sm:p-8">
+          <div className="grid size-10 place-items-center rounded-lg border bg-raised"><Layers className="size-4 text-primary" /></div>
+          <div>
+            <h2 className="text-lg font-semibold">Open a paper portfolio to borrow</h2>
+            <p className="mt-1.5 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
+              Start in one click with a balanced $5,000 sandbox portfolio (`SPYX`, `NVDAX`, `GLDX`, and USDC) at live True Markets prices — no sign-up or wallet needed.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Button onClick={startNow} disabled={openingAcc} className="h-10 active:scale-[0.98]">
+              {openingAcc ? 'Opening…' : 'Start with $5,000 portfolio'}{!openingAcc && <ArrowRight className="size-4" />}
+            </Button>
+            <Button asChild variant="secondary" className="h-10"><Link href="/live">Use Live Wallet</Link></Button>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="max-w-2xl">
+        <PageHead title="Borrow" sub="Choose which stock and how many shares to pledge." />
+        <Notice tone="bad">Could not load your account right now. Check your connection and try again.</Notice>
+        <Button variant="secondary" onClick={() => refresh()} className="mt-4">Try again</Button>
+      </div>
+    );
+  }
+
   if (!data || !t) return (
     <div aria-busy><Skeleton className="mb-6 h-8 w-40" /><div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]"><Skeleton className="h-[430px] rounded-xl" /><Skeleton className="h-[430px] rounded-xl" /></div></div>
   );
 
   const amt = Math.max(0, Number(raw.replace(/[^0-9.]/g, '')) || 0);
-  // Smart pledge: pledge just enough shares so LTV stays cleanly below the max limit (with a 1% rounding buffer), leaving leftover shares free!
   const minPledgeShares = t.price > 0 && t.limitBps > 0 && amt > 0
     ? Math.min(t.free, (amt / ((t.limitBps / 10_000) * t.price)) * 1.01)
     : t.free;
@@ -113,15 +151,15 @@ export function Borrow() {
   if (t.free <= 0) {
     const first = data.loans.find(l => l.status === 'open');
     return (
-      <div>
+      <div className="max-w-2xl">
         <PageHead title="Borrow" sub="Pledge any eligible stock, get USDC funded by the Earn Pool, repay any time." />
         <Panel className="flex flex-col items-start gap-4 p-6 sm:p-8">
           <div className="grid size-10 place-items-center rounded-lg border bg-raised"><Layers className="size-4 text-muted-foreground" /></div>
           <div>
             <h2 className="text-lg font-medium">No free credit-eligible shares</h2>
-            <p className="mt-1 max-w-[54ch] text-base text-muted-foreground">Buy SPYX, NVDAX, AAPLX, GLDX, or TSLAX in Markets — or repay an open loan to release pledged shares.</p>
+            <p className="mt-1 max-w-[54ch] text-sm leading-relaxed text-muted-foreground">Buy SPYX, NVDAX, AAPLX, GLDX, or TSLAX in Markets — or repay an open loan to release pledged shares.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild><Link href="/markets"><TrendingUp className="size-4" />Buy stocks</Link></Button>
             {first && <Button asChild variant="secondary"><Link href={`/loans/${first.id}`}>Go to your loan</Link></Button>}
           </div>
@@ -142,7 +180,7 @@ export function Borrow() {
               className={cn('flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors',
                 h.symbol === t.symbol ? 'border-primary/70 bg-primary/10 text-foreground' : 'bg-card text-muted-foreground hover:text-foreground')}>
               <span className="font-semibold">{h.symbol}</span>
-              <span className="text-xs tnum">{usdFloor(micro(h.borrowPowerMicro))} limit · {h.maxLtvBps / 100}%</span>
+              <span className="text-xs tnum">{usdFloor(micro(h.borrowPowerMicro))} · {h.maxLtvBps / 100}%</span>
             </button>
           ))}
         </div>
@@ -150,7 +188,7 @@ export function Borrow() {
 
       <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr] lg:gap-5">
         <Panel className="p-5 sm:p-7">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="amount" className="text-sm text-muted-foreground">Amount to borrow against {t.symbol}</label>
             <span className="rounded-full bg-subtle px-2.5 py-0.5 text-2xs font-medium text-muted-foreground">{t.tierLabel}</span>
           </div>
@@ -177,19 +215,18 @@ export function Borrow() {
             ))}
           </div>
 
-          {/* Partial-pledge choice */}
           <div className="mt-6 rounded-lg border bg-background/60 p-3.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-medium">Collateral pledge</span>
               <div className="flex gap-1 rounded-md bg-subtle p-0.5 text-xs">
-                <button onClick={() => setPledgeMode('smart')} className={cn('rounded px-2 py-1 transition-colors', pledgeMode === 'smart' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground')}>Smart pledge</button>
-                <button onClick={() => setPledgeMode('all')} className={cn('rounded px-2 py-1 transition-colors', pledgeMode === 'all' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground')}>All free shares</button>
+                <button onClick={() => setPledgeMode('smart')} className={cn('rounded px-2.5 py-1 transition-colors', pledgeMode === 'smart' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground')}>Smart pledge</button>
+                <button onClick={() => setPledgeMode('all')} className={cn('rounded px-2.5 py-1 transition-colors', pledgeMode === 'all' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground')}>All free shares</button>
               </div>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground tnum">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground tnum">
               {pledgeMode === 'smart'
-                ? <>Pledges <span className="text-foreground font-medium">{pledgedShares.toFixed(4)} {t.symbol}</span> and keeps <span className="text-foreground font-medium">{leftoverShares.toFixed(4)} {t.symbol}</span> free to trade or back another loan.</>
-                : <>Pledges all <span className="text-foreground font-medium">{t.free.toFixed(4)} {t.symbol}</span> for the lowest possible LTV and widest drop cushion.</>}
+                ? <>Pledges <span className="font-medium text-foreground">{pledgedShares.toFixed(4)} {t.symbol}</span> and keeps <span className="font-medium text-foreground">{leftoverShares.toFixed(4)} {t.symbol}</span> free to trade or back another loan.</>
+                : <>Pledges all <span className="font-medium text-foreground">{t.free.toFixed(4)} {t.symbol}</span> for the lowest possible LTV and widest drop cushion.</>}
             </p>
           </div>
 

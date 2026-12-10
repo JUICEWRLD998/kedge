@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ExternalLink, Send } from 'lucide-react';
+import { Check, Copy, ExternalLink, RefreshCw, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ds/dialog';
@@ -24,7 +24,15 @@ type TgState = {
 };
 
 function Row({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
-  return <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div className="min-w-0 max-w-[48ch]"><p className="text-base font-medium">{title}</p><p className="mt-0.5 text-sm text-muted-foreground">{sub}</p></div>{children}</div>;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+      <div className="min-w-0 max-w-[46ch]">
+        <p className="text-base font-medium">{title}</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{sub}</p>
+      </div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
 }
 
 export function Settings() {
@@ -36,6 +44,7 @@ export function Settings() {
   const [busy, setBusy] = useState(false);
   const [tg, setTg] = useState<TgState | null>(null);
   const [tgBusy, setTgBusy] = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(false);
 
   const loadTg = useCallback(async () => {
     if (status !== 'ready') return;
@@ -62,7 +71,7 @@ export function Settings() {
         if (j?.ok) {
           setTg(j);
           await refresh();
-          toast.success('Connected to @kedgesentinel_bot!', { description: '5-minute risk alerts and /status are now active.' });
+          toast.success('Connected to @kedgesentinel_bot', { description: '5-minute risk alerts and /status are now active.' });
         } else {
           toast.error(j?.message ?? 'Could not connect Telegram.');
         }
@@ -79,23 +88,22 @@ export function Settings() {
     else toast.error(r.message);
   };
 
-  const connectTg = async () => {
-    setTgBusy(true);
-    try {
-      const r = await fetch('/api/telegram/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
-      const j = await r.json();
-      if (!r.ok || !j.ok) { toast.error(j.message ?? 'Could not generate link.'); return; }
-      setTg(j);
-      if (j.deepLink) {
-        window.open(j.deepLink, '_blank', 'noopener');
-        toast.success('Opened Telegram — press Start in the bot chat to finish linking.');
-      } else if (j.linkCode) {
-        navigator.clipboard?.writeText(`/start ${j.linkCode}`).catch(() => {});
-        toast.info(`Copied "/start ${j.linkCode}" — paste it into your Kedge Sentinel Telegram bot.`);
-      }
-    } finally {
-      setTgBusy(false);
-    }
+  const openAndLink = async () => {
+    setBusy(true);
+    const r = await create(5000, 'balanced');
+    setBusy(false);
+    if (r.ok) {
+      await loadTg();
+      toast.success('Paper account opened — tap Open Telegram below to link.');
+    } else toast.error(r.message);
+  };
+
+  const copyCommand = () => {
+    if (!tg?.linkCode) return;
+    navigator.clipboard.writeText(`/start ${tg.linkCode}`);
+    setCopiedCmd(true);
+    toast.success('Copied link command — paste it in @kedgesentinel_bot');
+    setTimeout(() => setCopiedCmd(false), 1800);
   };
 
   const testTg = async () => {
@@ -120,8 +128,15 @@ export function Settings() {
 
   return (
     <div className="max-w-2xl">
-      <PageHead title="Settings" />
-      {status === 'none' && <div className="mb-4"><Notice tone="info">Open a paper account first. <Link href="/" className="font-medium underline">Go to Home</Link></Notice></div>}
+      <PageHead title="Settings" sub="Appearance, Telegram watchtower alerts, and sandbox account controls." />
+      {status === 'none' && (
+        <div className="mb-4">
+          <Notice tone="info">
+            No paper account in this browser yet.{' '}
+            <button onClick={openAndLink} disabled={busy} className="font-medium underline">Open a $5,000 portfolio</button> or <Link href="/" className="font-medium underline">go to Home</Link>.
+          </Notice>
+        </div>
+      )}
       <Panel className="divide-y">
         <Row title="Appearance" sub="Light or dark. Remembered on this device.">
           <div role="radiogroup" aria-label="Theme" className="flex rounded-lg border p-0.5">
@@ -131,35 +146,62 @@ export function Settings() {
           </div>
         </Row>
 
-        <Row
-          title="Telegram Sentinel alerts"
-          sub={
-            tg?.linked
-              ? `Connected${tg.telegramUsername ? ` as @${tg.telegramUsername}` : ''}. Sends read-only risk warnings when a loan nears its sale line.`
-              : 'Get instant 24/7 Telegram margin warnings and run /price, /pool, /status, and /ask commands. Non-custodial — never touches keys.'
-          }
-        >
-          {status !== 'ready' ? (
-            <span className="text-xs text-muted-foreground">Open account first</span>
-          ) : tg?.linked ? (
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="secondary" onClick={testTg} disabled={tgBusy}><Send className="size-3.5" />Test alert</Button>
-              <Button size="sm" variant="ghost" onClick={disconnectTg} disabled={tgBusy}>Disconnect</Button>
+        <div className="px-5 py-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0 max-w-[46ch]">
+              <div className="flex items-center gap-2">
+                <p className="text-base font-medium">Telegram Sentinel alerts</p>
+                {tg?.linked && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-good/15 px-2 py-0.5 text-2xs font-medium text-good">
+                    <span className="size-1.5 rounded-full bg-good" />Connected
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                {tg?.linked
+                  ? `Linked${tg.telegramUsername ? ` as @${tg.telegramUsername}` : ''}. Sends 5-minute risk warnings when any loan nears its sale line.`
+                  : 'Connect @kedgesentinel_bot for 24/7 margin alerts, /price, /pool, /status, and /ask. Non-custodial — never touches keys.'}
+              </p>
             </div>
-          ) : (
-            <div className="flex flex-col items-end gap-1.5">
-              <Button size="sm" onClick={connectTg} disabled={tgBusy}>
-                {tgBusy ? 'Preparing…' : 'Connect Telegram'}<ExternalLink className="size-3.5" />
-              </Button>
-              {tg?.linkCode && !tg.deepLink && (
-                <span className="font-mono text-2xs text-muted-foreground">/start {tg.linkCode}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {status !== 'ready' ? (
+                <Button size="sm" onClick={openAndLink} disabled={busy}>Open account first</Button>
+              ) : tg?.linked ? (
+                <>
+                  <Button size="sm" variant="secondary" onClick={testTg} disabled={tgBusy}><Send className="size-3.5" />Test alert</Button>
+                  <Button size="sm" variant="ghost" onClick={disconnectTg} disabled={tgBusy}>Disconnect</Button>
+                </>
+              ) : tg?.deepLink ? (
+                <>
+                  {/* Native <a> tag so mobile browsers & Safari NEVER block it as an async popup */}
+                  <Button asChild size="sm">
+                    <a href={tg.deepLink} target="_blank" rel="noopener noreferrer">Open Telegram<ExternalLink className="size-3.5" /></a>
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={loadTg} disabled={tgBusy} title="Check if linked">
+                    <RefreshCw className={cn('size-3.5', tgBusy && 'animate-spin')} />Check
+                  </Button>
+                </>
+              ) : (
+                <Button size="sm" variant="secondary" onClick={loadTg} disabled={tgBusy}>Prepare link</Button>
               )}
             </div>
-          )}
-        </Row>
+          </div>
 
-        <Row title="Start over" sub="Opens a new balanced paper account (SPYX + NVDAX + GLDX + cash). Your current loans and history are left behind.">
-          <div className="flex items-center gap-2">
+          {status === 'ready' && !tg?.linked && tg?.linkCode && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background/60 px-3 py-2 text-xs">
+              <span className="text-muted-foreground">
+                Or paste in <span className="text-foreground font-medium">@kedgesentinel_bot</span>:{' '}
+                <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-foreground">/start {tg.linkCode}</code>
+              </span>
+              <button onClick={copyCommand} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                {copiedCmd ? <><Check className="size-3" />Copied</> : <><Copy className="size-3" />Copy</>}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <Row title="Start over" sub="Opens a fresh balanced paper portfolio (SPYX, NVDAX, GLDX, and USDC cash).">
+          <div className="flex flex-wrap items-center gap-2">
             <div role="radiogroup" aria-label="Starting balance" className="flex rounded-lg border p-0.5">
               {STARTS.map(v => (
                 <button key={v} role="radio" aria-checked={start === v} onClick={() => setStart(v)} className={cn('h-8 rounded-md px-3 text-sm tnum text-muted-foreground transition-colors', start === v && 'bg-subtle text-foreground')}>{usd(v, 0)}</button>
@@ -170,8 +212,8 @@ export function Settings() {
         </Row>
 
         <Row title="Live Wallet" sub="Create a real non-custodial Solana wallet and buy tokenized stocks on mainnet."><Link href="/live" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
-        <Row title="Statements" sub="Monthly summaries and a CSV of every event."><Link href="/statements" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
-        <Row title="Check a wallet" sub="Read the real SPYX in any Solana address. Read-only."><Link href="/wallet" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
+        <Row title="Statements" sub="Monthly summaries and a CSV export of every event."><Link href="/statements" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
+        <Row title="Check a wallet" sub="Read the real on-chain SPYX in any Solana address. Read-only."><Link href="/wallet" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
       </Panel>
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent className="max-w-sm">

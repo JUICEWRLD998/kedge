@@ -53,7 +53,7 @@ const TIERS = [
 ] as const;
 
 export function Markets() {
-  const { data, trade, ramp } = usePaper();
+  const { data, status, create, trade, ramp } = usePaper();
   const [tier, setTier] = useState<string>('all');
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(true);
@@ -65,6 +65,7 @@ export function Markets() {
   const [quote, setQuote] = useState<QuotePreview | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [openingAcc, setOpeningAcc] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [onrampBusy, setOnrampBusy] = useState(false);
 
@@ -356,10 +357,25 @@ export function Markets() {
               {err && <Notice tone="bad">{err}</Notice>}
 
               <DialogFooter className="gap-2">
-                <Button variant="ghost" onClick={() => setSelected(null)} disabled={busy}>Cancel</Button>
-                <Button onClick={() => executeTrade(false)} disabled={busy || quoting || !Number(raw)} className="active:scale-[0.98]">
-                  {busy ? 'Executing…' : side === 'buy' ? `Buy ${selected.symbol}` : `Sell ${selected.symbol}`}
-                </Button>
+                <Button variant="ghost" onClick={() => setSelected(null)} disabled={busy || openingAcc}>Cancel</Button>
+                {status === 'none' ? (
+                  <Button
+                    disabled={openingAcc}
+                    onClick={async () => {
+                      setOpeningAcc(true);
+                      const r = await create(5000, 'balanced');
+                      setOpeningAcc(false);
+                      if (r.ok) toast.success('Paper portfolio opened ($5,000, incl. $500 USDC). You can trade now.');
+                      else toast.error(r.message);
+                    }}
+                  >
+                    {openingAcc ? 'Opening…' : 'Open $5,000 account to trade'}
+                  </Button>
+                ) : (
+                  <Button onClick={() => executeTrade(false)} disabled={busy || quoting || !Number(raw)} className="active:scale-[0.98]">
+                    {busy ? 'Executing…' : side === 'buy' ? `Buy ${selected.symbol}` : `Sell ${selected.symbol}`}
+                  </Button>
+                )}
               </DialogFooter>
             </>
           )}

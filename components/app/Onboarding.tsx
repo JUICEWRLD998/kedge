@@ -19,10 +19,10 @@ const MODES = [
 ] as const;
 
 const POINTS = [
-  { icon: Lock, t: 'Buy real stocks, never forced to sell', d: 'Own SPYX, NVDAX, AAPLX, GLDX, TSLAX & 2,000+ stocks with Anchored Price Protection.' },
-  { icon: Clock3, t: 'Risk-tiered cash in seconds, 24/7', d: 'Pledge only the shares you want, borrow USDC anytime, or cash out via Gateway ramps.' },
-  { icon: LineChart, t: 'Priced from 24/7 perps, not stale pools', d: 'When NYSE is closed, every loan and buy quote is checked against live True Markets & Hyperliquid perps.' },
-  { icon: PiggyBank, t: 'Two-sided Earn Pool', d: 'USDC savers earn 85% of borrower interest, backed by overcollateralized stock positions.' },
+  { icon: Lock, t: 'Anchored Buy Protection (R13)', d: 'Buy SPYX, NVDAX, AAPLX, GLDX, TSLAX & 2,000+ stocks with live 24/7 perpetual price guards.' },
+  { icon: Clock3, t: 'Smart-Pledge Credit, 24/7', d: 'Lock only the shares needed for a loan, keep the rest free, and cash out via Gateway ramps.' },
+  { icon: LineChart, t: 'Dual-Venue Perp Pricing', d: 'When NYSE is closed, every loan and buy quote checks live True Markets & Hyperliquid perps.' },
+  { icon: PiggyBank, t: 'Two-Sided Earn Pool', d: 'USDC savers earn 85% of borrower interest, backed by overcollateralized stock positions.' },
 ];
 
 export function Onboarding() {

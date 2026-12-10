@@ -14,7 +14,13 @@ const isConfigured = () => Boolean(process.env.TELEGRAM_BOT_TOKEN);
 export async function GET(req: Request) {
   const id = accountIdFrom(req);
   if (!id) return Response.json({ ok: false, message: 'Open a paper account first.' }, { status: 401 });
-  const [row] = await db().select().from(schema.telegramLinks).where(eq(schema.telegramLinks.accountId, id)).limit(1);
+  let [row] = await db().select().from(schema.telegramLinks).where(eq(schema.telegramLinks.accountId, id)).limit(1);
+  // Pre-generate linkCode on read so the Settings UI renders a native <a href={deepLink}> button that browsers never block as a popup!
+  if (!row) {
+    const code = randomBytes(6).toString('hex');
+    await db().insert(schema.telegramLinks).values({ accountId: id, linkCode: code }).onConflictDoNothing();
+    [row] = await db().select().from(schema.telegramLinks).where(eq(schema.telegramLinks.accountId, id)).limit(1);
+  }
   const username = botUser();
   return Response.json({
     ok: true,

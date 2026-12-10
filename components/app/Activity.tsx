@@ -1,5 +1,9 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ds/button';
 import { Skeleton } from '@/components/ds/skeleton';
 import { cn } from '@/lib/utils';
 import { dayLabel } from '@/lib/app/fmt';
@@ -10,15 +14,40 @@ import { EventRow } from './EventRow';
 
 const FILTERS: { id: string; label: string; kinds: PaperEvent['kind'][] | null }[] = [
   { id: 'all', label: 'All', kinds: null },
+  { id: 'trades', label: 'Trades', kinds: ['buy', 'sell'] },
   { id: 'loans', label: 'Loans', kinds: ['borrow', 'add_collateral', 'release'] },
+  { id: 'earn', label: 'Earn', kinds: ['earn_deposit', 'earn_withdraw'] },
   { id: 'repay', label: 'Repayments', kinds: ['repay'] },
-  { id: 'sales', label: 'Sales', kinds: ['sale'] },
+  { id: 'sales', label: 'Liquidations', kinds: ['sale'] },
   { id: 'refused', label: 'Refused', kinds: ['refused'] },
 ];
 
 export function Activity() {
-  const { data } = usePaper();
+  const { data, status, create } = usePaper();
   const [f, setF] = useState('all');
+  const [opening, setOpening] = useState(false);
+
+  if (status === 'none') {
+    return (
+      <div className="max-w-2xl">
+        <PageHead title="Activity" sub="Every trade, loan, Earn Pool move, and refusal recorded on your account." />
+        <Panel className="p-6">
+          <p className="text-base font-medium">No paper account yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Open a paper portfolio to start trading, borrowing, and seeing live receipts here.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button disabled={opening} onClick={async () => {
+              setOpening(true);
+              const r = await create(5000, 'balanced');
+              setOpening(false);
+              if (!r.ok) toast.error(r.message);
+            }}>{opening ? 'Opening…' : 'Open $5,000 portfolio'}{!opening && <ArrowRight className="size-4" />}</Button>
+            <Button asChild variant="secondary"><Link href="/">Go to Home</Link></Button>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
+
   if (!data) return (
     <div aria-busy><Skeleton className="mb-6 h-8 w-40" /><div className="mb-4 flex gap-1.5">{[56, 64, 96, 56, 72].map(w => <Skeleton key={w} className="h-8 rounded-full" style={{ width: w }} />)}</div><Skeleton className="h-[360px] rounded-xl" /></div>
   );
@@ -32,7 +61,7 @@ export function Activity() {
   }
   return (
     <div>
-      <PageHead title="Activity" sub="Everything that happened in your paper account, including what Kedge refused." />
+      <PageHead title="Activity" sub="Every trade, loan, Earn deposit, and refusal recorded on your account." />
       <div role="tablist" aria-label="Filter" className="-mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {FILTERS.map(x => (
           <button key={x.id} role="tab" aria-selected={f === x.id} onClick={() => setF(x.id)}

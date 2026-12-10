@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CATALOG } from '@/lib/credit/catalog';
 import { PARAMS } from '@/lib/credit/params';
 import { refusals } from '@/lib/credit/refusals';
 import { sharedAnchor, type AnchorView } from '@/lib/price/service';
@@ -13,13 +14,16 @@ const usd = (micro: bigint) => `$${(Number(micro) / 1e6).toFixed(2)}`;
 
 // Every refusal, rendered by the production function with example inputs.
 const REFUSALS = [
-  { when: 'The S&P perp has not updated for 120 s', r: refusals.anchorStale(300) },
+  { when: 'The perp has not updated for 120 s', r: refusals.anchorStale(300) },
   { when: 'The two perp feeds disagree by more than 25 bp', r: refusals.feedsDisagree(41) },
-  { when: 'Fresh price sources disagree by more than 50 bp', r: refusals.sourcesDisagree(80) },
-  { when: 'More than 35% while NYSE is closed', r: refusals.overLimitClosed(1_750_000_000n, 2_000_000_000n) },
-  { when: 'More than 50% while NYSE is open', r: refusals.overLimitOpen(2_500_000_000n, 2_800_000_000n) },
+  { when: 'Primary price sources disagree by more than 50 bp', r: refusals.sourcesDisagree(80) },
+  { when: 'More than the closed-market LTV limit', r: refusals.overLimitClosed(1_750_000_000n, 2_000_000_000n) },
+  { when: 'More than the open-market LTV limit', r: refusals.overLimitOpen(2_500_000_000n, 2_800_000_000n) },
   { when: 'The best sale price is more than 1.5% under the anchor', r: refusals.fireSale('1.4', 312n) },
+  { when: 'Trying to buy stocks with borrowed USDC', r: refusals.noLeverage(500_000_000n) },
   { when: 'A loan under the minimum', r: refusals.belowMin() },
+  { when: 'The two-sided Earn Pool lacks available USDC', r: refusals.poolShort(120_000_000n) },
+  { when: 'A buy quote exceeds the live perp anchor by more than 1.5%', r: refusals.buyPriceGuard('NVDAX', 415n) },
 ];
 
 const NAMES: Record<string, string> = {
@@ -52,7 +56,30 @@ export default async function How() {
       <PageHead title="How it works" sub="The numbers below are printed from the code the loans run on, not copied by hand." />
 
       <Panel className="p-5 sm:p-6">
-        <h2 className="text-base font-medium">Terms</h2>
+        <h2 className="text-base font-medium">Multi-asset risk tiers</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Printed directly from <code className="rounded bg-subtle px-1 py-0.5 text-xs">lib/credit/catalog.ts</code>. Higher weekend gap volatility carries tighter LTV limits.</p>
+        <div className="mt-4 overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[540px] text-sm">
+            <thead className="bg-subtle/50 text-left text-xs text-muted-foreground">
+              <tr><th className="px-3.5 py-2.5 font-medium">Asset</th><th className="px-3.5 py-2.5 font-medium">Tier</th><th className="px-3.5 py-2.5 text-right font-medium">Open / Closed LTV</th><th className="px-3.5 py-2.5 text-right font-medium">Sale Line</th><th className="px-3.5 py-2.5 text-right font-medium">APR</th></tr>
+            </thead>
+            <tbody className="divide-y">
+              {CATALOG.map(c => (
+                <tr key={c.symbol}>
+                  <td className="px-3.5 py-2.5 font-medium">{c.symbol} <span className="font-normal text-muted-foreground">· {c.ticker}</span></td>
+                  <td className="px-3.5 py-2.5 text-xs text-muted-foreground">{c.tierLabel}</td>
+                  <td className="px-3.5 py-2.5 text-right tnum">{pct(c.risk.maxLtvOpenBps)} / {c.risk.maxLtvClosedBps > 0 ? pct(c.risk.maxLtvClosedBps) : 'Open only'}</td>
+                  <td className="px-3.5 py-2.5 text-right tnum">{pct(c.risk.liqLtvBps)}</td>
+                  <td className="px-3.5 py-2.5 text-right tnum">{pct(c.risk.aprBps)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+
+      <Panel className="mt-4 p-5 sm:p-6">
+        <h2 className="text-base font-medium">Core engine defaults (SPYX)</h2>
         <dl className="mt-3 divide-y">
           {terms.map(t => (
             <div key={t.k} className="flex items-start justify-between gap-6 py-3.5">
