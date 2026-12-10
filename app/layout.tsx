@@ -10,8 +10,8 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'sw
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'Kedge: cash against your S&P 500 shares', template: '%s · Kedge' },
-  description: 'Borrow dollars against tokenized S&P 500 shares without selling them. Priced live from True Markets.',
+  title: { default: 'Kedge — Own US stocks, borrow cash without selling', template: '%s · Kedge' },
+  description: 'Buy tokenized US stocks, gold, and T-bills with Anchored Price Protection, borrow USDC without selling, or earn yield funding loans on True Markets.',
 };
 export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#0d0f12' }, { media: '(prefers-color-scheme: light)', color: '#fafafa' }], width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
