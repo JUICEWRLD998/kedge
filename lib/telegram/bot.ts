@@ -1,3 +1,4 @@
+import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
 import { eq, isNotNull } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import { CATALOG, CREDIT_SYMBOLS, DEFAULT_SYMBOL, getCatalogAsset } from '@/lib/credit/catalog';
@@ -11,6 +12,45 @@ import { ask } from '@/lib/ai/ask';
 
 const APP_URL = () => (process.env.KEDGE_URL ?? 'https://kedge-phi.vercel.app').replace(/\/$/, '');
 const BOT_TOKEN = () => process.env.TELEGRAM_BOT_TOKEN ?? '';
+
+const tgKey = () => {
+  const m = process.env.KEDGE_MASTER_SECRET;
+  if (!m || m.length < 32) throw new Error('KEDGE_MASTER_SECRET is not set');
+  return Buffer.from(hkdfSync('sha256', Buffer.from(m, 'hex'), 'kedge-v1', 'kedge/telegram-connect', 32));
+};
+
+/** Signed 1-tap connect token so a user can link from Telegram -> Web App in one tap without typing codes. Valid 15 min. */
+export function signTelegramConnectToken(chatId: string, username?: string, nowMs = Date.now()): string {
+  const exp = Math.floor(nowMs / 1000) + 900;
+  const payload = Buffer.from(JSON.stringify({ c: chatId, u: username ?? '', e: exp })).toString('base64url');
+  const sig = createHmac('sha256', tgKey()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyTelegramConnectToken(token: string, nowMs = Date.now()): { chatId: string; username?: string } | null {
+  const i = token.lastIndexOf('.');
+  if (i < 1) return null;
+  const payload = token.slice(0, i);
+  const sig = Buffer.from(token.slice(i + 1));
+  const want = Buffer.from(createHmac('sha256', tgKey()).update(payload).digest('base64url'));
+  if (sig.length !== want.length || !timingSafeEqual(sig, want)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (typeof parsed?.c !== 'string' || !parsed.c || typeof parsed?.e !== 'number') return null;
+    if (Math.floor(nowMs / 1000) > parsed.e) return null;
+    return { chatId: parsed.c, username: typeof parsed.u === 'string' && parsed.u ? parsed.u : undefined };
+  } catch {
+    return null;
+  }
+}
+
+const oneTapConnectUrl = (chatId: string, username?: string) => {
+  try {
+    return `${APP_URL()}/settings?tg_connect=${encodeURIComponent(signTelegramConnectToken(chatId, username))}`;
+  } catch {
+    return `${APP_URL()}/settings`;
+  }
+};
 
 export type InlineButton = { text: string; url?: string; callback_data?: string };
 export type BotReply = { text: string; rows?: InlineButton[][] };
@@ -119,7 +159,7 @@ export function formatHelpReply(): BotReply {
 }
 
 /** Interactive Home Dashboard card with live NYSE status, SPYX/NVDAX/GLDX snapshot, and linked status. */
-export async function buildMenuReply(chatId: string): Promise<BotReply> {
+export async function buildMenuReply(chatId: string, username?: string): Promise<BotReply> {
   const [spyx, nvda, gld, pool, linkRow] = await Promise.all([
     sharedAnchorFor('SPYX').catch(() => null),
     sharedAnchorFor('NVDAX').catch(() => null),
@@ -153,7 +193,7 @@ export async function buildMenuReply(chatId: string): Promise<BotReply> {
       '',
       `<pre>${table}</pre>`,
       poolLine,
-      `Alerts: ${linked ? '<b>● Connected</b> (5-min risk watch active)' : '<b>○ Not linked</b> — connect in Settings'}`,
+      `Alerts: ${linked ? '<b>● Connected</b> (5-min risk watch active)' : '<b>○ Not linked</b> — tap Link Account below'}`,
     ].join('\n'),
     rows: [
       [
@@ -164,6 +204,7 @@ export async function buildMenuReply(chatId: string): Promise<BotReply> {
         { text: 'My Loans & LTV', callback_data: 'status' },
         { text: '↻ Refresh', callback_data: 'menu' },
       ],
+      ...(!linked ? [[{ text: 'Link Account (1-Tap) ↗', url: oneTapConnectUrl(chatId, username) }]] : []),
       [
         { text: 'Open Kedge App ↗', url: APP_URL() },
         { text: 'Live Wallet ↗', url: `${APP_URL()}/live` },
@@ -304,17 +345,17 @@ export async function buildPoolReply(): Promise<BotReply> {
 }
 
 /** Linked account status card with per-loan LTV gauges. */
-export async function buildStatusReply(chatId: string): Promise<BotReply> {
+export async function buildStatusReply(chatId: string, username?: string): Promise<BotReply> {
   const [link] = await db().select().from(schema.telegramLinks).where(eq(schema.telegramLinks.chatId, chatId)).limit(1);
   if (!link) {
     return {
       text: [
-        '<b>ACCOUNT NOT LINKED</b>',
+        '<b>ACCOUNT NOT LINKED YET</b>',
         '────────────────────────',
-        'Connect your Kedge account in <b>Settings → Telegram Sentinel</b> to view live loans and receive 5-minute margin alerts here.',
+        'Tap <b>Link Account (1-Tap)</b> below to connect this Telegram chat to Kedge instantly — it will automatically pair your account and turn on 5-minute risk alerts.',
       ].join('\n'),
       rows: [
-        [{ text: 'Connect in Settings ↗', url: `${APP_URL()}/settings` }],
+        [{ text: 'Link Account (1-Tap) ↗', url: oneTapConnectUrl(chatId, username) }],
         [{ text: '← Menu', callback_data: 'menu' }],
       ],
     };
@@ -365,15 +406,15 @@ export async function buildStatusReply(chatId: string): Promise<BotReply> {
 }
 
 /** Handle inline keyboard button taps (`callback_query`). */
-export async function handleTelegramCallback(input: { chatId: string; data: string }): Promise<BotReply> {
+export async function handleTelegramCallback(input: { chatId: string; username?: string; data: string }): Promise<BotReply> {
   const d = input.data.trim();
-  if (d === 'menu') return buildMenuReply(input.chatId);
+  if (d === 'menu') return buildMenuReply(input.chatId, input.username);
   if (d === 'markets') return buildMarketsReply();
   if (d === 'pool') return buildPoolReply();
-  if (d === 'status') return buildStatusReply(input.chatId);
+  if (d === 'status') return buildStatusReply(input.chatId, input.username);
   if (d === 'help') return formatHelpReply();
   if (d.startsWith('asset:')) return buildAssetReply(d.slice(6));
-  return buildMenuReply(input.chatId);
+  return buildMenuReply(input.chatId, input.username);
 }
 
 /** Command router for Telegram slash commands & text messages. */
@@ -388,7 +429,7 @@ export async function handleTelegramCommand(input: {
   const arg = rest.join(' ').trim();
 
   if (cmd === '/help') return formatHelpReply();
-  if (cmd === '/menu') return buildMenuReply(input.chatId);
+  if (cmd === '/menu') return buildMenuReply(input.chatId, input.username);
 
   if (cmd === '/start') {
     if (arg) {
@@ -413,7 +454,7 @@ export async function handleTelegramCommand(input: {
         rows: MENU_ROWS(),
       };
     }
-    return buildMenuReply(input.chatId);
+    return buildMenuReply(input.chatId, input.username);
   }
 
   if (cmd === '/price') {
@@ -422,7 +463,7 @@ export async function handleTelegramCommand(input: {
   }
 
   if (cmd === '/pool') return buildPoolReply();
-  if (cmd === '/status') return buildStatusReply(input.chatId);
+  if (cmd === '/status') return buildStatusReply(input.chatId, input.username);
 
   if (cmd === '/wallet') {
     if (!arg || !isSolanaAddress(arg)) {
@@ -468,8 +509,8 @@ export async function handleTelegramCommand(input: {
     const [link] = await db().select().from(schema.telegramLinks).where(eq(schema.telegramLinks.chatId, input.chatId)).limit(1);
     if (!link) {
       return {
-        text: 'Connect your Kedge account in <b>Settings</b> first so Ask Kedge can read your live portfolio numbers.',
-        rows: [[{ text: 'Connect in Settings ↗', url: `${APP_URL()}/settings` }, { text: '← Menu', callback_data: 'menu' }]],
+        text: 'Link your Kedge account first so Ask Kedge can read your live portfolio numbers.',
+        rows: [[{ text: 'Link Account (1-Tap) ↗', url: oneTapConnectUrl(input.chatId, input.username) }, { text: '← Menu', callback_data: 'menu' }]],
       };
     }
     try {

@@ -27,9 +27,10 @@ export async function POST(req: Request) {
   if (cb?.id && cb?.data && cb?.message?.chat?.id != null) {
     const chatId = String(cb.message.chat.id);
     const messageId = Number(cb.message.message_id);
+    const username = typeof cb?.from?.username === 'string' ? cb.from.username : undefined;
     try {
       const [reply] = await Promise.all([
-        handleTelegramCallback({ chatId, data: String(cb.data) }),
+        handleTelegramCallback({ chatId, username, data: String(cb.data) }),
         answerCallback(String(cb.id)),
       ]);
       await editTelegramMessage(chatId, messageId, reply);

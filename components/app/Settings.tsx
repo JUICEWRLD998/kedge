@@ -28,7 +28,7 @@ function Row({ title, sub, children }: { title: string; sub: string; children: R
 }
 
 export function Settings() {
-  const { data, create, status } = usePaper();
+  const { data, create, refresh, status } = usePaper();
   const theme = useTheme();
   const router = useRouter();
   const [start, setStart] = useState<number>(data?.account.startUsd ?? 5000);
@@ -44,6 +44,32 @@ export function Settings() {
   }, [status]);
 
   useEffect(() => { loadTg(); }, [loadTg]);
+
+  // 1-Tap auto-link when arriving from @kedgesentinel_bot (?tg_connect=<signed_token>)
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const token = sp.get('tg_connect');
+    if (!token) return;
+    window.history.replaceState({}, '', '/settings');
+    setTgBusy(true);
+    fetch('/api/telegram/link', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ connectToken: token }),
+    })
+      .then(r => r.json())
+      .then(async j => {
+        if (j?.ok) {
+          setTg(j);
+          await refresh();
+          toast.success('Connected to @kedgesentinel_bot!', { description: '5-minute risk alerts and /status are now active.' });
+        } else {
+          toast.error(j?.message ?? 'Could not connect Telegram.');
+        }
+      })
+      .catch(() => toast.error('Connection failed. Try again.'))
+      .finally(() => setTgBusy(false));
+  }, [refresh]);
 
   const reset = async () => {
     setBusy(true);

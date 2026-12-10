@@ -24,6 +24,12 @@ const median = (xs: bigint[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2n;
 };
 
+const spreadBps = (prices: bigint[]) => {
+  const lo = prices.reduce((a, b) => (b < a ? b : a));
+  const hi = prices.reduce((a, b) => (b > a ? b : a));
+  return lo > 0n ? ((hi - lo) * 10_000n) / lo : 10_000n;
+};
+
 export function computeAnchor(i: AnchorInput): Anchor {
   if (i.perpAgeS > PARAMS.staleSeconds) return { ok: false, code: 'R1', detail: `perp age ${i.perpAgeS}s` };
   const diff = i.perpNano > i.hlNano ? i.perpNano - i.hlNano : i.hlNano - i.perpNano;
@@ -44,18 +50,43 @@ export function computeAnchor(i: AnchorInput): Anchor {
     return false;
   });
 
-  // R11: fresh inputs (all in SPYX terms) must agree. A wide spread means one source is wrong and we cannot tell which.
-  const prices = [implied, ...fresh.map(s => s.priceNano)];
-  const lo = prices.reduce((a, b) => (b < a ? b : a));
-  const hi = prices.reduce((a, b) => (b > a ? b : a));
-  const spreadBp = ((hi - lo) * 10_000n) / lo;
-  if (spreadBp > BigInt(PARAMS.sourceSpreadBps)) return { ok: false, code: 'R11', detail: `${spreadBp} bp` };
-
   const tracker = i.tracker && fresh.includes(i.tracker) ? i.tracker : undefined;
+  const limitBp = BigInt(PARAMS.sourceSpreadBps);
+
+  // R11: Primary sources (perp-implied and the actual pledged tracker) must always agree.
+  if (tracker && spreadBps([implied, tracker.priceNano]) > limitBp) {
+    return { ok: false, code: 'R11', detail: `${spreadBps([implied, tracker.priceNano])} bp` };
+  }
+
+  // Check spread across all fresh sources; if a single secondary issuer is an outlier while >= 3 sources
+  // (including perp-implied + tracker) form a tight agreeing quorum, quarantine the outlier instead of halting.
+  let keptFresh = fresh;
+  const fullSpread = spreadBps([implied, ...fresh.map(s => s.priceNano)]);
+  if (fullSpread > limitBp) {
+    if (tracker && fresh.length >= 3) {
+      const agreeingSecondary = fresh.filter(s => s !== tracker && spreadBps([implied, tracker.priceNano, s.priceNano]) <= limitBp);
+      if (agreeingSecondary.length >= 1) {
+        // 3+ independent sources agree tightly (perp-implied + tracker + >=1 secondary) -> quarantine minority outliers
+        const keepSet = new Set<Issuer>([tracker, ...agreeingSecondary]);
+        for (const s of fresh) {
+          if (!keepSet.has(s)) {
+            const dev = spreadBps([tracker.priceNano, s.priceNano]);
+            skipped.push({ name: s.name, why: `outlier ${dev} bp` });
+          }
+        }
+        keptFresh = fresh.filter(s => keepSet.has(s));
+      } else {
+        return { ok: false, code: 'R11', detail: `${fullSpread} bp` };
+      }
+    } else {
+      return { ok: false, code: 'R11', detail: `${fullSpread} bp` };
+    }
+  }
+
   if (tracker) {
-    for (const s of fresh) if (s !== tracker) skipped.push({ name: s.name, why: 'cross-check only' });
+    for (const s of keptFresh) if (s !== tracker) skipped.push({ name: s.name, why: 'cross-check only' });
     return { ok: true, priceNano: tracker.priceNano, method: 'tracker', used: [tracker.name], skipped };
   }
-  if (!fresh.length) return { ok: true, priceNano: implied, method: 'perp', used: ['perp'], skipped };
-  return { ok: true, priceNano: median(prices), method: 'median', used: ['perp', ...fresh.map(s => s.name)], skipped };
+  if (!keptFresh.length) return { ok: true, priceNano: implied, method: 'perp', used: ['perp'], skipped };
+  return { ok: true, priceNano: median([implied, ...keptFresh.map(s => s.priceNano)]), method: 'median', used: ['perp', ...keptFresh.map(s => s.name)], skipped };
 }

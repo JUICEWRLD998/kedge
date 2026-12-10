@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CATALOG, buyGuardOk, requireCatalogAsset } from '@/lib/credit/catalog';
+import { computeAnchor } from '@/lib/credit/anchor';
 import { open, view, minSharesForLoan, startingShares, type Account, type PriceCtx } from '@/lib/paper/engine';
 import { computePoolMetrics, validateEarnDeposit, validateEarnWithdraw } from '@/lib/paper/earn';
 
@@ -119,5 +120,40 @@ describe('v3 two-sided Earn Pool & R12 liquidity coupling', () => {
     expect(validateEarnDeposit(500_000_000n, 100_000_000n).ok).toBe(true);
     expect(validateEarnWithdraw(1_000_000_000n, 400_000_000n, 500_000_000n).ok).toBe(false);
     expect(validateEarnWithdraw(1_000_000_000n, 400_000_000n, 300_000_000n).ok).toBe(true);
+  });
+});
+
+describe('v3 3-source quorum oracle resilience', () => {
+  it('quarantines a single drifting third-party wrapper (SPYON 182 bp off) when perp + SPYX + SPY-robinhood agree within 15 bp', () => {
+    const a = computeAnchor({
+      perpNano: 7_148_150_000_000n,
+      perpAgeS: 1,
+      hlNano: 7_148_150_000_000n,
+      kE12: 99_844_504_065n, // implied ~713.70
+      tracker: { name: 'SPYX', priceNano: 714_027_630_994n, ageS: 7 },
+      issuers: [
+        { name: 'SPYON', priceNano: 726_700_000_000n, ageS: 7 }, // 182 bp outlier
+        { name: 'SPY-robinhood', priceNano: 714_509_660_000n, ageS: 23 },
+      ],
+      state: 'open',
+    });
+    expect(a.ok).toBe(true);
+    if (a.ok) {
+      expect(a.priceNano).toBe(714_027_630_994n);
+      expect(a.skipped.some(s => s.name === 'SPYON' && s.why.startsWith('outlier'))).toBe(true);
+    }
+  });
+
+  it('still refuses with R11 if SPYX itself disagrees with the perp by >50 bp', () => {
+    const a = computeAnchor({
+      perpNano: 7_148_150_000_000n,
+      perpAgeS: 1,
+      hlNano: 7_148_150_000_000n,
+      kE12: 99_844_504_065n,
+      tracker: { name: 'SPYX', priceNano: 725_000_000_000n, ageS: 7 }, // >150 bp from perp-implied
+      issuers: [{ name: 'SPY-robinhood', priceNano: 714_509_660_000n, ageS: 23 }],
+      state: 'open',
+    });
+    expect(a).toMatchObject({ ok: false, code: 'R11' });
   });
 });
