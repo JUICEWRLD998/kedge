@@ -4,7 +4,8 @@
 
 Built on the True Markets Gateway API for the "Call for Builders: Build the Next Fintech App" (DevSpot #91).
 
-**Live app:** https://kedge-phi.vercel.app (no sign-up, no wallet required — start in Paper Sandbox with live prices)
+**Live app:** https://kedge-phi.vercel.app (no sign-up, no wallet required — start in Paper Sandbox with live prices, or create a real Solana wallet on `/live`)
+**Telegram watchtower:** https://t.me/kedgesentinel_bot (non-custodial alerts & read-only commands: `/price NVDAX`, `/pool`, `/wallet`, `/status`, `/ask`)
 **Test suite:** `npm install && npm test` (193 unit tests pass; 18 integration tests skip without DB/API keys)
 
 ![Kedge Home — multi-asset portfolio and unified borrowing power](docs/ui/shots-v4/02-home.png)

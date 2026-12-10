@@ -12,3 +12,5 @@ start.log
 # demo video build output
 demo/build/
 demo/film/.hyperframes/
+
+.vercel
