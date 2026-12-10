@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ExternalLink, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ds/dialog';
@@ -12,6 +13,15 @@ import { usePaper } from './store';
 import { Notice, PageHead, Panel } from './ui';
 
 const STARTS = [1000, 5000, 25000] as const;
+
+type TgState = {
+  configured: boolean;
+  botUsername: string | null;
+  linked: boolean;
+  telegramUsername: string | null;
+  linkCode: string | null;
+  deepLink: string | null;
+};
 
 function Row({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"><div className="min-w-0 max-w-[48ch]"><p className="text-base font-medium">{title}</p><p className="mt-0.5 text-sm text-muted-foreground">{sub}</p></div>{children}</div>;
@@ -24,13 +34,64 @@ export function Settings() {
   const [start, setStart] = useState<number>(data?.account.startUsd ?? 5000);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [tg, setTg] = useState<TgState | null>(null);
+  const [tgBusy, setTgBusy] = useState(false);
+
+  const loadTg = useCallback(async () => {
+    if (status !== 'ready') return;
+    const r = await fetch('/api/telegram/link', { cache: 'no-store' }).catch(() => null);
+    if (r?.ok) setTg(await r.json());
+  }, [status]);
+
+  useEffect(() => { loadTg(); }, [loadTg]);
+
   const reset = async () => {
     setBusy(true);
-    const r = await create(start);
+    const r = await create(start, 'balanced');
     setBusy(false);
-    if (r.ok) { setConfirm(false); toast.success(`New paper account with ${usd(start, 0)} of SPYX.`); router.push('/'); }
+    if (r.ok) { setConfirm(false); toast.success(`New balanced paper account with ${usd(start, 0)}.`); router.push('/'); }
     else toast.error(r.message);
   };
+
+  const connectTg = async () => {
+    setTgBusy(true);
+    try {
+      const r = await fetch('/api/telegram/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !j.ok) { toast.error(j.message ?? 'Could not generate link.'); return; }
+      setTg(j);
+      if (j.deepLink) {
+        window.open(j.deepLink, '_blank', 'noopener');
+        toast.success('Opened Telegram — press Start in the bot chat to finish linking.');
+      } else if (j.linkCode) {
+        navigator.clipboard?.writeText(`/start ${j.linkCode}`).catch(() => {});
+        toast.info(`Copied "/start ${j.linkCode}" — paste it into your Kedge Sentinel Telegram bot.`);
+      }
+    } finally {
+      setTgBusy(false);
+    }
+  };
+
+  const testTg = async () => {
+    setTgBusy(true);
+    try {
+      const r = await fetch('/api/telegram/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ test: true }) });
+      const j = await r.json();
+      if (r.ok && j.ok) toast.success('Test alert sent to your Telegram.');
+      else toast.error(j.message ?? 'Could not send test alert.');
+    } finally {
+      setTgBusy(false);
+    }
+  };
+
+  const disconnectTg = async () => {
+    setTgBusy(true);
+    await fetch('/api/telegram/link', { method: 'DELETE' });
+    await loadTg();
+    setTgBusy(false);
+    toast.info('Telegram alerts disconnected.');
+  };
+
   return (
     <div className="max-w-2xl">
       <PageHead title="Settings" />
@@ -43,7 +104,35 @@ export function Settings() {
             ))}
           </div>
         </Row>
-        <Row title="Start over" sub="Opens a new paper account with a fresh balance of SPYX. Your loans and history in this one are left behind.">
+
+        <Row
+          title="Telegram Sentinel alerts"
+          sub={
+            tg?.linked
+              ? `Connected${tg.telegramUsername ? ` as @${tg.telegramUsername}` : ''}. Sends read-only risk warnings when a loan nears its sale line.`
+              : 'Get instant 24/7 Telegram margin warnings and run /price, /pool, /status, and /ask commands. Non-custodial — never touches keys.'
+          }
+        >
+          {status !== 'ready' ? (
+            <span className="text-xs text-muted-foreground">Open account first</span>
+          ) : tg?.linked ? (
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="secondary" onClick={testTg} disabled={tgBusy}><Send className="size-3.5" />Test alert</Button>
+              <Button size="sm" variant="ghost" onClick={disconnectTg} disabled={tgBusy}>Disconnect</Button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-end gap-1.5">
+              <Button size="sm" onClick={connectTg} disabled={tgBusy}>
+                {tgBusy ? 'Preparing…' : 'Connect Telegram'}<ExternalLink className="size-3.5" />
+              </Button>
+              {tg?.linkCode && !tg.deepLink && (
+                <span className="font-mono text-2xs text-muted-foreground">/start {tg.linkCode}</span>
+              )}
+            </div>
+          )}
+        </Row>
+
+        <Row title="Start over" sub="Opens a new balanced paper account (SPYX + NVDAX + GLDX + cash). Your current loans and history are left behind.">
           <div className="flex items-center gap-2">
             <div role="radiogroup" aria-label="Starting balance" className="flex rounded-lg border p-0.5">
               {STARTS.map(v => (
@@ -53,6 +142,8 @@ export function Settings() {
             <Button variant="secondary" onClick={() => setConfirm(true)}>Reset</Button>
           </div>
         </Row>
+
+        <Row title="Live Wallet" sub="Create a real non-custodial Solana wallet and buy tokenized stocks on mainnet."><Link href="/live" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
         <Row title="Statements" sub="Monthly summaries and a CSV of every event."><Link href="/statements" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
         <Row title="Check a wallet" sub="Read the real SPYX in any Solana address. Read-only."><Link href="/wallet" className="text-sm font-medium text-primary hover:underline">Open</Link></Row>
       </Panel>

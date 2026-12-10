@@ -2,7 +2,7 @@
 
 Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same form. Last checked 2026-12-10.
 
-Run the code checks with `npm test`: 189 pass, 18 integration tests skip without a database and a True Markets key.
+Run the code checks with `npm test`: 193 pass, 18 integration tests skip without a database and a True Markets key.
 
 ## Proven
 
@@ -42,6 +42,7 @@ Run the code checks with `npm test`: 189 pass, 18 integration tests skip without
 | Two-sided Earn Pool computes 85% saver APY, blocks loans when short (R12), and prevents bank-run withdrawals | `lib/paper/earn.ts`; `app/api/paper/earn/route.ts`; `tests/paper/v3-multiasset.test.ts` |
 | Public non-custodial Live Wallet onboarding creates real Solana wallets via `POST /users` with browser non-extractable P-256 keys (`extractable: false`) and signs real orders locally after SHA-256 digest & R13 guard verification | `lib/signer/browser.ts`; `app/api/live/wallet/route.ts`; `app/api/live/order/prepare/route.ts`; `app/api/live/order/execute/route.ts`; `tests/signer/browser.test.ts` |
 | Gateway fiat on/off-ramps wired via `POST /v1/gateway/ramps` (scoped to the user's own Live Wallet when connected) | `lib/gateway/ramps.ts`; `app/api/ramps/route.ts` |
+| Kedge Sentinel Telegram bot delivers non-custodial read-only commands (`/price`, `/pool`, `/wallet`, `/status`, `/ask`) and 5-minute risk alerts with zero key custody | `lib/telegram/bot.ts`; `app/api/telegram/webhook/route.ts`; `app/api/engine/tick/route.ts`; `tests/telegram/bot.test.ts` |
 | Responses carry anti-framing, no-sniff and referrer headers | `next.config.mjs`; checked with `curl -I` on 2026-11-29 |
 
 ## Not proven

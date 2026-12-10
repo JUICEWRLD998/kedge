@@ -179,3 +179,12 @@ export const paperEvents = pgTable('paper_events', {
 }, t => [
   check('paper_event_kind_ok', sql`${t.kind} in ('account_open','borrow','repay','add_collateral','sale','release','refused','buy','sell','earn_deposit','earn_withdraw','offramp_preview')`),
 ]);
+
+export const telegramLinks = pgTable('telegram_links', {
+  accountId: uuid('account_id').primaryKey().references(() => paperAccounts.id),
+  linkCode: text('link_code').notNull().unique(),
+  chatId: text('chat_id'),
+  username: text('username'),
+  lastAlertAt: ts('last_alert_at'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+});

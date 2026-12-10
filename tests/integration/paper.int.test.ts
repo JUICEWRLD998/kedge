@@ -22,6 +22,9 @@ describe.skipIf(!has)('paper accounts on Neon', () => {
   const ip = 'it-' + Math.random();
   afterAll(async () => {
     for (const id of ids) {
+      await sql`delete from telegram_links where account_id = ${id}`;
+      await sql`delete from paper_earn_positions where account_id = ${id}`;
+      await sql`delete from paper_holdings where account_id = ${id}`;
       await sql`delete from paper_events where account_id = ${id}`;
       await sql`delete from paper_loans where account_id = ${id}`;
       await sql`delete from paper_accounts where id = ${id}`;

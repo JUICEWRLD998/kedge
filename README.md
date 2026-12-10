@@ -5,7 +5,7 @@
 Built on the True Markets Gateway API for the "Call for Builders: Build the Next Fintech App" (DevSpot #91).
 
 **Live app:** https://kedge-phi.vercel.app (no sign-up, no wallet required — start in Paper Sandbox with live prices)
-**Test suite:** `npm install && npm test` (189 unit tests pass; 18 integration tests skip without DB/API keys)
+**Test suite:** `npm install && npm test` (193 unit tests pass; 18 integration tests skip without DB/API keys)
 
 ![Kedge Home — multi-asset portfolio and unified borrowing power](docs/ui/shots-v4/02-home.png)
 
@@ -173,7 +173,7 @@ Stack: Next.js 16, React 19, TypeScript, Tailwind v4, shadcn/ui, Motion, Drizzle
 
 - **v1 (2026-11-28 to 2026-11-29):** Pure credit engine, SPYX anchor, P-256 signer & verifier, True Markets integration, mainnet buy + liquidation sale on Solana.
 - **v2 (2026-12-09):** Paper accounts and loans on the same engine, live close ratio `k`, R11 disagreement guard, stress test, grounded Ask Kedge assistant, statements, wallet check.
-- **v3 (2026-12-10):** 12-asset 3-tier credit catalog + 2,000+ stock search, `/markets` with Anchored Buy Price Guard (`R13`), partial-pledge loans (**Smart pledge**), two-sided `/earn` USDC liquidity pool (`R12`), live Gateway fiat ramps (`/api/ramps`), and multi-asset AI tools.
+- **v3 (2026-12-10):** 12-asset 3-tier credit catalog + 2,000+ stock search, `/markets` with Anchored Buy Price Guard (`R13`), partial-pledge loans (**Smart pledge**), two-sided `/earn` USDC liquidity pool (`R12`), live Gateway fiat ramps (`/api/ramps`), public non-custodial Solana wallet onboarding & browser-signed mainnet trading (`/live`), **Kedge Sentinel** Telegram watchtower (`/api/telegram/webhook`), and multi-asset AI tools.
 - **Demo script:** [demo/script-v3.md](demo/script-v3.md) (2-minute v3 script) and `demo/out/kedge-demo.mp4` (v1 mainnet cut).
 
 ```text
