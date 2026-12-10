@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { House, ArrowDownToLine, Activity, BookOpen, FileText, Wallet, Settings } from 'lucide-react';
+import { House, ArrowDownToLine, Activity, BookOpen, FileText, Wallet, Settings, TrendingUp, PiggyBank } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 import { MarketPill } from './MarketPill';
@@ -13,12 +13,14 @@ import { Logo } from './Logo';
 
 export const NAV = [
   { href: '/', label: 'Home', icon: House },
+  { href: '/markets', label: 'Markets', icon: TrendingUp },
   { href: '/borrow', label: 'Borrow', icon: ArrowDownToLine },
-  { href: '/activity', label: 'Activity', icon: Activity },
-  { href: '/how', label: 'How it works', short: 'Rules', icon: BookOpen },
+  { href: '/earn', label: 'Earn', icon: PiggyBank },
 ] as const;
 
 export const MORE = [
+  { href: '/activity', label: 'Activity', icon: Activity },
+  { href: '/how', label: 'How it works', icon: BookOpen },
   { href: '/statements', label: 'Statements', icon: FileText },
   { href: '/wallet', label: 'Check a wallet', icon: Wallet },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -61,9 +63,9 @@ export function Shell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-auto rounded-lg border bg-card p-3">
-          <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper account</div>
+          <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper sandbox</div>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')} of SPYX. ` : ''}Live prices, paper money. Nothing real moves.
+            {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')}. ` : ''}Live Gateway quotes &amp; perps, paper funds. Live onboarding opens once org quota lifts.
           </p>
         </div>
       </aside>
@@ -84,7 +86,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined}
               className={cn('flex h-16 flex-col items-center justify-center gap-1 text-2xs font-medium text-muted-foreground', on && 'text-foreground')}>
               <n.icon className={cn('size-5', on && 'text-primary')} strokeWidth={1.75} />
-              {'short' in n ? n.short : n.label}
+              {n.label}
             </Link>
           );
         })}

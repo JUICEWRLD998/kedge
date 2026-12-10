@@ -1,10 +1,10 @@
 # Kedge
 
-**Kedge lends dollars against your tokenized S&P 500 shares without selling them, and prices the loan from the live S&P 500 perpetual when the stock market is closed.**
+**Buy tokenized US stocks, gold, and T-bills with Anchored Price Protection, borrow USDC against your portfolio without selling, or earn yield funding loans — priced 24/7 from live perpetuals when NYSE is closed.**
 
 Built on the True Markets Gateway API for the "Call for Builders: Build the Next Fintech App" (DevSpot #91).
 
-**Live app:** https://kedge-phi.vercel.app (open it, press *Start with a paper account*; no sign-up)
+**Live app:** https://kedge-phi.vercel.app (open it, pick a starting portfolio or USDC cash in Paper Sandbox; no sign-up)
 
 ## Judge path (about 5 minutes)
 
@@ -12,16 +12,15 @@ No sign-up, no wallet, no real money. Do these in order on https://kedge-phi.ver
 
 | Step | Do | What it proves |
 |---|---|---|
-| 1 | Open the app, press **Start with a paper account**, pick $5,000 | Paper account with SPYX at the live price |
-| 2 | On **Home**, open **Why this price** | Which sources set today's price and which were skipped, with ages. While NYSE is closed the anchor is the live S&P 500 perp times a close ratio `k`, not the stale token price |
-| 3 | Go to **Borrow**, ask for more than the limit | A refusal in plain words (the limit is 35% of value while NYSE is closed, 50% while open) |
-| 4 | Borrow the limit | A paper loan opens; debt ticks by the second; the shares stay in the account as collateral |
-| 5 | On the **loan page**, drag the **stress test** to "Monday opens down 50%" | Loan-to-value, whether Kedge would sell, and what you keep. The sale is priced from a live True Markets sell quote and labelled "not executed" |
-| 6 | Press **Ask Kedge** and ask "Can I borrow $800 until Monday?" | Answers use read-only tools and a code check that every figure came from a tool (needs the server's OpenRouter key to be set) |
-| 7 | Open **How it works** (`/how`) | Every constant and every refusal, word for word, with the live price inputs |
-| 8 | Open `/api/health` | 200 when SPYX can be priced, 503 when lending is paused, and `lastTickAgeS` (seconds since the 5-minute risk engine last ran) |
+| 1 | Open the app, pick **Balanced portfolio** ($5,000) or **USDC cash** | Multi-asset portfolio (`SPYX`, `NVDAX`, `GLDX` + USDC) at live perp-anchored prices |
+| 2 | Open **Markets** (`/markets`), search for any stock, preview a **Buy** | Curated 3-tier credit catalog (12 verified Solana stocks/ETFs/T-bills) + live search across 2,000+ Gateway stocks (Tier 4 Buy & Hold Only). Every buy quote is checked by the **Anchored Buy Price Guard (R13)** against live 24/7 perps |
+| 3 | Go to **Borrow** (`/borrow`), switch between `SPYX`, `NVDAX`, and `GLDX`, and toggle **Smart pledge** | Asset-specific risk tiers (35% closed LTV on SPYX/GLDX, 25% on NVDAX, 20% on TSLAX/COINX; `SGOVX` open-hours only) and partial-pledge collateral so leftover shares stay free for a second loan |
+| 4 | Open a loan and press **Cash out** or drag the **stress test** | Live ticking interest, multi-asset weekend gap stress test priced from real True Markets quotes, and live Gateway `POST /v1/gateway/ramps` off-ramp session generation |
+| 5 | Open **Earn** (`/earn`), deposit USDC | Two-sided liquidity pool: 85% of borrower interest flows to USDC savers; new loans refuse with **R12** if pool liquidity runs dry |
+| 6 | Press **Ask Kedge** and ask "What is NVDAX's weekend limit and how much liquidity is in Earn?" | Read-only grounded tools (`getAnchor`, `previewLoan`, `stressLoan`, `myLoans`, `getPoolStats`, `explainRefusal`, `draftLoan`) with a strict numeric grounding check |
+| 7 | Open **How it works** (`/how`) and `/api/health` | Every constant, refusal wording, live price inputs, and `lastTickAgeS` from the 5-minute risk engine |
 
-To check the code instead: `npm test` runs 181 tests (the engine, the paper ledger, the grounding check with planted bad figures); [CLAIMS.md](CLAIMS.md) maps each claim to its proof, including the ones not proven; the one real mainnet sale is [this transaction](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN).
+To check the code instead: `npm test` runs 189 tests (multi-asset risk tiers, Earn Pool coupling, buy price guard R13, paper ledger, grounding check); [CLAIMS.md](CLAIMS.md) maps each claim to its proof; the real mainnet sale is [this transaction](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN).
 
 ## What is real and what is not
 
@@ -70,7 +69,9 @@ Open the live app and press **Start with a paper account**.
 | Gateway call | Used for | Source |
 |---|---|---|
 | `POST /v1/auth/api-key/token` | Organization token, cached and re-minted on a 401 | `lib/gateway/auth.ts:35` |
-| `POST /v1/gateway/quotes` (with `TM-On-Behalf-Of`) | The executable sell price for every paper sale. The stress test does not call it: it prices a sale at the anchor less 0.75% and says so | `lib/gateway/quotes.ts:5`, `lib/paper/service.ts:28` |
+| `POST /v1/gateway/quotes` (with `TM-On-Behalf-Of`) | Live buy & sell quotes across `/markets` and paper liquidations, checked against the live perp anchor (R5 & R13) | `lib/gateway/quotes.ts:5`, `lib/paper/service.ts` |
+| `GET /v1/gateway/assets` | Live search across 2,000+ Solana stock listings (Tier 4 Buy & Hold Only) | `lib/gateway/assets.ts:5`, `app/api/markets/route.ts` |
+| `POST /v1/gateway/ramps` | Live Coinbase / PayPal on-ramp and off-ramp checkout sessions | `lib/gateway/ramps.ts:15`, `app/api/ramps/route.ts` |
 | Market data `/prices/history/point` | The perp price and its age, the only timestamped price | `lib/price/marketdata.ts:15` |
 | `GET /v1/gateway/balances` | Holdings and the no-leverage check on the live path | `lib/gateway/balances.ts:6` |
 | `POST /v1/gateway/orders`, `/orders/{id}/execute`, `/orders/{id}/status` | The real buy and the real sale on mainnet | `lib/gateway/orders.ts:9`, `:18`, `:25` |
@@ -135,7 +136,8 @@ Stack: Next.js 16, React 19, TypeScript, Tailwind v4 with shadcn/ui, Motion, Dri
 ## What was built when
 
 - **v1 (2026-11-28 and 2026-11-29, inside the event window 2026-10-26 to 2026-11-29):** the credit engine, the price anchor, the signer, the True Markets integration, the mainnet run.
-- **v2 (2026-12-09):** paper accounts and loans, the new interface, the stress test, Ask Kedge, notifications, statements, the wallet check, the price fixes (a live `k`, SPYX's own price while NYSE is open, and the R11 refusal when sources disagree), and the risk-engine heartbeat. These were built after 2026-11-29 and rest on the v1 engine. See `git log`.
+- **v2 (2026-12-09):** paper accounts and loans, the new interface, the stress test, Ask Kedge, notifications, statements, the wallet check, the price fixes (a live `k`, SPYX's own price while NYSE is open, and the R11 refusal when sources disagree), and the risk-engine heartbeat. These were built after 2026-11-29 and rest on the v1 engine.
+- **v3 (2026-12-10):** curated 3-tier multi-asset catalog (12 verified Solana assets: `SGOVX`, `SPYX`, `GLDX`, `NVDAX`, `AAPLX`, `MSFTX`, `AMZNX`, `GOOGLX`, `METAX`, `TSLAX`, `COINX`, `PLTRX`) + live search over 2,000+ Gateway stocks, Markets buy/sell with Anchored Price Guard (`R13`), partial-pledge loans, two-sided Earn Pool (`R12`), Gateway fiat ramps (`/api/ramps`), and multi-asset AI tools. Pending True Markets org user-limit increase above 5 users to open public real-wallet onboarding. See `git log`.
 
 ## Where each judging criterion lives
 

@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import NumberFlow from '@number-flow/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
 import { Skeleton } from '@/components/ds/skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ds/dialog';
 import { cn } from '@/lib/utils';
-import { dateTime, liveDebtMicro, micro, nano, shares, sharesText, usd, usdFloor } from '@/lib/app/fmt';
+import { dateTime, liveDebtMicro, micro, nano, shares, usd, usdFloor } from '@/lib/app/fmt';
 import { usePaper, useNow } from './store';
 import { Panel, PanelHead, Notice } from './ui';
 import { HealthBadge, HealthRail } from './HealthRail';
@@ -18,10 +18,10 @@ import { StressPanel } from './WhatIf';
 import { coachLine } from '@/lib/app/coach';
 
 export function LoanDetail({ id }: { id: string }) {
-  const { data, status, readAt, repay, addCollateral } = usePaper();
+  const { data, status, readAt, repay, addCollateral, ramp } = usePaper();
   const now = useNow();
   const [dlg, setDlg] = useState<'repay' | 'collateral' | null>(null);
-  // The demo moment: a loan opened seconds ago arrives with its number rolling up from zero and its rail filling in.
+  const [rampBusy, setRampBusy] = useState(false);
   const [armed, setArmed] = useState(false);
   useEffect(() => { const t = setTimeout(() => setArmed(true), 150); return () => clearTimeout(t); }, []);
   if (status === 'loading' || !data) return (
@@ -35,9 +35,13 @@ export function LoanDetail({ id }: { id: string }) {
       <Button asChild variant="secondary" className="mt-6"><Link href="/">Back home</Link></Button>
     </div>
   );
+  const sym = loan.symbol ?? 'SPYX';
+  const holding = data.holdings?.find(h => h.symbol === sym);
+  const freeAssetShares = holding ? shares(holding.freeUnits) : (sym === 'SPYX' ? shares(data.account.sharesUnits) : 0);
+  const assetAnchorNano = data.anchors?.[sym]?.priceNano ?? data.anchor.priceNano ?? null;
   const open = loan.status === 'open';
   const live = liveDebtMicro(loan.principalMicro, loan.interestMicro, loan.aprBps, readAt, now, open);
-  const price = data.anchor.ok && data.anchor.priceNano ? nano(data.anchor.priceNano) : null;
+  const price = assetAnchorNano ? nano(assetAnchorNano) : null;
   const sale = loan.saleLineNano ? nano(loan.saleLineNano) : null;
   const drop = price && sale ? (1 - sale / price) * 100 : null;
   const events = data.events.filter(e => e.loanId === id);
@@ -52,13 +56,32 @@ export function LoanDetail({ id }: { id: string }) {
   const days = loan.closedAt ? (Date.parse(loan.closedAt) - Date.parse(loan.openedAt)) / 86_400_000 : 0;
   const enter = (i: number) => (fresh ? { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] as const, delay: i * 0.06 } } : {});
 
+  const cashOutRamp = async () => {
+    setRampBusy(true);
+    const amt = Math.max(5, Math.min(5000, micro(loan.principalMicro))).toFixed(2);
+    const r = await ramp({ direction: 'offramp', provider: 'paypal', amount: amt });
+    setRampBusy(false);
+    if (!r.ok) { toast.error(r.message); return; }
+    if (r.redirectUrl) {
+      toast.success('Live Gateway Off-Ramp link ready', {
+        description: String(r.note ?? ''),
+        action: { label: 'Open checkout', onClick: () => window.open(String(r.redirectUrl), '_blank', 'noopener') },
+      });
+    } else {
+      toast.info('Gateway Off-Ramp preview', { description: String(r.note ?? '') });
+    }
+  };
+
   return (
     <div>
       <Link href="/" className="mb-5 inline-flex lg:hidden items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" />Home</Link>
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:gap-5">
         <motion.div {...enter(0)}><Panel className="h-full p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">Opened {dateTime(loan.openedAt)}</p>
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-subtle px-2 py-0.5 text-xs font-semibold">{sym}</span>
+              <p className="text-sm text-muted-foreground">Opened {dateTime(loan.openedAt)}</p>
+            </div>
             {open ? <HealthBadge health={loan.health} /> : <span className="inline-flex h-6 items-center rounded-full bg-subtle px-2.5 text-xs font-medium">{loan.status === 'closed' ? 'Repaid' : 'Closed by sale'}</span>}
           </div>
           {open ? (<>
@@ -66,7 +89,7 @@ export function LoanDetail({ id }: { id: string }) {
           <NumberFlow className="mt-1 block text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]" value={fresh && !armed ? 0 : live.debt / 1e6}
             format={{ style: 'currency', currency: 'USD', minimumFractionDigits: 6, maximumFractionDigits: 6 }} />
           <p className="mt-1.5 text-sm text-muted-foreground tnum">{usd(micro(loan.principalMicro))} borrowed · {usd(live.interest / 1e6, 6)} interest so far · {usd(daily, 4)} a day</p>
-          <p className="mt-3 max-w-[60ch] text-base leading-relaxed">{coachLine(loan, data.anchor.priceNano ?? null)}</p>
+          <p className="mt-3 max-w-[60ch] text-base leading-relaxed">{coachLine(loan, assetAnchorNano)}</p>
           </>) : (<>
           <p className="mt-6 text-sm text-muted-foreground">{loan.status === 'closed' ? 'Repaid in full' : 'Settled by a sale'}</p>
           <p className="mt-1 text-3xl font-semibold tracking-tight tnum sm:text-[2.75rem]">{usd(loan.status === 'closed' ? repaid : saleProceeds, 6)}</p>
@@ -76,9 +99,12 @@ export function LoanDetail({ id }: { id: string }) {
           {open && (
             <>
               <div className="mt-8"><HealthRail ltvBps={loan.ltvBps} maxLtvBps={loan.maxLtvBps} liqBps={loan.liqThresholdBps} size="lg" enter={fresh} /></div>
-              <div className="mt-8 grid grid-cols-2 gap-2.5 sm:flex">
-                <Button size="lg" className="h-11 sm:flex-1 active:scale-[0.98]" onClick={() => setDlg('repay')}>Repay</Button>
-                <Button size="lg" variant="secondary" className="h-11 sm:flex-1 active:scale-[0.98]" onClick={() => setDlg('collateral')} disabled={shares(data.account.sharesUnits) <= 0}>Add collateral</Button>
+              <div className="mt-8 flex flex-wrap gap-2.5">
+                <Button size="lg" className="h-11 flex-1 active:scale-[0.98]" onClick={() => setDlg('repay')}>Repay</Button>
+                <Button size="lg" variant="secondary" className="h-11 flex-1 active:scale-[0.98]" onClick={() => setDlg('collateral')} disabled={freeAssetShares <= 0}>Add {sym}</Button>
+                <Button size="lg" variant="outline" className="h-11 active:scale-[0.98]" onClick={cashOutRamp} disabled={rampBusy}>
+                  {rampBusy ? 'Opening…' : 'Cash out'}<ArrowUpRight className="size-4" />
+                </Button>
               </div>
             </>
           )}
@@ -88,16 +114,17 @@ export function LoanDetail({ id }: { id: string }) {
           <h2 className="text-base font-medium">{open ? 'Position' : 'Summary'}</h2>
           {!open ? (
           <dl className="mt-4 divide-y text-sm">
+            <R k="Collateral" v={sym} />
             <R k="Borrowed" v={usd(borrowed)} />
             <R k="Interest paid" v={usd(interestPaid, 6)} />
             {saleProceeds > 0 && <R k="Sale proceeds" v={usd(saleProceeds)} />}
-            <R k="Shares returned" v={`${released.toFixed(4)} SPYX`} />
+            <R k="Shares returned" v={`${released.toFixed(4)} ${sym}`} />
             <R k="Opened" v={dateTime(loan.openedAt)} />
             {loan.closedAt && <R k="Closed" v={dateTime(loan.closedAt)} />}
           </dl>
           ) : (
           <dl className="mt-4 divide-y text-sm">
-            <R k="Shares held" v={sharesText(loan.sharesUnits)} />
+            <R k="Shares held" v={`${shares(loan.sharesUnits).toFixed(4)} ${sym}`} />
             <R k="Their value now" v={usdFloor(micro(loan.valueMicro))} />
             <R k="Loan to value" v={`${(loan.ltvBps / 100).toFixed(1)}%`} />
             <R k="Sale line" v={sale ? <>{usd(sale)}{drop !== null && <span className="text-muted-foreground"> ({drop > 0 ? '−' : '+'}{Math.abs(drop).toFixed(1)}%)</span>}</> : '—'} />
@@ -117,8 +144,8 @@ export function LoanDetail({ id }: { id: string }) {
       </Panel></motion.div>
 
       <RepayDialog open={dlg === 'repay'} onClose={() => setDlg(null)} owe={live.debt / 1e6} cash={micro(data.account.cashMicro)}
-        submit={async b => { const r = await repay(id, b); if (r.ok) toast.success(r.closed ? 'Loan repaid. Your shares are back.' : 'Payment made'); return r; }} />
-      <CollateralDialog open={dlg === 'collateral'} onClose={() => setDlg(null)} free={shares(data.account.sharesUnits)}
+        submit={async b => { const r = await repay(id, b); if (r.ok) toast.success(r.closed ? `Loan repaid. Your ${sym} shares are back.` : 'Payment made'); return r; }} />
+      <CollateralDialog open={dlg === 'collateral'} onClose={() => setDlg(null)} symbol={sym} free={freeAssetShares}
         submit={async s => { const r = await addCollateral(id, s); if (r.ok) toast.success('Collateral added'); return r; }} />
     </div>
   );
@@ -160,7 +187,7 @@ function RepayDialog({ open, onClose, owe, cash, submit }: { open: boolean; onCl
   );
 }
 
-function CollateralDialog({ open, onClose, free, submit }: { open: boolean; onClose: () => void; free: number; submit: (s: string) => Promise<Res> }) {
+function CollateralDialog({ open, onClose, symbol, free, submit }: { open: boolean; onClose: () => void; symbol: string; free: number; submit: (s: string) => Promise<Res> }) {
   const [raw, setRaw] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -174,14 +201,14 @@ function CollateralDialog({ open, onClose, free, submit }: { open: boolean; onCl
   return (
     <Dialog open={open} onOpenChange={o => !o && !busy && onClose()}>
       <DialogContent className="sm:max-w-md max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:max-w-full max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <DialogHeader><DialogTitle>Add collateral</DialogTitle><DialogDescription>Pledge more free shares to lower this loan&apos;s LTV and move the sale line down.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Add {symbol} collateral</DialogTitle><DialogDescription>Pledge more free {symbol} shares to lower this loan&apos;s LTV and move the sale line down.</DialogDescription></DialogHeader>
         <div className="flex items-baseline gap-2 border-b pb-2 focus-within:border-primary/60">
           <input autoFocus inputMode="decimal" placeholder="0.0000" value={raw} onChange={e => setRaw(e.target.value.replace(/[^0-9.]/g, ''))}
             className="w-full bg-transparent text-2xl font-semibold outline-none tnum placeholder:text-muted-foreground/40" aria-label="Shares to add" />
-          <span className="text-sm text-muted-foreground">SPYX</span>
+          <span className="text-sm text-muted-foreground">{symbol}</span>
           <button onClick={() => setRaw(free.toFixed(8))} className="rounded-md border px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Max</button>
         </div>
-        <p className="text-sm text-muted-foreground tnum">{free.toFixed(4)} SPYX free</p>
+        <p className="text-sm text-muted-foreground tnum">{free.toFixed(4)} {symbol} free</p>
         {err && <Notice tone="bad">{err}</Notice>}
         <DialogFooter><Button onClick={run} disabled={busy || amt <= 0} className="active:scale-[0.98]">{busy ? 'Adding…' : 'Add to loan'}</Button></DialogFooter>
       </DialogContent>

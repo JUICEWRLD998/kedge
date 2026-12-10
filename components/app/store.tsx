@@ -10,10 +10,13 @@ type Store = {
   anchor: AnchorJson | null;
   readAt: number;
   refresh: () => Promise<void>;
-  create: (startUsd: number) => Promise<ApiResult>;
-  borrow: (principal: string, shares?: string) => Promise<ApiResult>;
+  create: (startUsd: number, mode?: 'balanced' | 'cash' | 'spyx') => Promise<ApiResult>;
+  borrow: (principal: string, shares?: string, symbol?: string) => Promise<ApiResult>;
   repay: (loanId: string, body: { amount?: string; all?: boolean }) => Promise<ApiResult>;
   addCollateral: (loanId: string, shares: string) => Promise<ApiResult>;
+  trade: (body: { symbol: string; side: 'buy' | 'sell'; amount?: string; shares?: string; listingId?: string; bypassGuard?: boolean }) => Promise<ApiResult>;
+  earn: (action: 'deposit' | 'withdraw', amount: string) => Promise<ApiResult>;
+  ramp: (body: { direction: 'onramp' | 'offramp'; provider: 'coinbase' | 'paypal'; amount: string }) => Promise<ApiResult>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -72,10 +75,13 @@ export function PaperProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => ({
     status, data, anchor, readAt, refresh,
-    create: startUsd => after(post('/api/paper/account', { startUsd })),
-    borrow: (principal, shares) => after(post('/api/paper/loans', shares ? { principal, shares } : { principal })),
+    create: (startUsd, mode) => after(post('/api/paper/account', mode ? { startUsd, mode } : { startUsd })),
+    borrow: (principal, shares, symbol) => after(post('/api/paper/loans', { principal, ...(shares ? { shares } : {}), ...(symbol ? { symbol } : {}) })),
     repay: (id, body) => after(post(`/api/paper/loans/${id}/repay`, body)),
     addCollateral: (id, shares) => after(post(`/api/paper/loans/${id}/collateral`, { shares })),
+    trade: body => after(post('/api/paper/trade', body)),
+    earn: (action, amount) => after(post('/api/paper/earn', { action, amount })),
+    ramp: body => post('/api/ramps', body),
   }), [status, data, anchor, readAt, refresh, after]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -1,8 +1,8 @@
 # Claims
 
-Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same form. Last checked 2026-12-09.
+Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same form. Last checked 2026-12-10.
 
-Run the code checks with `npm test`: 181 pass, 18 integration tests skip without a database and a True Markets key.
+Run the code checks with `npm test`: 189 pass, 18 integration tests skip without a database and a True Markets key.
 
 ## Proven
 
@@ -37,6 +37,10 @@ Run the code checks with `npm test`: 181 pass, 18 integration tests skip without
 | Gateway transfers have a minimum of about $5; a quote needs `TM-On-Behalf-Of`; the quote has no id and is not depth-aware | `docs/GATEWAY-NOTES.md` notes 10, 20, 21; `evidence/p0-v2-b-quote-sell.json` |
 | The server will not sign an order it did not ask for | `lib/signer/verify.ts`; `tests/signer/` |
 | The engine and drill routes need the operator secret and fail closed without one | `tests/engine/engine.test.ts` ("operator auth") |
+| Multi-asset 3-tier credit catalog enforces per-asset LTV, APR, partial pledge, and open-only SGOVX | `lib/credit/catalog.ts`; `tests/paper/v3-multiasset.test.ts` |
+| Anchored Buy Price Guard (R13) blocks buys >1.5% above the live perp anchor | `lib/credit/catalog.ts` (`buyGuardOk`); `lib/paper/service.ts` (`tradeAsset`); `tests/paper/v3-multiasset.test.ts` |
+| Two-sided Earn Pool computes 85% saver APY, blocks loans when short (R12), and prevents bank-run withdrawals | `lib/paper/earn.ts`; `app/api/paper/earn/route.ts`; `tests/paper/v3-multiasset.test.ts` |
+| Gateway fiat on/off-ramps wired via `POST /v1/gateway/ramps` | `lib/gateway/ramps.ts`; `app/api/ramps/route.ts` |
 | Responses carry anti-framing, no-sniff and referrer headers | `next.config.mjs`; checked with `curl -I` on 2026-11-29 |
 
 ## Not proven

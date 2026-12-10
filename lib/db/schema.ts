@@ -126,6 +126,7 @@ export const paperAccounts = pgTable('paper_accounts', {
 export const paperLoans = pgTable('paper_loans', {
   id: uuid('id').primaryKey().defaultRandom(),
   accountId: uuid('account_id').notNull().references(() => paperAccounts.id),
+  symbol: text('symbol').notNull().default('SPYX'),
   status: text('status').notNull().default('open'),
   sharesUnits: big('shares_units').notNull(), // pledged
   sharesDecimals: integer('shares_decimals').notNull(),
@@ -147,6 +148,24 @@ export const paperLoans = pgTable('paper_loans', {
   check('paper_loan_shares_nonneg', sql`${t.sharesUnits} >= 0`),
 ]);
 
+export const paperHoldings = pgTable('paper_holdings', {
+  accountId: uuid('account_id').notNull().references(() => paperAccounts.id),
+  symbol: text('symbol').notNull(),
+  sharesUnits: big('shares_units').notNull().default(sql`0`),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+}, t => [
+  primaryKey({ columns: [t.accountId, t.symbol] }),
+  check('paper_holdings_nonneg', sql`${t.sharesUnits} >= 0`),
+]);
+
+export const paperEarnPositions = pgTable('paper_earn_positions', {
+  accountId: uuid('account_id').primaryKey().references(() => paperAccounts.id),
+  depositedMicro: big('deposited_micro').notNull().default(sql`0`),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+}, t => [
+  check('paper_earn_nonneg', sql`${t.depositedMicro} >= 0`),
+]);
+
 export const paperEvents = pgTable('paper_events', {
   id: uuid('id').primaryKey().defaultRandom(),
   accountId: uuid('account_id').notNull().references(() => paperAccounts.id),
@@ -158,5 +177,5 @@ export const paperEvents = pgTable('paper_events', {
   detail: jsonb('detail'),
   createdAt: ts('created_at').notNull().defaultNow(),
 }, t => [
-  check('paper_event_kind_ok', sql`${t.kind} in ('account_open','borrow','repay','add_collateral','sale','release','refused')`),
+  check('paper_event_kind_ok', sql`${t.kind} in ('account_open','borrow','repay','add_collateral','sale','release','refused','buy','sell','earn_deposit','earn_withdraw','offramp_preview')`),
 ]);
