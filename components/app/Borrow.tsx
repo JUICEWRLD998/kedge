@@ -92,7 +92,7 @@ export function Borrow() {
           <div>
             <h2 className="text-lg font-semibold">Open a paper portfolio to borrow</h2>
             <p className="mt-1.5 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
-              Start in one click with a balanced $5,000 sandbox portfolio (`SPYX`, `NVDAX`, `GLDX`, and USDC) at live True Markets prices — no sign-up or wallet needed.
+              Start in one click with a balanced $5,000 sandbox portfolio (SPYX, NVDAX, GLDX, and USDC) at live True Markets prices — no sign-up or wallet needed.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
