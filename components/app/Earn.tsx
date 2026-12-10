@@ -83,10 +83,15 @@ export function Earn() {
 
   return (
     <div className="grid gap-5">
-      <PageHead
-        title="Earn"
-        sub="Supply USDC to fund overcollateralized stock loans. 85% of every borrower's interest flows pro-rata to savers."
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PageHead
+          title="Earn"
+          sub="Supply USDC to fund overcollateralized stock loans. 85% of every borrower's interest flows pro-rata to savers."
+        />
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-warn/40 bg-warn/10 px-3 text-xs font-medium text-warn">
+          <span className="size-1.5 rounded-full bg-warn" />Paper Sandbox · Live Pool Math
+        </span>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Panel className="p-4 sm:p-5">

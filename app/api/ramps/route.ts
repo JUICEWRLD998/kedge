@@ -58,6 +58,10 @@ export async function POST(req: Request) {
         : 'Generated live by True Markets Gateway POST /v1/gateway/ramps. Connect your Live Wallet on /live to settle real funds to your own address.',
     });
   } catch (e: any) {
+    const msg = String(e?.message ?? 'unavailable');
+    const friendly = /not enough balance|insufficient/i.test(msg)
+      ? `Off-ramp needs at least $${amount} real USDC in your Live Wallet. Fund your Solana wallet on /live first, or test a fiat On-Ramp.`
+      : `Gateway ramp returned: ${msg}. Connect a funded Live Wallet on /live to complete real fiat settlement.`;
     return Response.json({
       ok: true,
       liveGateway: false,
@@ -66,7 +70,7 @@ export async function POST(req: Request) {
       provider,
       amount,
       redirectUrl: null,
-      note: `Gateway ramp endpoint unavailable in this environment (${String(e?.message ?? 'no key')}).`,
+      note: friendly,
     });
   }
 }

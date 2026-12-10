@@ -7,7 +7,7 @@ import { formatUnits, formatUsd, formatUsdFloor } from '@/lib/credit/money';
 import { sharedAnchorFor, sharedCatalogAnchors } from '@/lib/price/service';
 import { loadAccount, loadPoolMetrics } from '@/lib/paper/service';
 import { DECIMALS, view } from '@/lib/paper/engine';
-import { isSolanaAddress, spyxBalance } from '@/lib/wallet/solana';
+import { catalogBalances, isSolanaAddress } from '@/lib/wallet/solana';
 import { ask } from '@/lib/ai/ask';
 
 const APP_URL = () => (process.env.KEDGE_URL ?? 'https://kedge-phi.vercel.app').replace(/\/$/, '');
@@ -468,30 +468,47 @@ export async function handleTelegramCommand(input: {
   if (cmd === '/wallet') {
     if (!arg || !isSolanaAddress(arg)) {
       return {
-        text: '<b>Solana Wallet Check</b>\nSend a valid Solana address:\n<code>/wallet YourSolanaAddressHere</code>',
+        text: '<b>Solana Wallet Check (12 Stocks)</b>\nSend a valid Solana address:\n<code>/wallet YourSolanaAddressHere</code>',
         rows: [[{ text: '← Menu', callback_data: 'menu' }]],
       };
     }
-    const [bal, av] = await Promise.all([spyxBalance(arg), sharedAnchorFor(DEFAULT_SYMBOL)]);
+    const [bal, anchors] = await Promise.all([catalogBalances(arg), sharedCatalogAnchors()]);
     if (!bal.ok) return { text: `Could not reach Solana RPC: ${esc(bal.message)}`, rows: [[{ text: '← Menu', callback_data: 'menu' }]] };
-    const sh = Number(formatUnits(bal.units, DECIMALS));
-    if (!av.anchor.ok) {
-      return { text: `Address holds <b>${sh.toFixed(4)} SPYX</b>. Pricing is currently paused.`, rows: [[{ text: '← Menu', callback_data: 'menu' }]] };
+    const state = anchors.SPYX?.marketState ?? 'closed';
+    let totalVal = 0n;
+    let totalMax = 0n;
+    const rows: string[] = [];
+    for (const a of CATALOG) {
+      const u = bal.bySymbol[a.symbol] ?? 0n;
+      if (u <= 0n) continue;
+      const av = anchors[a.symbol];
+      const sh = Number(formatUnits(u, a.decimals));
+      const val = av?.anchor.ok ? valueMicro(u, av.anchor.priceNano, a.decimals) : 0n;
+      const limit = maxLtvBps(state, a.risk);
+      const max = (val * BigInt(limit)) / 10_000n;
+      totalVal += val;
+      totalMax += max;
+      rows.push(`${padR(a.symbol, 6)} ${padL(sh.toFixed(3), 8)} ${padL(formatUsd(val), 10)}`);
     }
-    const val = valueMicro(bal.units, av.anchor.priceNano, DECIMALS);
-    const limit = maxLtvBps(av.marketState);
-    const power = (val * BigInt(limit)) / 10_000n;
+    if (!rows.length) {
+      return {
+        text: `<b>SOLANA WALLET CHECK</b>\n<code>${arg.slice(0, 6)}…${arg.slice(-6)}</code> holds none of Kedge's 12 supported tokenized stocks.`,
+        rows: [[{ text: 'Open Wallet Check ↗', url: `${APP_URL()}/wallet` }, { text: '← Menu', callback_data: 'menu' }]],
+      };
+    }
     const box = [
-      `Address        ${padL(`${arg.slice(0, 5)}…${arg.slice(-5)}`, 14)}`,
-      `SPYX Balance   ${padL(sh.toFixed(4), 14)}`,
-      `Live Value     ${padL(formatUsd(val), 14)}`,
-      `Borrow Power   ${padL(formatUsdFloor(power), 14)}`,
+      'ASSET    SHARES      VALUE',
+      '──────────────────────────',
+      ...rows,
+      '──────────────────────────',
+      `TOTAL VALUE  ${padL(formatUsd(totalVal), 13)}`,
+      `BORROW POWER ${padL(formatUsdFloor(totalMax), 13)}`,
     ].join('\n');
     return {
       text: [
-        `<b>SOLANA WALLET CHECK</b>  ·  <code>Read-Only</code>`,
+        `<b>SOLANA WALLET CHECK</b>  ·  <code>12-Stock Scan</code>`,
         `<pre>${box}</pre>`,
-        `Limit: <b>${pct(limit)} LTV</b> (NYSE ${av.marketState})`,
+        `Address: <code>${arg.slice(0, 6)}…${arg.slice(-6)}</code> · NYSE ${state}`,
       ].join('\n'),
       rows: [
         [{ text: 'Open Wallet Check ↗', url: `${APP_URL()}/wallet` }, { text: '← Menu', callback_data: 'menu' }],
