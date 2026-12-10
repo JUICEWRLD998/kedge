@@ -59,8 +59,8 @@ Everything below is held to strict honesty (see [CLAIMS.md](CLAIMS.md) for line-
 | Fiat ramp sessions (`Fund via Ramp`, `Cash out`) | **Live Gateway API** (`POST /v1/gateway/ramps`); paper USDC is not real funds |
 | Mainnet stock buy & liquidation sale | **Real on Solana mainnet (2026-11-28).** Buy [tx](https://solscan.io/tx/355SoSZkUFwRm9LnHkhKmRRrXk1psmxEzdFs7FTvAMYHf4EwEFhuDouhPM89ZoKPNaRg4o3VXvsXH4iCFZh3mdXd) and sale [tx](https://solscan.io/tx/2kpKqx7C2TfTarNWaHmEhH6tsnr4hS8KLLCjUyaAQQw1TudcthoK6LrRuHEgXmSjjCULuZXeJcaeWgaQKwtrX6UN) executed by the same engine |
 | Public user balances in the web app | **Paper Sandbox.** Visitors test the full Buy, Borrow, and Earn loop with paper funds; nothing real moves |
-| Public real-money wallet onboarding | **Pending org quota.** True Markets caps this organization at 5 users ([docs/GATEWAY-NOTES.md](docs/GATEWAY-NOTES.md)); a quota increase request has been submitted |
-| Public retail lending & USDC yield deposits | **Not live.** No consumer lending licence is held |
+| Public real-money wallet onboarding & stock buying (`/live`) | **Live.** Any visitor in an allowed country can create a non-custodial Solana wallet (browser non-extractable P-256 key via `POST /users`), fund via USDC or Coinbase/PayPal ramps, and buy/sell real tokenized stocks on Solana mainnet with Rule R13 price protection |
+| Public retail lending & USDC yield deposits | **Paper Sandbox / Allowlisted Pilot.** Real-money consumer lending requires a lending licence; real shares on `/live` stay 100% under the user's own browser key |
 | Solana wallet check (`/wallet`) | **Real read.** Reads live on-chain SPYX balance over public Solana RPC; no keys, no custody |
 
 ---
@@ -111,8 +111,9 @@ Every request on behalf of a wallet sends `TM-On-Behalf-Of` and parses responses
 | `GET /v1/defi/market/prices/history/point` | Timestamped perp and spot prices for per-asset anchors and close ratios `k` | [`lib/price/marketdata.ts:15`](lib/price/marketdata.ts#L15), [`lib/price/service.ts:36`](lib/price/service.ts#L36) |
 | `POST /v1/gateway/quotes` | Live buy/sell quotes on `/markets` (checked by R13) and liquidation quotes (checked by R5) | [`lib/gateway/quotes.ts:5`](lib/gateway/quotes.ts#L5), [`lib/paper/service.ts:34`](lib/paper/service.ts#L34) |
 | `POST /v1/gateway/ramps` | Live Coinbase / PayPal fiat on-ramp and off-ramp checkout sessions | [`lib/gateway/ramps.ts:15`](lib/gateway/ramps.ts#L15), [`app/api/ramps/route.ts:10`](app/api/ramps/route.ts#L10) |
-| `GET /v1/gateway/balances` | Holdings and no-leverage checks on the live mainnet path | [`lib/gateway/balances.ts:6`](lib/gateway/balances.ts#L6) |
-| `POST /v1/gateway/orders`, `/execute`, `/status` | Real mainnet buy and liquidation sale with P-256 Turnkey signature verification | [`lib/gateway/orders.ts:9`](lib/gateway/orders.ts#L9), [`lib/signer/verify.ts`](lib/signer/verify.ts) |
+| `POST /v1/account/organizations/{org}/users` | Public non-custodial Solana wallet creation with browser-held non-extractable P-256 key | [`lib/gateway/users.ts:9`](lib/gateway/users.ts#L9), [`app/api/live/wallet/route.ts`](app/api/live/wallet/route.ts), [`lib/signer/browser.ts`](lib/signer/browser.ts) |
+| `GET /v1/gateway/balances` | Real on-chain USDC + stock balances on `/live` and no-leverage checks | [`lib/gateway/balances.ts:6`](lib/gateway/balances.ts#L6), [`app/api/live/wallet/route.ts`](app/api/live/wallet/route.ts) |
+| `POST /v1/gateway/orders`, `/execute`, `/status` | Real mainnet buy/sell on `/live` (browser P-256 signed with R13 guard) and liquidation sale | [`lib/gateway/orders.ts:9`](lib/gateway/orders.ts#L9), [`app/api/live/order/prepare/route.ts`](app/api/live/order/prepare/route.ts), [`app/api/live/order/execute/route.ts`](app/api/live/order/execute/route.ts) |
 
 ---
 

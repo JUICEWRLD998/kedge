@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, Clock3, Lock, LineChart, PiggyBank } from 'lucide-react';
 import { toast } from 'sonner';
@@ -95,7 +96,10 @@ export function Onboarding() {
           <Button size="lg" className="mt-5 h-12 w-full text-base active:scale-[0.98]" onClick={go} disabled={busy || (mode !== 'cash' && !anchor?.ok)}>
             {busy ? 'Opening…' : 'Open paper account'} {!busy && <ArrowRight className="size-4" />}
           </Button>
-          <p className="mt-3 text-center text-xs text-muted-foreground">No email, no wallet needed. Try Buy, Borrow &amp; Earn in 60 seconds.</p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            No email needed. Want to buy real stocks on Solana?{' '}
+            <Link href="/live" className="font-medium text-primary hover:underline">Create a Live Wallet →</Link>
+          </p>
         </motion.div>
       </div>
     </div>

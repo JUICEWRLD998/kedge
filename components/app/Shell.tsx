@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { House, ArrowDownToLine, Activity, BookOpen, FileText, Wallet, Settings, TrendingUp, PiggyBank } from 'lucide-react';
+import { House, ArrowDownToLine, Activity, BookOpen, FileText, Wallet, Settings, TrendingUp, PiggyBank, KeyRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 import { MarketPill } from './MarketPill';
@@ -19,6 +19,7 @@ export const NAV = [
 ] as const;
 
 export const MORE = [
+  { href: '/live', label: 'Live Wallet', icon: KeyRound },
   { href: '/activity', label: 'Activity', icon: Activity },
   { href: '/how', label: 'How it works', icon: BookOpen },
   { href: '/statements', label: 'Statements', icon: FileText },
@@ -63,9 +64,12 @@ export function Shell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-auto rounded-lg border bg-card p-3">
-          <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper sandbox</div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-medium"><span className="size-1.5 rounded-full bg-warn" aria-hidden />Paper sandbox</div>
+            <Link href="/live" className="text-2xs font-medium text-primary hover:underline">Go live →</Link>
+          </div>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')}. ` : ''}Live Gateway quotes &amp; perps, paper funds. Live onboarding opens once org quota lifts.
+            {data ? `Started with $${data.account.startUsd.toLocaleString('en-US')}. ` : ''}Test with paper funds, or create a real Solana wallet on Live Wallet.
           </p>
         </div>
       </aside>

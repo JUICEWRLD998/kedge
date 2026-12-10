@@ -1,13 +1,15 @@
+import { eq } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import { createRamp } from '@/lib/gateway/ramps';
 import { accountIdFrom } from '@/lib/session/paper';
+import { liveBorrowerIdFrom } from '@/lib/session/live';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST { direction: 'onramp' | 'offramp', provider: 'coinbase' | 'paypal', amount: "100.00" }
- * Calls True Markets Gateway POST /v1/gateway/ramps to generate a real fiat ramp redirect URL.
- * In Paper Sandbox mode, logs an honest preview event and clearly labels the returned Gateway redirect.
+ * Uses the visitor's OWN Live Gateway wallet when connected so real funds land in / leave their Solana wallet.
+ * Falls back to the org's preview user in Paper Sandbox mode and labels the preview transparently.
  */
 export async function POST(req: Request) {
   let b: any; try { b = await req.json(); } catch { return Response.json({ ok: false, message: 'Send JSON.' }, { status: 400 }); }
@@ -19,12 +21,23 @@ export async function POST(req: Request) {
   }
   const amount = amtNum.toFixed(2);
   const paperId = accountIdFrom(req);
+  const liveId = liveBorrowerIdFrom(req);
 
   try {
-    const userId = process.env.TM_QUOTE_USER_ID ?? (await db().select({ u: schema.borrowers.tmUserId }).from(schema.borrowers).limit(1))[0]?.u;
+    let userId: string | undefined;
+    let isOwnLiveWallet = false;
+
+    if (liveId) {
+      const [row] = await db().select({ u: schema.borrowers.tmUserId }).from(schema.borrowers).where(eq(schema.borrowers.id, liveId)).limit(1);
+      if (row?.u) { userId = row.u; isOwnLiveWallet = true; }
+    }
+    if (!userId) {
+      userId = process.env.TM_QUOTE_USER_ID ?? (await db().select({ u: schema.borrowers.tmUserId }).from(schema.borrowers).limit(1))[0]?.u;
+    }
     if (!userId) throw new Error('No True Markets organization user configured for ramp session.');
+
     const ramp = await createRamp({ userId, direction, provider, amount });
-    if (paperId) {
+    if (paperId && !isOwnLiveWallet) {
       await db().insert(schema.paperEvents).values({
         accountId: paperId,
         kind: 'offramp_preview',
@@ -35,21 +48,25 @@ export async function POST(req: Request) {
     return Response.json({
       ok: true,
       liveGateway: true,
+      ownWallet: isOwnLiveWallet,
       direction,
       provider,
       amount,
       redirectUrl: ramp.redirect_url,
-      note: 'Generated live by True Markets Gateway POST /v1/gateway/ramps. Paper USDC is not real funds; use a funded Live Gateway wallet to complete settlement.',
+      note: isOwnLiveWallet
+        ? `Live ${provider} ${direction} session for your own non-custodial Solana wallet.`
+        : 'Generated live by True Markets Gateway POST /v1/gateway/ramps. Connect your Live Wallet on /live to settle real funds to your own address.',
     });
   } catch (e: any) {
     return Response.json({
       ok: true,
       liveGateway: false,
+      ownWallet: false,
       direction,
       provider,
       amount,
       redirectUrl: null,
-      note: `Gateway ramp endpoint unavailable in this environment (${String(e?.message ?? 'no key')}). With a live Gateway user, POST /v1/gateway/ramps returns an instant ${provider} ${direction} checkout link.`,
+      note: `Gateway ramp endpoint unavailable in this environment (${String(e?.message ?? 'no key')}).`,
     });
   }
 }

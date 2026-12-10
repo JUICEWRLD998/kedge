@@ -40,7 +40,8 @@ Run the code checks with `npm test`: 189 pass, 18 integration tests skip without
 | Multi-asset 3-tier credit catalog enforces per-asset LTV, APR, partial pledge, and open-only SGOVX | `lib/credit/catalog.ts`; `tests/paper/v3-multiasset.test.ts` |
 | Anchored Buy Price Guard (R13) blocks buys >1.5% above the live perp anchor | `lib/credit/catalog.ts` (`buyGuardOk`); `lib/paper/service.ts` (`tradeAsset`); `tests/paper/v3-multiasset.test.ts` |
 | Two-sided Earn Pool computes 85% saver APY, blocks loans when short (R12), and prevents bank-run withdrawals | `lib/paper/earn.ts`; `app/api/paper/earn/route.ts`; `tests/paper/v3-multiasset.test.ts` |
-| Gateway fiat on/off-ramps wired via `POST /v1/gateway/ramps` | `lib/gateway/ramps.ts`; `app/api/ramps/route.ts` |
+| Public non-custodial Live Wallet onboarding creates real Solana wallets via `POST /users` with browser non-extractable P-256 keys (`extractable: false`) and signs real orders locally after SHA-256 digest & R13 guard verification | `lib/signer/browser.ts`; `app/api/live/wallet/route.ts`; `app/api/live/order/prepare/route.ts`; `app/api/live/order/execute/route.ts`; `tests/signer/browser.test.ts` |
+| Gateway fiat on/off-ramps wired via `POST /v1/gateway/ramps` (scoped to the user's own Live Wallet when connected) | `lib/gateway/ramps.ts`; `app/api/ramps/route.ts` |
 | Responses carry anti-framing, no-sniff and referrer headers | `next.config.mjs`; checked with `curl -I` on 2026-11-29 |
 
 ## Not proven
