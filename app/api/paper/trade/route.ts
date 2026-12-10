@@ -64,16 +64,18 @@ export async function POST(req: Request) {
   const side = b?.side === 'sell' ? 'sell' : b?.side === 'buy' ? 'buy' : null;
   if (!symbol || !side) return Response.json({ ok: false, message: 'Provide symbol and side (buy or sell).' }, { status: 400 });
   const dec = getCatalogAsset(symbol)?.decimals ?? DECIMALS;
+  let amountMicro: bigint | undefined;
+  let sharesUnits: bigint | undefined;
   try {
-    const amountMicro = side === 'buy' ? parseUsdc(String(b?.amount ?? '0')) : undefined;
-    const sharesUnits = side === 'sell' ? parseUnits(String(b?.shares ?? '0'), dec) : undefined;
-    const r = await tradeAsset({
-      accountId: id, symbol, side, amountMicro, sharesUnits,
-      listingId: typeof b?.listingId === 'string' ? b.listingId : undefined,
-      bypassGuard: Boolean(b?.bypassGuard),
-    });
-    return r.ok ? Response.json(r) : Response.json({ ok: false, code: r.code, message: r.message }, { status: 422 });
+    amountMicro = side === 'buy' ? parseUsdc(String(b?.amount ?? '0')) : undefined;
+    sharesUnits = side === 'sell' ? parseUnits(String(b?.shares ?? '0'), dec) : undefined;
   } catch {
     return Response.json({ ok: false, message: 'Amount or shares must be a plain decimal number.' }, { status: 400 });
   }
+  const r = await tradeAsset({
+    accountId: id, symbol, side, amountMicro, sharesUnits,
+    listingId: typeof b?.listingId === 'string' ? b.listingId : undefined,
+    bypassGuard: Boolean(b?.bypassGuard),
+  });
+  return r.ok ? Response.json(r) : Response.json({ ok: false, code: r.code, message: r.message }, { status: 422 });
 }

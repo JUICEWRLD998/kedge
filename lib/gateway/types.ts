@@ -56,12 +56,12 @@ export type User = z.infer<typeof User>;
 export const Asset = z
   .object({
     id: z.string(),
-    economic_asset_id: z.string().optional(),
+    economic_asset_id: z.string().nullish(),
     symbol: z.string(),
-    chain: z.string().optional(),
-    decimals: z.number().optional(),
-    tradeable: z.boolean().optional(),
-    venue: z.string().optional(),
+    chain: z.string().nullish(),
+    decimals: z.number().nullish(),
+    tradeable: z.boolean().nullish(),
+    venue: z.string().nullish(),
   })
   .passthrough();
 export type Asset = z.infer<typeof Asset>;
