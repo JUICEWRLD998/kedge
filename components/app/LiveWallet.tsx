@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, Check, ExternalLink, KeyRound, RefreshCw, ShieldCheck, ArrowUpRight, ArrowDownLeft, LogOut, Sparkles } from 'lucide-react';
+import { Copy, Check, ExternalLink, KeyRound, RefreshCw, ShieldCheck, ArrowUpRight, ArrowDownLeft, LogOut, Briefcase } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
 import { Skeleton } from '@/components/ds/skeleton';
@@ -217,7 +217,7 @@ export function LiveWallet() {
           sub="Create a real non-custodial Solana wallet on True Markets Gateway, buy real tokenized US stocks with Anchored Price Protection, and keep full control of your keys."
         />
         <Panel className="p-6 sm:p-8">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col items-start gap-4 sm:flex-row">
             <div className="grid size-11 shrink-0 place-items-center rounded-xl border bg-primary/10 text-primary">
               <KeyRound className="size-5" />
             </div>
@@ -409,7 +409,7 @@ export function LiveWallet() {
             </div>
           ) : (
             <div className="mt-4 rounded-lg border border-dashed px-4 py-8 text-center">
-              <Sparkles className="mx-auto size-5 text-muted-foreground" />
+              <Briefcase className="mx-auto size-5 text-muted-foreground" strokeWidth={1.75} />
               <p className="mt-2 text-sm font-medium">No real stocks held yet</p>
               <p className="mx-auto mt-1 max-w-[36ch] text-xs text-muted-foreground">
                 Send Solana USDC (even $2) to your address above or fund via Coinbase/PayPal, then buy your first real share on the left.

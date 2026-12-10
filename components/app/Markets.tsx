@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Search, ShieldCheck, ShieldAlert, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Search, ShieldCheck, ShieldAlert, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ds/button';
 import { Input } from '@/components/ds/input';

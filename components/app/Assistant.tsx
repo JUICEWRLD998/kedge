@@ -1,15 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { ArrowUp, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ds/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ds/dialog';
 import { cn } from '@/lib/utils';
 import { usePaper } from './store';
 
-type Turn = { role: 'user' | 'assistant'; content: string; draft?: { amountUsd: number } | null };
+type Turn = { role: 'user' | 'assistant'; content: string; draft?: { amountUsd: number; symbol?: string } | null };
 
-const SUGGEST = ['How much can I borrow right now?', 'What happens if the market drops 10%?', 'Where does the SPYX price come from?', 'Can I borrow $800 until Monday?'];
+const SUGGEST = [
+  'How much can I borrow right now?',
+  'What is NVDAX\u2019s weekend limit right now?',
+  'How much liquidity is in the Earn Pool?',
+  'What happens if the market drops 20%?',
+];
 
 /** Ask Kedge: a side sheet. Answers come from read-only tools on the user's own account; it can draft a loan but never opens one. */
 export function Assistant() {
@@ -40,7 +45,7 @@ export function Assistant() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary" size="sm" className="gap-1.5" aria-label="Ask Kedge"><Sparkles className="size-3.5 text-primary" /><span className="hidden sm:inline">Ask Kedge</span></Button>
+        <Button variant="secondary" size="sm" className="gap-1.5" aria-label="Ask Kedge"><MessageSquare className="size-3.5 text-primary" strokeWidth={1.75} /><span className="hidden sm:inline">Ask Kedge</span></Button>
       </DialogTrigger>
       <DialogContent
         className="top-0 right-0 left-auto flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-y-0 border-r-0 p-0 sm:max-w-[420px]">
@@ -65,9 +70,9 @@ export function Assistant() {
                 <li key={i} className={cn('flex flex-col gap-2', t.role === 'user' ? 'items-end' : 'items-start')}>
                   <p className={cn('max-w-[88%] whitespace-pre-wrap text-sm leading-relaxed', t.role === 'user' ? 'rounded-2xl rounded-br-md bg-subtle px-3.5 py-2' : 'text-foreground')}>{t.content}</p>
                   {t.draft && (
-                    <Link href={`/borrow?amount=${t.draft.amountUsd}`} onClick={() => setOpen(false)}
+                    <Link href={`/borrow?amount=${t.draft.amountUsd}${t.draft.symbol ? `&symbol=${t.draft.symbol}` : ''}`} onClick={() => setOpen(false)}
                       className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]">
-                      Review ${t.draft.amountUsd.toLocaleString('en-US')} on Borrow
+                      Review ${t.draft.amountUsd.toLocaleString('en-US')}{t.draft.symbol ? ` (${t.draft.symbol})` : ''} on Borrow
                     </Link>
                   )}
                 </li>

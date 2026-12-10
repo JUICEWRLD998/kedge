@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Ban, Gavel, Layers, Sparkles, Unlock, TrendingUp, PiggyBank, ExternalLink } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Ban, Gavel, Layers, CheckCircle2, Unlock, TrendingUp, PiggyBank, ExternalLink } from 'lucide-react';
 import type { PaperEvent } from '@/lib/app/types';
 import { micro, nano, shares, usd, dateTime } from '@/lib/app/fmt';
 import { cn } from '@/lib/utils';
@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 const symOf = (e: PaperEvent) => String(e.detail?.symbol ?? 'SPYX');
 const sh = (units: string | null, sym: string) => `${shares(units ?? '0').toFixed(4)} ${sym}`;
 
-export function describe(e: PaperEvent): { title: string; sub: string; amount?: string; tone?: 'in' | 'out' | 'bad'; icon: typeof Sparkles } {
+export function describe(e: PaperEvent): { title: string; sub: string; amount?: string; tone?: 'in' | 'out' | 'bad'; icon: typeof CheckCircle2 } {
   const d = e.detail ?? {};
   const sym = symOf(e);
   switch (e.kind) {
@@ -14,7 +14,7 @@ export function describe(e: PaperEvent): { title: string; sub: string; amount?: 
       return {
         title: 'Paper account opened',
         sub: d.mode === 'cash' ? `${usd(micro(e.amountMicro))} USDC ready to invest` : d.mode === 'balanced' ? `Balanced starter portfolio ($${d.startUsd})` : `${sh(e.sharesUnits, sym)} at ${usd(nano(e.anchorNano))}`,
-        icon: Sparkles,
+        icon: CheckCircle2,
       };
     case 'buy':
       return {

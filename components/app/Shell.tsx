@@ -27,6 +27,14 @@ export const MORE = [
   { href: '/settings', label: 'Settings', icon: Settings },
 ] as const;
 
+const MOBILE_NAV = [
+  { href: '/', label: 'Home', icon: House },
+  { href: '/markets', label: 'Markets', icon: TrendingUp },
+  { href: '/borrow', label: 'Borrow', icon: ArrowDownToLine },
+  { href: '/earn', label: 'Earn', icon: PiggyBank },
+  { href: '/live', label: 'Live', icon: KeyRound },
+] as const;
+
 const active = (path: string, href: string) => (href === '/' ? path === '/' || path.startsWith('/loans') : path.startsWith(href));
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -75,16 +83,16 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:px-6">
-          <Link href="/" className="lg:hidden" aria-label="Kedge home"><Logo compact /></Link>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 sm:gap-3 sm:px-6">
+          <Link href="/" className="shrink-0 lg:hidden" aria-label="Kedge home"><Logo compact /></Link>
           <p className="hidden text-sm text-muted-foreground lg:block">{path.startsWith('/loans') ? <><Link href="/" className="hover:text-foreground">Home</Link><span className="px-1.5 text-muted-foreground/50">/</span><span className="text-foreground">Loan</span></> : <span className="text-foreground">{[...NAV, ...MORE].find(n => active(path, n.href))?.label ?? 'Kedge'}</span>}</p>
-          <div className="ml-auto flex items-center gap-2"><MarketPill /><Assistant /><Notifications /><Link href="/settings" aria-label="Settings" className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground lg:hidden"><Settings className="size-4" /></Link><ThemeToggle /></div>
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2"><MarketPill /><Assistant /><Notifications /><Link href="/settings" aria-label="Settings" className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground sm:size-9 lg:hidden"><Settings className="size-4" /></Link><ThemeToggle /></div>
         </header>
         <main id="content" className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-8">{children}</main>
       </div>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        {NAV.map(n => {
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+        {MOBILE_NAV.map(n => {
           const on = active(path, n.href);
           return (
             <Link key={n.href} href={n.href} aria-current={on ? 'page' : undefined}

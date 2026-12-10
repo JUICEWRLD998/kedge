@@ -43,17 +43,24 @@ export function Onboarding() {
   return (
     <div className="relative min-h-dvh overflow-hidden">
       <div className="hairline-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]" aria-hidden />
-      <div className="absolute right-4 top-4 z-10"><ThemeToggle /></div>
-      <div className="relative mx-auto grid min-h-dvh max-w-[1120px] items-center gap-12 px-5 py-10 lg:grid-cols-[1.1fr_1fr] lg:px-8">
+      <header className="relative mx-auto flex max-w-[1120px] items-center justify-between px-5 pt-5 lg:px-8">
+        <Logo />
+        <div className="flex items-center gap-2">
+          <Link href="/live" className="inline-flex h-9 items-center gap-1.5 rounded-md border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-subtle">
+            <span className="size-1.5 rounded-full bg-good" aria-hidden />Live Wallet
+          </Link>
+          <ThemeToggle />
+        </div>
+      </header>
+      <div className="relative mx-auto grid min-h-[calc(100dvh-64px)] max-w-[1120px] items-center gap-8 px-5 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:px-8">
         <div>
-          <Logo />
-          <h1 className="mt-10 max-w-[16ch] text-3xl font-semibold leading-[1.08] tracking-tight sm:text-[3.1rem]">
+          <h1 className="max-w-[16ch] text-3xl font-semibold leading-[1.08] tracking-tight sm:text-[3.1rem]">
             Own US stocks. Never be forced to sell.
           </h1>
-          <p className="mt-4 max-w-[48ch] text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
             Buy tokenized US stocks and gold on True Markets with live price protection, unlock an instant USDC credit line, or earn yield funding loans.
           </p>
-          <ul className="mt-8 grid max-w-[54ch] gap-4">
+          <ul className="mt-6 grid max-w-[54ch] gap-3.5 sm:mt-8 sm:gap-4">
             {POINTS.map(p => (
               <li key={p.t} className="flex gap-3.5">
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-card"><p.icon className="size-4 text-primary" strokeWidth={1.75} /></span>
