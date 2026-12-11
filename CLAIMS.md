@@ -1,8 +1,8 @@
 # Claims
 
-Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same form. Last checked 2026-12-10.
+Every claim in the README and the app, with the command or file that proves it. Claims that are not proven are listed last, in the same form. Last checked 2026-12-11.
 
-Run the code checks with `npm test`: 193 pass, 18 integration tests skip without a database and a True Markets key.
+Run the code checks with `npm test`: 196 pass, 18 integration tests skip without a database and a True Markets key.
 
 ## Proven
 
@@ -24,7 +24,7 @@ Run the code checks with `npm test`: 193 pass, 18 integration tests skip without
 | The AI has read-only tools and cannot open, repay or move a loan | `lib/ai/tools.ts` (the tool list; `draftLoan` returns a draft only); `tests/ai/ask.test.ts` ("draftLoan surfaces a draft ... and nothing else") |
 | The AI is limited to 40 questions per account and 120 per network per day | `lib/ai/limit.ts` |
 | Notifications, monthly statement figures and the CSV are computed from the account's events, exactly | `lib/app/notices.ts`, `lib/app/statement.ts`; `tests/app/p6.test.ts` |
-| The wallet check reads only the SPYX balance over public RPC and fails visibly when the network does | `lib/wallet/solana.ts`; `tests/wallet/solana.test.ts`; checked live 2026-12-09: an address holding 3.9273 SPYX returned $2,837.68 value and a $993.18 limit |
+| The wallet check reads all 12 supported Solana stock mints over public RPC and fails visibly when the network does | `lib/wallet/solana.ts` (`catalogBalances`, `spyxBalance`); `tests/wallet/solana.test.ts`; checked live 2026-12-09: an address holding 3.9273 SPYX returned $2,837.68 value and a $993.18 limit |
 | The newest build is deployed | Checked 2026-12-09: production `/api/health` returned `sha 9f397fb`, the P6/P7 merge, and `/settings`, `/statements`, `/wallet`, `/how`, `/activity` returned 200 |
 | `/api/health` reports the seconds since the last engine tick | `app/api/health/route.ts`; `lib/engine/tick.ts` writes a row per tick |
 | No secret is in the built browser bundle | `node scripts/secret-scan.mjs` after `next build`: 25 files, 0 hits, planted control detected (2026-12-09) |
@@ -43,14 +43,14 @@ Run the code checks with `npm test`: 193 pass, 18 integration tests skip without
 | Public non-custodial Live Wallet onboarding creates real Solana wallets via `POST /users` with browser non-extractable P-256 keys (`extractable: false`) and signs real orders locally after SHA-256 digest & R13 guard verification | `lib/signer/browser.ts`; `app/api/live/wallet/route.ts`; `app/api/live/order/prepare/route.ts`; `app/api/live/order/execute/route.ts`; `tests/signer/browser.test.ts` |
 | Gateway fiat on/off-ramps wired via `POST /v1/gateway/ramps` (scoped to the user's own Live Wallet when connected) | `lib/gateway/ramps.ts`; `app/api/ramps/route.ts` |
 | Kedge Sentinel Telegram bot delivers non-custodial read-only commands (`/price`, `/pool`, `/wallet`, `/status`, `/ask`) and 5-minute risk alerts with zero key custody | `lib/telegram/bot.ts`; `app/api/telegram/webhook/route.ts`; `app/api/engine/tick/route.ts`; `tests/telegram/bot.test.ts` |
+| Ask Kedge works live in production with grounded figures | Checked live 2026-12-11 on `https://kedge-phi.vercel.app`: answered NVDAX weekend limit (`25%`) and live Earn Pool liquidity (`$250,400.00` total, `$246,655.54` available) matching tool output exactly (`docs/ui/shots-v5/12-ask-kedge.png`) |
 | Responses carry anti-framing, no-sniff and referrer headers | `next.config.mjs`; checked with `curl -I` on 2026-11-29 |
 
 ## Not proven
 
 | Claim | Status |
 |---|---|
-| The 5-minute risk engine is running in production | **NOT PROVEN.** `tick.yml` skips with a warning until `KEDGE_URL` and `OPERATOR_SECRET` are set as repository secrets. Locally `lastTickAgeS` read about 944,000 s on 2026-12-09 |
-| Ask Kedge works in production | **FALSE on 2026-12-09.** Production answered "The assistant is unavailable" because no OpenRouter key is set there. It works locally. Set `OPENROUTER_API_KEY` in Vercel to fix |
+| The 5-minute risk engine is running in production | **NOT PROVEN.** `tick.yml` skips with a warning until `KEDGE_URL` and `OPERATOR_SECRET` are set as repository secrets. Production `/api/health` reported `lastTickAgeS: 58479` on 2026-12-11 |
 | Used by anyone but the builder | **NOT PROVEN.** No outside user has used it |
 | A loan survives a real Monday-open gap | **NOT PROVEN.** The limits are arithmetic. No real weekend since 2026-08-11 fell more than 0.52% (`evidence/p0-v2.md`) |
 | The sale line works for any wallet but the builder's | **NOT PROVEN.** Only the builder's wallet has had a real sale |
